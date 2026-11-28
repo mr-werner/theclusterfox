@@ -4,7 +4,7 @@ import { SONGS, songById, CATEGORIES } from '../data/songs.js';
 import { arrange, barCount, barAt, fromImport, keyRange, songBeats, LEVELS } from '../model/song.js';
 import { Engine, starsFor } from '../model/engine.js';
 import { layoutStaff } from '../model/notation.js';
-import { barIndexAt, lastBar, loopBeats, loopFromBars, loopFromBeats } from '../model/loop.js';
+import { barIndexAt, barPosAt, dragAnchor, lastBar, loopBeats, loopFromBars, loopFromBeats } from '../model/loop.js';
 import { planItems, launchTargets } from '../model/planLink.js';
 import { normalizeData, addRun, emptyData } from '../state/keysStore.js';
 import { parseMidi, writeMidi } from '../../../lib/music/midi.js';
@@ -118,6 +118,18 @@ assert.equal(normalizeData({}).settings.tuning, 0);
   let looped = false;
   for (let i = 0; i < 400 && !looped; i++) for (const e of eng.tick(0.05)) if (e.type === 'loop') looped = true;
   assert(looped && eng.beat >= 4 && eng.beat < 12);
+
+  // With a loop set, a drag moves the nearer end; past the other end, they swap.
+  const loop = { a: 5, b: 7 }; // bar indexes 4..6, edges at 4 and 7
+  const drag = (pos, to) => loopFromBars(ode, dragAnchor(ode, loop, pos), to);
+  assert.deepEqual(drag(6.8, 9), { a: 5, b: 10 }, 'grab near the right end, move it right');
+  assert.deepEqual(drag(6.5, 5), { a: 5, b: 6 }, 'or pull it in');
+  assert.deepEqual(drag(4.2, 1), { a: 2, b: 7 }, 'grab near the left end, move it left');
+  assert.deepEqual(drag(4.2, 11), { a: 7, b: 12 }, 'drag the left end past the right: they swap');
+  assert.deepEqual(drag(6.9, 0), { a: 1, b: 5 }, 'and the other way');
+  assert.deepEqual(drag(9.5, 12), { a: 5, b: 13 }, 'pressing past the loop still takes the nearer end');
+  assert.equal(dragAnchor(ode, null, 3.7), 3, 'no loop: a new one starts where you press');
+  assert.equal(barPosAt(ode, 10), 2.5);
 
   const withPickup = SONGS.find(s => s.pickup);
   const p = arrange(withPickup, 'medium');

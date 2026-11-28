@@ -22,25 +22,37 @@ const rand = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31) * 
 function render(seconds, notes, noise = 0.002) {
   const out = new Float32Array(Math.ceil(seconds * RATE));
   for (let i = 0; i < out.length; i++) out[i] = noise * rand();
-  for (const [idx, { midi, at, amp = 0.25, tau = 1.2, cents = 0 }] of notes.entries()) {
+  for (const [idx, { midi, at, amp = 0.25, tau = 1.2, cents = 0, real = false }] of notes.entries()) {
     const f = hz(midi + cents / 100);
     const start = Math.floor(at * RATE);
     const again = notes.find((x, j) => j > idx && x.midi === midi && x.at > at);
     const stop = again ? Math.floor(again.at * RATE) : out.length;
     // Piano-ish: overtones fading with number, low notes weak at the fundamental.
-    const partials = [1, 2, 3, 4, 5, 6].map(k => ({ k, a: (midi < 48 && k === 1 ? 0.35 : 1) / k }));
+    const partials = real ? realPartials(midi) : [1, 2, 3, 4, 5, 6].map(k => ({ k, a: (midi < 48 && k === 1 ? 0.35 : 1) / k }));
     for (let i = start; i < Math.min(stop, out.length); i++) {
       const t = (i - start) / RATE;
       const env = Math.min(1, t / 0.004) * Math.exp(-t / tau) * Math.min(1, (stop - i) / 240);
       if (t > 0.01 && env < 1e-4) break;
       let v = 0;
-      for (const { k, a } of partials) if (f * k < RATE / 2) v += a * Math.sin(2 * Math.PI * f * k * t);
+      for (const { k, a, s = 1 } of partials) if (f * k * s < RATE / 2) v += a * Math.sin(2 * Math.PI * f * k * s * t);
       // The hammer: a few milliseconds of knock.
       if (t < 0.006) v += 0.8 * rand() * (1 - t / 0.006);
       out[i] += amp * env * v * 0.5;
     }
   }
   return out;
+}
+
+/**
+ * Closer to a real piano's bass: a weak fundamental under a strong second
+ * partial, and overtones stretched a little sharp (more so the lower the
+ * string). An octave below's overtones then sit almost, not exactly, on a
+ * note's own.
+ */
+function realPartials(midi) {
+  const B = 0.00015 * 2 ** ((40 - midi) / 24);
+  const w = midi < 45 ? [0.25, 1, 0.8, 0.6, 0.5, 0.45, 0.35, 0.3, 0.25, 0.2] : midi < 57 ? [0.6, 1, 0.6, 0.45, 0.35, 0.25, 0.2, 0.15] : [1, 0.5, 0.3, 0.2, 0.12, 0.08];
+  return w.map((a, i) => ({ k: i + 1, a, s: Math.sqrt(1 + B * (i + 1) ** 2) }));
 }
 
 // --- a small FFT (Blackman window, like the browser's analyser) -------------
@@ -163,6 +175,32 @@ for (const tune of [[60, 67, 60, 67], [48, 36, 48, 36], [60, 64, 60, 64]]) {
 for (const ch of [[48, 60], [60, 72], [36, 48, 55]]) {
   const h = listen(render(1.5, ch.map(midi => ({ midi, at: 0.4, amp: 0.15 }))), () => ch);
   assert.deepEqual(midis(h).sort(), [...ch].sort(), `octave chord ${ch} (${JSON.stringify(h)})`);
+}
+
+// E2 and E3 on a piano-like bass string, the song asking for one while the
+// other rings: only a key actually struck counts, and it has to be the right one.
+{
+  const seq = tune => (t, heard) => (heard.length < tune.length ? [tune[heard.length]] : []);
+  for (const amp of [0.2, 0.5]) {
+    const o = { amp, tau: 4, real: true };
+    const check = (label, notes, tune, want) => {
+      const h = listen(render(2.6, notes, 0.004), seq(tune));
+      assert.deepEqual(midis(h), want, `${label}, amp ${amp} (${JSON.stringify(h)})`);
+      h.forEach((x, i) => assert(x.t >= notes[i].at && x.t < notes[i].at + 0.3, `${label}: note ${i} heard when played (${x.t})`));
+    };
+    check('E2 ringing is not E3', [{ midi: 40, at: 0.4, ...o }], [40, 52], [40]);
+    check('E3 ringing is not E2', [{ midi: 52, at: 0.4, ...o }], [52, 40], [52]);
+    // Another key struck while it rings: still not the octave.
+    check('E2 ringing + G#3 is not E3', [{ midi: 40, at: 0.4, ...o }, { midi: 56, at: 1.2, ...o }], [40, 52], [40]);
+    check('E2 ringing + F3 is not E3', [{ midi: 40, at: 0.4, ...o }, { midi: 53, at: 1.2, ...o }], [40, 52], [40]);
+    check('E3 ringing + C3 is not E2', [{ midi: 52, at: 0.4, ...o }, { midi: 48, at: 1.2, ...o }], [52, 40], [52]);
+    check('E2 ringing + C3 is not B2', [{ midi: 40, at: 0.4, ...o }, { midi: 48, at: 1.2, ...o }], [40, 47], [40]);
+    check('E2 ringing is not F2', [{ midi: 40, at: 0.4, ...o }], [40, 41], [40]);
+    check('E2 ringing is not B3', [{ midi: 40, at: 0.4, ...o }], [40, 59], [40]);
+    // ...and the real thing counts.
+    check('E2 E3 E2 E3', [40, 52, 40, 52].map((midi, i) => ({ midi, at: 0.4 + 0.5 * i, ...o })), [40, 52, 40, 52], [40, 52, 40, 52]);
+    check('E2 B2 E3', [40, 47, 52].map((midi, i) => ({ midi, at: 0.4 + 0.5 * i, ...o })), [40, 47, 52], [40, 47, 52]);
+  }
 }
 
 // The key next door is a wrong note, not the right one.

@@ -35,6 +35,8 @@ const BUMP = 1.25; // a smaller attack: enough when a ringing key is struck agai
 const BUMP_FRAMES = 8; // ...and its own energy climbs back up within this many frames
 const RESTRIKE = 1.15; // by this much over where it was just before
 const CONFIRM = 2; // frames in a row a strike must hold before it counts
+const CHANGE = 1.3; // across an attack, a struck note's own energy changes at least this much
+const MIN_OWN = 0.08; // ...and stands at least this high on its own key
 // Notes whose sound spills onto note m: the ones m is an overtone of (an
 // octave, a twelfth, two octaves... below), and the octave above, which
 // carries low notes and which the pitch tracker can't tell from m.
@@ -53,6 +55,15 @@ export function createNoteListener() {
   const contrast = (E, m) => {
     const c = (j) => (E[j] ?? 0) - ((E[j - 1] ?? 0) + (E[j + 1] ?? 0)) / 2;
     return m < 48 ? Math.max(c(m), c(m + 12) * 0.9) : c(m);
+  };
+  // Something already counted is ringing on note m's key: that key itself,
+  // or an overtone of a lower note.
+  const busy = (m, others = false) => {
+    for (const d of others ? [-12, -19, -24, -28, -31] : [0, -12, -19, -24, -28, -31]) {
+      const r = fired.get(m + d);
+      if (r && !r.faded) return true;
+    }
+    return false;
   };
   const energyOf = (E, m) => (m < 48 ? Math.max(E[m] ?? 0, (E[m + 12] ?? 0) * 0.9) : E[m] ?? 0);
 
@@ -80,6 +91,8 @@ export function createNoteListener() {
 
     const want = [...new Set(expected)];
     const wantSet = new Set(want);
+    let heldOver = false;
+    for (const f of fired.values()) if (!f.faded && !f.self) heldOver = true;
     const next = new Set();
     for (const m of want) {
       if (ignore?.has(m)) {
@@ -98,7 +111,13 @@ export function createNoteListener() {
         pending.delete(m);
         continue;
       }
-      if (!loud || !present(frame, m, want.length, ignore)) {
+      // While a note already counted still rings, the pitch tracker's one
+      // pitch says little against this one: it names the ringing note, or
+      // what the two make together (E2 ringing under a new B2 reads as E1).
+      // Without that check, a low note has to peak on its own key instead,
+      // or the ringing note's spill onto the key next door would pass.
+      const local = !heldOver || m >= 48 || (s[m] ?? 0) >= Math.max(s[m - 1] ?? 0, s[m + 1] ?? 0);
+      if (!loud || !local || !present(frame, m, heldOver ? 2 : want.length, ignore)) {
         pending.delete(m);
         continue;
       }
@@ -123,10 +142,11 @@ export function createNoteListener() {
       for (const [k, r] of fired) if (k !== m && !r.self && n - r.at <= HISTORY && !r.with.has(m) && r.at > taken) taken = r.at;
       // While it builds up, so does its spill onto this note, so a strike of
       // this note shows as a rise against it rather than on its own.
-      // A low note is heard on its octave above as well, unless that key is
-      // ringing itself: then only its own key tells whether it was struck.
-      const up = fired.get(m + 12);
-      const own = m < 48 && up && !up.faded ? (h) => h[m] ?? 0 : (h) => energyOf(h, m);
+      // A low note is heard on its octave above as well, unless something
+      // else is ringing there (that key, or an overtone of a lower note:
+      // E2 rings on B3, where B2 would be heard): then only its own key
+      // tells whether it was struck.
+      const own = m < 48 && busy(m + 12) ? (h) => h[m] ?? 0 : (h) => energyOf(h, m);
       const against = (h) => (rel ? own(h) / Math.max(energyOf(h, rel.midi), 1e-12) : own(h));
       // Energy before the strike, never looking back past the last time this
       // note counted, so one strike can't count again as it rings on.
@@ -151,7 +171,22 @@ export function createNoteListener() {
         const before = hist[hist.length - (n - (lastBump - 1))];
         if (before && contrast(E, m) > contrast(before, m) * RESTRIKE + 1e-12) rose = true;
       }
-      const attacked = n - lastAttack <= ATTACK_FRAMES && lastAttack > taken + 1 && pitchAgrees(frame, m);
+      // A loudness attack, and the pitch tracker names this note (or its
+      // octave). That can be another key landing while this note, or the one
+      // an octave away, still rings (E2 ringing, any key struck, and the
+      // tracker still says "E"), so then this note's own key must show the
+      // strike as well: really there, and changed across the attack. Changed
+      // either way: E3 lands on the same frequency as E2's overtone and can
+      // as easily cancel it as add to it. (Not needed when it's this key
+      // struck again: a restruck string rings about as loud as it already was.)
+      let attacked = n - lastAttack <= ATTACK_FRAMES && lastAttack > taken + 1 && pitchAgrees(frame, m);
+      const borrowed = busy(m, true) || (frame.midi !== m && fired.get(frame.midi)?.faded === false);
+      if (attacked && borrowed) {
+        const before = hist[hist.length - (n - (lastAttack - 1))];
+        const was = own(before ?? E);
+        const changed = own(E) > was * CHANGE + 1e-12 || own(E) * CHANGE < was - 1e-12;
+        if (!before || !changed || own(s) < MIN_OWN) attacked = false;
+      }
       if (rose || attacked) {
         const c = (pending.get(m) ?? 0) + 1;
         if (c >= CONFIRM) {

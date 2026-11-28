@@ -1,5 +1,6 @@
-// Side-on poses for the standing and lying exercises (squats, hinges,
-// bridges), shared by the 2D drawing and the 3D rig so both move the same way.
+// Side-on poses for the standing, lying, seated and hanging exercises (squats,
+// hinges, bridges, lunges, presses and pulls), shared by the 2D drawing and
+// the 3D rig so both move the same way.
 //
 // Units are metres. f is forward (the way the person faces), u is up from the
 // floor. Angles are radians in the side-on plane:
@@ -232,6 +233,185 @@ function bridge(o) {
   };
 }
 
+// Split stance: one foot forward flat, the back foot on its toes (or up on
+// a bench). Both feet stay where they are; the hips drop between them.
+function split(o) {
+  return d => {
+    const backFoot = o.backFoot ?? deg(50);
+    const front = [o.front, LEN.ankle];
+    const back = [o.back, o.backUp ?? ankleUp(backFoot)];
+    const hip = [lerp(o.hip[0][0], o.hip[1][0], d), lerp(o.hip[0][1], o.hip[1][1], d)];
+    const stance = { width: 0.06, kneeOut: 0.08, toes: deg(6) };
+    const legs = [legTo(hip, front, 0, stance), legTo(hip, back, backFoot, stance)];
+    const lean = lerp(o.trunk[0], o.trunk[1], d);
+    const spec = { lean, hip, legs, gear: [], props: [] };
+    armsAtSides(spec, o.gear);
+    if (o.bench) spec.props.push(o.bench);
+    return spec;
+  };
+}
+
+// Arms hanging at the sides, holding dumbbells or not.
+function armsAtSides(spec, gear) {
+  const shoulder = add(spec.hip, mul(trunkUp(spec.lean), LEN.trunk));
+  const a = straightArm(shoulder, deg(3), gear ? 0.06 : 0.04);
+  spec.arms = [a, a];
+  if (gear) spec.gear.push({ kind: "dumbbells", at: "hands" });
+}
+
+// A lunge that moves: one foot steps out and back. lead: which leg steps
+// (0 the near leg forward, 1 the far leg back). The other stays planted;
+// a back foot rolls up onto its toes as the hips pass over it.
+function lunge(o) {
+  return d => {
+    const step = ease(Math.min(1, d / 0.42));
+    const drop = ease(Math.max(0, (d - 0.3) / 0.7));
+    const lift = Math.sin(Math.PI * Math.min(1, d / 0.42)) * 0.06;
+    const stance = { width: 0.06, kneeOut: 0.08, toes: deg(6) };
+    let frontAnkle;
+    let backAnkle;
+    let backFoot;
+    if (o.lead === 0) {
+      // Step forward: the near foot travels; the far foot stays and peels up.
+      frontAnkle = [o.reach * step, LEN.ankle + lift];
+      backFoot = deg(50) * step;
+      const toeAt = [LEN.toe[0], 0];
+      backAnkle = sub(toeAt, turn(LEN.toe, backFoot));
+      backAnkle[1] = Math.max(backAnkle[1], ankleUp(backFoot));
+    } else {
+      // Step back: the near foot stays; the far foot reaches back onto its toes.
+      frontAnkle = [0, LEN.ankle];
+      backFoot = deg(50) * step;
+      backAnkle = [-o.reach * step, lerp(LEN.ankle, ankleUp(deg(50)), step) + lift];
+    }
+    const mid = (frontAnkle[0] + backAnkle[0]) / 2 + 0.03;
+    const top = 0.86;
+    const hip = [lerp(o.lead === 0 ? 0.01 : 0, mid, step), lerp(lerp(top, top - 0.06, step), o.bottom, drop)];
+    const legs = [legTo(hip, frontAnkle, 0, stance), legTo(hip, backAnkle, backFoot, stance)];
+    const lean = deg(4) + deg(6) * drop;
+    const spec = { lean, hip, legs, gear: [], props: [] };
+    armsAtSides(spec, o.gear);
+    return spec;
+  };
+}
+
+// Step-up: the near foot on a box the whole time; depth 1 is standing on it.
+function stepUp(o) {
+  return d => {
+    const box = o.box;
+    const front = [o.front, box + LEN.ankle];
+    const t = ease(d);
+    const s = ease(Math.min(1, Math.max(0, (d - 0.25) / 0.75)));
+    const hip = [lerp(o.hip[0][0], o.hip[1][0], t), lerp(o.hip[0][1], o.hip[1][1], t)];
+    // The back foot pushes off, rises over the box's edge and lands beside the front one.
+    const backAnkle = [lerp(o.back, o.front - 0.04, s), LEN.ankle + box * Math.min(1, s * 1.7) + 0.06 * Math.sin(Math.PI * s)];
+    const backFoot = deg(25) * Math.sin(Math.PI * Math.min(1, s * 1.4));
+    const stance = { width: 0.05, kneeOut: 0.08, toes: deg(6) };
+    const legs = [legTo(hip, front, 0, stance), legTo(hip, backAnkle, backFoot, stance)];
+    const lean = lerp(deg(22), deg(2), t);
+    const spec = { lean, hip, legs, gear: [], props: [{ center: [o.front + 0.02, box / 2], size: [0.46, box], width: 0.9 }] };
+    armsAtSides(spec);
+    return spec;
+  };
+}
+
+// Where the body sits or lies for a press or pull. Each gives the hip, the
+// trunk's lean, the legs and any bench or seat.
+const BASES = {
+  // On a flat bench, feet on the floor.
+  bench: () => {
+    const shoulder = [-0.93, 0.42 + LEN.backThick];
+    const hip = add(shoulder, [LEN.trunk, 0]);
+    const leg = legTo(hip, [0.06, LEN.ankle], 0, { width: 0.16, kneeOut: 0.3, toes: deg(12) });
+    return { hip, lean: deg(-90), legs: [leg, leg], props: [{ center: [-0.72, 0.21], size: [1.05, 0.42], width: 0.3 }] };
+  },
+  // On the floor, knees up.
+  floor: () => {
+    const shoulder = [-0.98, LEN.backThick];
+    const lift = deg(5);
+    const hip = add(shoulder, mul([Math.cos(lift), Math.sin(lift)], LEN.trunk));
+    const leg = legTo(hip, [0, LEN.ankle], 0, { width: 0.06, kneeOut: 0.12, toes: deg(6) });
+    return { hip, lean: Math.atan2(-Math.cos(lift), -Math.sin(lift)), legs: [leg, leg], props: [] };
+  },
+  // A bench tipped up about 30°: a seat and a sloping back pad.
+  incline: () => {
+    const lift = deg(-30);
+    const shoulder = [-0.8, 0.83];
+    const hip = add(shoulder, mul([Math.cos(lift), Math.sin(lift)], LEN.trunk));
+    const lean = Math.atan2(-Math.cos(lift), -Math.sin(lift));
+    const leg = legTo(hip, [0.12, LEN.ankle], 0, { width: 0.15, kneeOut: 0.3, toes: deg(12) });
+    const pad = trunkPoint(hip, lean, -(LEN.backThick + 0.04), 0.3);
+    return {
+      hip, lean, legs: [leg, leg],
+      props: [
+        { center: [hip[0] - 0.02, (hip[1] - 0.11) / 2], size: [0.34, hip[1] - 0.11], width: 0.3 },
+        { center: pad, size: [0.08, 0.78], width: 0.3, tilt: lean },
+      ],
+    };
+  },
+  // Standing tall.
+  stand: () => {
+    const leg = { thigh: 0, shin: 0, foot: 0, width: 0.04, kneeOut: 0.05, toes: deg(6) };
+    return { hip: hipFromAnkle([0, LEN.ankle], leg), lean: 0, legs: [leg, leg], props: [] };
+  },
+  // On a machine seat with a back pad (pad: false for none, kneePad for a pulldown).
+  seat: ({ lean = 0, pad = true, kneePad = false } = {}) => {
+    const hip = [0, 0.5];
+    const leg = legTo(hip, [0.43, LEN.ankle], 0, { width: 0.07, kneeOut: 0.1, toes: deg(6) });
+    const props = [{ center: [-0.02, 0.2], size: [0.4, 0.4], width: 0.42 }];
+    if (pad) props.push({ center: trunkPoint(hip, lean, -(LEN.backThick + 0.05), 0.32), size: [0.08, 0.62], width: 0.4, tilt: lean });
+    if (kneePad) {
+      const knee = legFrom(hip, leg).knee;
+      props.push({ center: [knee[0] - 0.06, knee[1] + 0.1], size: [0.14, 0.08], width: 0.5 });
+    }
+    return { hip, lean, legs: [leg, leg], props };
+  },
+};
+
+// Pressing and pulling: the body holds still on its base while the hands
+// travel from `bottom` (depth 1) to `top` (depth 0). Hands are given in the
+// trunk's own frame: fwd out of the chest, up along the spine, side out from
+// the shoulder; elbow is which way the elbow points (fwd, up, out).
+function press(o) {
+  return d => {
+    const base = BASES[o.base](o.baseOptions);
+    const lean = o.leanBy ? base.lean + o.leanBy * d : base.lean;
+    const shoulder = add(base.hip, mul(trunkUp(lean), LEN.trunk));
+    const k = o.ease ? ease(d) : d;
+    const at = i => lerp(o.top[i], o.bottom[i], k);
+    const wrist = trunkPoint(shoulder, lean, at(0), at(1));
+    const pole = [0, 1, 2].map(i => lerp(o.elbowTop?.[i] ?? o.elbow[i], o.elbow[i], k));
+    const a = { wrist, side: at(2), pole, poleIn: "trunk" };
+    const spec = { lean, hip: base.hip, legs: base.legs, arms: [a, a], gear: [], props: base.props };
+    if (o.gear) spec.gear.push({ kind: o.gear, at: "hands" });
+    return spec;
+  };
+}
+
+// Hanging from a bar: the hands stay on it and the body rises (depth 1 is
+// the chin over the bar). The bar is a thin prop across the frame.
+const BAR_U = 2.2;
+function hang(o) {
+  return d => {
+    const side = o.side;
+    const wrist = [0.02, BAR_U - 0.05];
+    const t = ease(d);
+    // Straight arms at the bottom (allowing for the hands out to the side).
+    const low = Math.sqrt(REACH ** 2 * 0.97 - side * side);
+    const shoulder = [lerp(0.02, -0.05, t), lerp(wrist[1] - low, BAR_U - 0.17, t)];
+    const lean = lerp(0, o.leanTop ?? deg(-10), t);
+    const hip = sub(shoulder, mul(trunkUp(lean), LEN.trunk));
+    const leg = { thigh: deg(14) + deg(10) * t, shin: deg(30) + deg(14) * t, foot: deg(35), width: 0.02, kneeOut: 0.03, toes: deg(4) };
+    const fwd = dot(sub(wrist, shoulder), trunkFront(lean));
+    const up = dot(sub(wrist, shoulder), trunkUp(lean));
+    const a = { wrist: trunkPoint(shoulder, lean, fwd, up), side, pole: o.elbow, poleIn: "trunk" };
+    return {
+      lean, hip, legs: [leg, leg], arms: [a, a], gear: [],
+      props: [{ center: [0.02, BAR_U + 0.005], size: [0.034, 0.034], width: 1.5 }],
+    };
+  };
+}
+
 // Heights for the lying poses: the shoulder joint sits about a back's
 // thickness above whatever the upper back rests on.
 const FLOOR_SHOULDER = [-0.98, LEN.backThick];
@@ -255,6 +435,36 @@ export const POSES = {
   hipThrust: bridge({ shoulder: BENCH_SHOULDER, lift: [deg(-38), deg(2)], bench: true, gear: "barbell" }),
   dbHipThrust: bridge({ shoulder: BENCH_SHOULDER, lift: [deg(-38), deg(2)], bench: true, gear: "dumbbell" }),
   hamstringWalkout: bridge({ shoulder: FLOOR_SHOULDER, lift: [deg(12), deg(28)], walk: 0.3 }),
+
+  splitSquat: split({ front: 0.36, back: -0.5, hip: [[-0.03, 0.75], [-0.05, 0.53]], trunk: [deg(4), deg(8)] }),
+  bulgarianSplitSquat: split({
+    front: 0.3, back: -0.62, backUp: 0.45 + 0.07, backFoot: deg(118), hip: [[-0.03, 0.78], [-0.06, 0.52]], trunk: [deg(6), deg(16)],
+    bench: { center: [-0.66, 0.225], size: [0.36, 0.45], width: 0.5 },
+  }),
+  walkingLunge: lunge({ lead: 0, reach: 0.68, bottom: 0.545 }),
+  dbLunge: lunge({ lead: 1, reach: 0.66, bottom: 0.55, gear: true }),
+  stepUp: stepUp({ box: 0.42, front: 0.34, back: -0.14, hip: [[0.04, 0.84], [0.3, 0.42 + 0.86]] }),
+
+  dbBenchPress: press({ base: "bench", gear: "dumbbells", top: [REACH * 0.96, -0.03, 0.04], bottom: [0.15, -0.09, 0.1], elbow: [-0.6, 0.1, 1] }),
+  barbellBenchPress: press({ base: "bench", gear: "barbell", top: [REACH * 0.95, -0.06, 0.1], bottom: [0.16, -0.13, 0.12], elbow: [-0.7, -0.1, 0.9] }),
+  inclineDbPress: press({ base: "incline", gear: "dumbbells", top: [REACH * 0.96, 0.03, 0.04], bottom: [0.14, -0.05, 0.11], elbow: [-0.6, 0.1, 1] }),
+  dbFloorPress: press({ base: "floor", gear: "dumbbells", top: [REACH * 0.96, -0.04, 0.05], bottom: [0.14, -0.14, 0.17], elbow: [-1, -0.2, 0.7] }),
+  closeGripBench: press({ base: "bench", gear: "barbell", top: [REACH * 0.96, -0.08, -0.02], bottom: [0.15, -0.2, -0.02], elbow: [-0.8, -0.5, 0.25] }),
+
+  dbShoulderPress: press({ base: "stand", gear: "dumbbells", top: [0.02, REACH * 0.96, 0.06], bottom: [0.03, 0.09, 0.19], elbow: [0.1, -1, 1.2] }),
+  barbellOhp: press({ base: "stand", gear: "barbell", top: [0.02, REACH * 0.95, 0.09], bottom: [0.13, 0.04, 0.09], elbow: [1, -1, 0.35] }),
+  machineShoulderPress: press({ base: "seat", top: [0.03, REACH * 0.95, 0.07], bottom: [0.04, 0.1, 0.19], elbow: [0.15, -1, 1.2] }),
+  machineChestPress: press({ base: "seat", top: [REACH * 0.95, -0.06, 0.07], bottom: [0.12, -0.07, 0.15], elbow: [-0.5, -0.7, 0.9] }),
+  bandChestPress: press({ base: "stand", top: [REACH * 0.95, -0.05, 0.05], bottom: [0.12, -0.07, 0.14], elbow: [-0.5, -0.7, 0.9] }),
+
+  pullUp: hang({ side: 0.17, elbow: [0.1, -0.6, 1] }),
+  chinUp: hang({ side: 0.0, elbow: [1, -0.6, 0.25], leanTop: deg(-5) }),
+  negativePullUp: hang({ side: 0.14, elbow: [0.2, -0.6, 1] }),
+  latPulldown: press({
+    base: "seat", baseOptions: { pad: false, kneePad: true }, gear: "bar", leanBy: deg(-14),
+    top: [0.06, REACH * 0.94, 0.17], bottom: [0.17, 0.03, 0.2], elbow: [-0.3, -1, 1],
+  }),
+  deadHang: hang({ side: 0.12, elbow: [0, -0.6, 1] }),
 };
 
 /**

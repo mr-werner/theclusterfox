@@ -245,7 +245,9 @@ export function makeBody({ pose: poseName } = {}) {
   for (const [depth, air] of [[0, 0], [0.5, 0], [1, 0], [0, 1]]) {
     const p = pose(depth, { air });
     const crown = new Vector3(0, 1.645, 0.06).sub(v3(HIP_MID)).applyQuaternion(p.q[0]).add(p.at[0]);
-    for (const pt of [crown, ...p.knees, ...p.ankles, ...p.hips, ...p.sides.flatMap(s => [s.shoulder, s.wrist])]) {
+    // Past the hands too, so a weight held overhead stays in frame.
+    const reach = p.sides.map(s => s.grip.clone().add(s.armDir.clone().multiplyScalar(0.1)));
+    for (const pt of [crown, ...p.knees, ...p.ankles, ...p.hips, ...reach, ...p.sides.flatMap(s => [s.shoulder, s.wrist])]) {
       lo.min(pt);
       hi.max(pt);
     }
@@ -253,7 +255,7 @@ export function makeBody({ pose: poseName } = {}) {
   const focus = lo.clone().add(hi).multiplyScalar(0.5);
   const height = hi.y - Math.min(0, lo.y);
   const length = hi.z - lo.z;
-  const props = pose(0, {}).flat.props.map(p => ({ center: [0, p.center[1], p.center[0]], size: [p.width, p.size[1], p.size[0]] }));
+  const props = pose(0, {}).flat.props.map(p => ({ center: [0, p.center[1], p.center[0]], size: [p.width, p.size[1], p.size[0]], tilt: p.tilt ?? 0 }));
   const gearKinds = pose(0, {}).gear.map(g => g.kind);
 
   return { pose, props, focus, height, length, upright: height > length, gearKinds, bind: bindBody, skin: skinBody };

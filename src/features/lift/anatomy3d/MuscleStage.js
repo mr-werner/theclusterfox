@@ -77,6 +77,8 @@ export default class MuscleStage {
         new THREE.MeshStandardMaterial({ color: 0x2b2524, roughness: 0.85, metalness: 0 }),
       );
       box.position.set(...p.center);
+      // A sloping pad turns in the side-on plane, the same way the trunk leans.
+      box.rotation.x = p.tilt ?? 0;
       scene.add(box);
       return box;
     });
@@ -385,6 +387,9 @@ function gearMesh(kind) {
     group.add(dumbbell());
   } else if (kind === "dumbbells") {
     group.add(dumbbell(), dumbbell());
+  } else if (kind === "bar") {
+    // A pulldown bar: thin and a little wider than the shoulders.
+    group.add(along(new THREE.CylinderGeometry(0.013, 0.013, 1.25, 12)));
   } else if (kind === "kettlebell") {
     const bell = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14), plate());
     bell.position.y = -0.06;

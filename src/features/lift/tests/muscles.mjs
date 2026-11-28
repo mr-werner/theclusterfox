@@ -15,7 +15,7 @@ import { makeBody, bindBody } from '../anatomy3d/bodyRig.js';
 
 const pushup = MOVEMENTS.pushup;
 assert.equal(movementFor(exercisesById.get('push-up')), pushup);
-assert.equal(movementFor(exercisesById.get('split-squat')), null, 'later batches wait for their own data');
+assert.equal(movementFor(exercisesById.get('db-row')), null, 'later batches wait for their own data');
 
 // Every muscle belongs to a real LiftFox group and matches parts in the 3D model.
 const index = JSON.parse(fs.readFileSync(new URL('../../../../public/anatomy/index.json', import.meta.url)));
@@ -145,6 +145,10 @@ for (const depth of [0, 1]) {
     'bodyweight-squat': 'quads', 'goblet-squat': 'quads', 'back-squat': 'quads', 'jump-squat': 'quads', 'wall-sit': 'quads',
     'romanian-deadlift': 'hamstrings', deadlift: 'lowerBack', 'db-rdl': 'hamstrings', 'kb-swing': 'glutes', 'single-leg-rdl': 'hamstrings',
     'glute-bridge': 'glutes', 'single-leg-bridge': 'glutes', 'hip-thrust': 'glutes', 'db-hip-thrust': 'glutes', 'hamstring-walkout': 'hamstrings',
+    'split-squat': 'quads', 'bulgarian-split-squat': 'quads', 'walking-lunge': 'quads', 'db-lunge': 'quads', 'step-up': 'quads',
+    'db-bench-press': 'pecMajor', 'barbell-bench-press': 'pecMajor', 'incline-db-press': 'pecMajor', 'db-floor-press': 'pecMajor', 'close-grip-bench': 'triceps',
+    'db-shoulder-press': 'frontDelt', 'barbell-ohp': 'frontDelt', 'machine-shoulder-press': 'frontDelt', 'machine-chest-press': 'pecMajor', 'band-chest-press': 'pecMajor',
+    'pull-up': 'lats', 'chin-up': 'lats', 'negative-pull-up': 'lats', 'lat-pulldown': 'lats', 'dead-hang': 'forearms',
   };
   for (const [id, leader] of Object.entries(batch)) {
     const movement = movementFor(exercisesById.get(id));
@@ -168,7 +172,10 @@ for (const depth of [0, 1]) {
     if (movement.rig !== 'body') continue;
     const r3 = makeBody(movement.rigOptions);
     const r2 = makeBody2d(movement.rigOptions);
-    const lying = /bridge|thrust|walkout/i.test(key);
+    const lying = /bridge|thrust|walkout|benchPress|floorPress|closeGrip/i.test(key);
+    const hanging = /pullUp|chinUp|deadHang/i.test(key);
+    // Presses and pulls hold the body still and move the hands.
+    const handsMove = /Press|closeGrip|Ohp|Pulldown/.test(key);
     const reps = [0, 0.25, 0.5, 0.75, 1].map(depth => ({ depth, rep: {} }));
     if (movement.jump) reps.push({ depth: 0, rep: { air: 1 } });
     const firstAnkle = r3.pose(0, {}).ankles[0];
@@ -188,7 +195,7 @@ for (const depth of [0, 1]) {
       // floor unless the move walks or jumps.
       const a2 = p.flat.legs[0].ankle;
       assert(Math.abs(p.ankles[0].y - a2[1]) < 0.01 && Math.abs(p.ankles[0].z - a2[0]) < 0.01, `${key}: ankle off its spot`);
-      if (!movement.jump && key !== 'hamstringWalkout') assert(p.ankles[0].distanceTo(firstAnkle) < 0.01, `${key}: the planted foot slides at ${depth}`);
+      if (!movement.jump && !hanging && !['hamstringWalkout', 'walkingLunge'].includes(key)) assert(p.ankles[0].distanceTo(firstAnkle) < 0.01, `${key}: the planted foot slides at ${depth}`);
       if (lying) assert(p.flat.shoulder[1] < 0.6, `${key}: shoulders should be down`);
       // 2D: every joint above the floor and inside the frame.
       const [vx, vy, vw, vh] = r2.view;
@@ -205,11 +212,19 @@ for (const depth of [0, 1]) {
     }
     if (!movement.hold) {
       // Standing moves move the shoulders; lying ones the hips (or the feet).
-      const part = p => (lying ? (key === 'hamstringWalkout' ? p.ankles[0] : p.hips[0]) : p.sides[0].shoulder);
+      const part = p => (handsMove ? p.sides[0].wrist : lying ? (key === 'hamstringWalkout' ? p.ankles[0] : p.hips[0]) : p.sides[0].shoulder);
       const moved = part(r3.pose(0, {})).distanceTo(part(r3.pose(1, {})));
       assert(moved > 0.1, `${key}: barely moves (${moved.toFixed(3)} m)`);
     }
     assert(r3.upright === !lying, `${key}: camera framing`);
+    // Hanging: the hands stay on the bar and the feet off the floor.
+    if (hanging) {
+      for (const depth of [0, 1]) {
+        const p = r3.pose(depth, {});
+        assert(Math.abs(p.flat.arms[0].wrist[1] - 2.15) < 0.01, `${key}: hands left the bar`);
+        assert(p.ankles[0].y > 0.15, `${key}: feet on the floor`);
+      }
+    }
   }
   // The jump leaves the floor; a bridge's hips rise.
   assert(makeBody({ pose: 'jumpSquat' }).pose(0, { air: 1 }).ankles[0].y > LEN.ankle + 0.15);

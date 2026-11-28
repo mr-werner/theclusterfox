@@ -98,11 +98,15 @@ export function makeBody2d({ pose: poseName } = {}) {
   }
 
   // Benches and walls, as svg rectangles.
+  // A sloping pad (tilt) turns about its centre, the way the trunk leans.
   const props = solveBody(poseName, 0, {}).props.map(p => ({
     x: (p.center[0] - p.size[0] / 2) * 100,
     y: FLOOR - (p.center[1] + p.size[1] / 2) * 100,
     w: p.size[0] * 100,
     h: p.size[1] * 100,
+    cx: p.center[0] * 100,
+    cy: FLOOR - p.center[1] * 100,
+    tilt: ((p.tilt ?? 0) * 180) / Math.PI,
   }));
 
   // The frame: every outline over the rep (and in the air, for a jump).
@@ -130,8 +134,13 @@ export function makeBody2d({ pose: poseName } = {}) {
     }
   }
   for (const p of props) {
-    xs.push(p.x, p.x + p.w);
-    ys.push(p.y);
+    const t = (p.tilt * Math.PI) / 180;
+    for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const x = (dx * p.w) / 2;
+      const y = (dy * p.h) / 2;
+      xs.push(p.cx + x * Math.cos(t) - y * Math.sin(t));
+      ys.push(p.cy + x * Math.sin(t) + y * Math.cos(t));
+    }
   }
   const minX = Math.min(...xs) - 4;
   const maxX = Math.max(...xs) + 4;
@@ -143,5 +152,5 @@ export function makeBody2d({ pose: poseName } = {}) {
 
 /** How big each weight is drawn, side on (cm). */
 export function gearRadius(kind) {
-  return kind === "barbell" ? 22.5 : kind === "kettlebell" ? 9 : 5.5;
+  return kind === "barbell" ? 22.5 : kind === "kettlebell" ? 9 : kind === "bar" ? 1.8 : 5.5;
 }

@@ -45,6 +45,8 @@ function variantOf(muscles, peaks, roles = {}) {
 const CATALOGUE = Object.fromEntries([
   ...PUSHUP_MUSCLES,
   { id: "adductors", name: "Inner thigh", detail: "Adductors", group: "glutes", role: "mover", peak: 0.3, match: /adductor (longus|brevis|magnus|minimus)|gracilis|pectineus/ },
+  // The back of the shoulder and the rotator cuff behind it, for pulls.
+  { id: "rearDelt", name: "Rear shoulder", detail: "Posterior deltoid", group: "shoulders", role: "mover", peak: 0.3, match: /spinal part of (left|right) deltoid|infraspinatus|teres minor/ },
 ].map(m => [m.id, m]));
 
 // A muscle list from { id: peak } (movers) and { id: peak } (braces).
@@ -375,6 +377,281 @@ export const MOVEMENTS = {
       { lowerBack: 0.4, adductors: 0.2, abs: 0.2 },
     ),
   },
+
+  // ---- Split stance: one leg forward, one back. The front leg's quads and
+  // glutes do most of the work; the hips and trunk keep you from tipping
+  // sideways. Peaks follow surface EMG of the split squat and lunge
+  // (Jönhagen et al. 2009; DeFreitas et al. 2016 for the Bulgarian) and are
+  // rounded, so they show which muscles lead.
+
+  splitSquat: {
+    name: "Split squat",
+    rig: "body",
+    rigOptions: { pose: "splitSquat" },
+    cycleMs: 3200,
+    phases: SQUAT_PHASES,
+    muscles: musclesOf(
+      { quads: 0.68, glutes: 0.52, adductors: 0.35, hamstrings: 0.22 },
+      { obliques: 0.25, calves: 0.25, lowerBack: 0.22, abs: 0.15 },
+    ),
+  },
+
+  // The back foot up on a bench: nearly all your weight on the front leg.
+  bulgarianSplitSquat: {
+    name: "Bulgarian split squat",
+    rig: "body",
+    rigOptions: { pose: "bulgarianSplitSquat" },
+    cycleMs: 3400,
+    phases: SQUAT_PHASES,
+    muscles: musclesOf(
+      { quads: 0.8, glutes: 0.66, adductors: 0.4, hamstrings: 0.3 },
+      { obliques: 0.3, lowerBack: 0.3, calves: 0.28, abs: 0.2 },
+    ),
+  },
+
+  // Stepping into each rep adds the brakes: the glutes and hamstrings work
+  // harder than in a split squat as the front foot lands.
+  walkingLunge: {
+    name: "Walking lunge",
+    rig: "body",
+    rigOptions: { pose: "walkingLunge" },
+    cycleMs: 3000,
+    phases: ["Stepping forward", "Bottom", "Driving up", "Standing"],
+    muscles: musclesOf(
+      { quads: 0.72, glutes: 0.6, adductors: 0.35, hamstrings: 0.32, calves: 0.3 },
+      { lowerBack: 0.25, obliques: 0.25, abs: 0.15 },
+    ),
+  },
+
+  // Stepping back keeps the front shin upright, so the glutes do a little
+  // more than in the forward lunge; the dumbbells add grip and the traps.
+  dbLunge: {
+    name: "Dumbbell reverse lunge",
+    rig: "body",
+    rigOptions: { pose: "dbLunge" },
+    cycleMs: 3200,
+    phases: ["Stepping back", "Bottom", "Driving up", "Standing"],
+    muscles: musclesOf(
+      { quads: 0.7, glutes: 0.64, adductors: 0.35, hamstrings: 0.32 },
+      { forearms: 0.35, traps: 0.3, lowerBack: 0.3, obliques: 0.25, calves: 0.22, abs: 0.15 },
+    ),
+  },
+
+  // Standing up onto a box from one leg: quads and glutes close together,
+  // the glutes highest as the hip straightens at the top (Simenz et al. 2012).
+  stepUp: {
+    name: "Step-up",
+    rig: "body",
+    rigOptions: { pose: "stepUp" },
+    cycleMs: 3400,
+    liftFirst: true,
+    phases: ["Stepping up", "On the box", "Stepping down", "Back foot down"],
+    muscles: musclesOf(
+      { quads: 0.72, glutes: 0.68, hamstrings: 0.3, calves: 0.3, adductors: 0.25 },
+      { obliques: 0.25, lowerBack: 0.2, abs: 0.15 },
+    ),
+  },
+
+  // ---- Bench pressing: lying on a bench (or the floor), pressing up. The
+  // chest leads, with the triceps and front shoulders (Saeterbakken et al.
+  // 2011 for dumbbells against the bar; Lehman 2005 for grip width; Rodríguez-
+  // Ridao et al. 2020 for the incline).
+
+  dbBenchPress: {
+    name: "Dumbbell bench press",
+    rig: "body",
+    rigOptions: { pose: "dbBenchPress" },
+    cycleMs: 3400,
+    muscles: musclesOf(
+      { pecMajor: 0.85, triceps: 0.6, frontDelt: 0.58, serratus: 0.3, pecMinor: 0.3 },
+      { forearms: 0.3, biceps: 0.22, sideDelt: 0.16, lats: 0.15, abs: 0.1 },
+    ),
+  },
+
+  barbellBenchPress: {
+    name: "Barbell bench press",
+    rig: "body",
+    rigOptions: { pose: "barbellBenchPress" },
+    cycleMs: 3400,
+    muscles: musclesOf(
+      { pecMajor: 0.92, triceps: 0.75, frontDelt: 0.6, pecMinor: 0.35, serratus: 0.3 },
+      { forearms: 0.3, lats: 0.2, biceps: 0.15, abs: 0.12 },
+    ),
+  },
+
+  // About 30° up: the upper chest and front shoulder do more, the lower chest less.
+  inclineDbPress: {
+    name: "Incline dumbbell press",
+    rig: "body",
+    rigOptions: { pose: "inclineDbPress" },
+    cycleMs: 3400,
+    muscles: musclesOf(
+      { pecMajor: 0.8, frontDelt: 0.74, triceps: 0.6, serratus: 0.35 },
+      { forearms: 0.3, sideDelt: 0.22, biceps: 0.2, traps: 0.15 },
+    ),
+  },
+
+  // The floor stops the elbows early, so the chest's stretch is shorter and
+  // the triceps finish more of the press. Estimates scaled from the bench.
+  dbFloorPress: {
+    name: "Dumbbell floor press",
+    rig: "body",
+    rigOptions: { pose: "dbFloorPress" },
+    cycleMs: 3400,
+    muscles: musclesOf(
+      { pecMajor: 0.78, triceps: 0.7, frontDelt: 0.45, serratus: 0.22 },
+      { forearms: 0.3, abs: 0.15, biceps: 0.15 },
+    ),
+  },
+
+  // Hands at shoulder width, elbows tucked: the triceps lead.
+  closeGripBench: {
+    name: "Close-grip bench press",
+    rig: "body",
+    rigOptions: { pose: "closeGripBench" },
+    cycleMs: 3400,
+    muscles: musclesOf(
+      { triceps: 0.9, pecMajor: 0.8, frontDelt: 0.55, serratus: 0.25 },
+      { forearms: 0.3, lats: 0.15, biceps: 0.12 },
+    ),
+  },
+
+  // ---- Overhead and forward pressing, standing or seated. The front
+  // shoulder leads overhead, with the side shoulder, triceps and the upper
+  // traps turning the shoulder blades up (Saeterbakken & Fimland 2013 for
+  // standing against seated). Standing adds the trunk to hold you still.
+
+  dbShoulderPress: {
+    name: "Dumbbell shoulder press",
+    rig: "body",
+    rigOptions: { pose: "dbShoulderPress" },
+    cycleMs: 3400,
+    muscles: musclesOf(
+      { frontDelt: 0.85, triceps: 0.65, sideDelt: 0.6, traps: 0.45, serratus: 0.4 },
+      { abs: 0.3, obliques: 0.3, lowerBack: 0.3, forearms: 0.3, glutes: 0.15 },
+    ),
+  },
+
+  barbellOhp: {
+    name: "Overhead press",
+    rig: "body",
+    rigOptions: { pose: "barbellOhp" },
+    cycleMs: 3400,
+    muscles: musclesOf(
+      { frontDelt: 0.9, triceps: 0.75, sideDelt: 0.55, traps: 0.5, serratus: 0.45 },
+      { abs: 0.4, lowerBack: 0.4, obliques: 0.35, glutes: 0.3, forearms: 0.3, quads: 0.15 },
+    ),
+  },
+
+  // The seat and pad hold you, so the trunk does little.
+  machineShoulderPress: {
+    name: "Machine shoulder press",
+    rig: "body",
+    rigOptions: { pose: "machineShoulderPress" },
+    cycleMs: 3400,
+    muscles: musclesOf(
+      { frontDelt: 0.8, triceps: 0.65, sideDelt: 0.5, traps: 0.35, serratus: 0.3 },
+      { forearms: 0.25, abs: 0.1 },
+    ),
+  },
+
+  // Seated, pressing straight forward: a bench press sitting up. Estimates.
+  machineChestPress: {
+    name: "Machine chest press",
+    rig: "body",
+    rigOptions: { pose: "machineChestPress" },
+    cycleMs: 3400,
+    muscles: musclesOf(
+      { pecMajor: 0.8, triceps: 0.6, frontDelt: 0.5, serratus: 0.3 },
+      { forearms: 0.25, abs: 0.1 },
+    ),
+  },
+
+  // A band pulls hardest with the arms straight, and standing makes the
+  // trunk and serratus hold you still (Calatayud et al. 2015 matched band and
+  // bench at the same effort; a home band is usually lighter).
+  bandChestPress: {
+    name: "Band chest press",
+    rig: "body",
+    rigOptions: { pose: "bandChestPress" },
+    cycleMs: 3200,
+    muscles: musclesOf(
+      { pecMajor: 0.6, triceps: 0.5, frontDelt: 0.45, serratus: 0.4 },
+      { abs: 0.3, obliques: 0.25, forearms: 0.25 },
+    ),
+  },
+
+  // ---- Vertical pulling: hands overhead, elbows driving down. The lats
+  // lead, with the biceps, the lower traps and the rear shoulder; the grip
+  // holds the whole time (Youdas et al. 2010 for pull-up against chin-up;
+  // Lusk et al. 2010 for the pulldown). Depth 1 is the chin over the bar.
+
+  pullUp: {
+    name: "Pull-up",
+    rig: "body",
+    rigOptions: { pose: "pullUp" },
+    cycleMs: 3600,
+    liftFirst: true,
+    phases: ["Pulling up", "Chin over the bar", "Lowering", "Hanging"],
+    muscles: musclesOf(
+      { lats: 0.88, biceps: 0.62, traps: 0.55, rearDelt: 0.45, pecMajor: 0.3 },
+      { forearms: 0.6, abs: 0.35, obliques: 0.25 },
+    ),
+  },
+
+  // Palms toward you: the biceps work nearly as hard as the lats.
+  chinUp: {
+    name: "Chin-up",
+    rig: "body",
+    rigOptions: { pose: "chinUp" },
+    cycleMs: 3600,
+    liftFirst: true,
+    phases: ["Pulling up", "Chin over the bar", "Lowering", "Hanging"],
+    muscles: musclesOf(
+      { lats: 0.82, biceps: 0.78, pecMajor: 0.38, traps: 0.45, rearDelt: 0.35 },
+      { forearms: 0.55, abs: 0.35, obliques: 0.2 },
+    ),
+  },
+
+  // Start with the chin over the bar and lower as slowly as you can: the
+  // lowering is the work, so it takes most of the rep.
+  negativePullUp: {
+    name: "Slow pull-up lowers",
+    rig: "body",
+    rigOptions: { pose: "negativePullUp" },
+    cycleMs: 6000,
+    lowerFirst: true,
+    phases: ["Lowering slowly", "Hanging", "Stepping back up", "Chin over the bar"],
+    muscles: musclesOf(
+      { lats: 0.8, biceps: 0.6, traps: 0.5, rearDelt: 0.4 },
+      { forearms: 0.6, abs: 0.3, obliques: 0.2 },
+    ),
+  },
+
+  // Seated, thighs under the pad, the bar pulled to the upper chest.
+  latPulldown: {
+    name: "Lat pulldown",
+    rig: "body",
+    rigOptions: { pose: "latPulldown" },
+    cycleMs: 3400,
+    liftFirst: true,
+    phases: ["Pulling down", "Bar at the chest", "Letting it rise", "Arms straight"],
+    muscles: musclesOf(
+      { lats: 0.75, biceps: 0.55, traps: 0.45, rearDelt: 0.4, pecMajor: 0.2 },
+      { forearms: 0.45, abs: 0.15, lowerBack: 0.15 },
+    ),
+  },
+
+  // Just hanging: the grip does the most; the lats and lower traps keep the
+  // shoulders from creeping up to the ears. A hold.
+  deadHang: {
+    name: "Dead hang",
+    rig: "body",
+    rigOptions: { pose: "deadHang" },
+    hold: 0,
+    cycleMs: 4000,
+    muscles: musclesOf({}, { forearms: 0.65, lats: 0.35, traps: 0.3, biceps: 0.2, abs: 0.2, rearDelt: 0.15 }),
+  },
 };
 
 // Which exercises have muscle data so far. New ones are added five a day,
@@ -401,6 +678,26 @@ export const BY_EXERCISE = {
   "hip-thrust": "hipThrust",
   "db-hip-thrust": "dbHipThrust",
   "hamstring-walkout": "hamstringWalkout",
+  "split-squat": "splitSquat",
+  "bulgarian-split-squat": "bulgarianSplitSquat",
+  "walking-lunge": "walkingLunge",
+  "db-lunge": "dbLunge",
+  "step-up": "stepUp",
+  "db-bench-press": "dbBenchPress",
+  "barbell-bench-press": "barbellBenchPress",
+  "incline-db-press": "inclineDbPress",
+  "db-floor-press": "dbFloorPress",
+  "close-grip-bench": "closeGripBench",
+  "db-shoulder-press": "dbShoulderPress",
+  "barbell-ohp": "barbellOhp",
+  "machine-shoulder-press": "machineShoulderPress",
+  "machine-chest-press": "machineChestPress",
+  "band-chest-press": "bandChestPress",
+  "pull-up": "pullUp",
+  "chin-up": "chinUp",
+  "negative-pull-up": "negativePullUp",
+  "lat-pulldown": "latPulldown",
+  "dead-hang": "deadHang",
 };
 export const movementFor = exercise => MOVEMENTS[BY_EXERCISE[exercise?.id]] ?? null;
 
@@ -428,6 +725,11 @@ export function repFor(movement, ms) {
   if (movement.phases) rep.label = movement.phases[rep.phase];
   // Bridges work on the way to depth 1 (hips up), not on the way back.
   if (movement.liftFirst) rep.pressing = rep.phase === 0;
+  // A slow lower starts at depth 1 (the top) and works on the way down.
+  if (movement.lowerFirst) {
+    rep.depth = 1 - rep.depth;
+    rep.pressing = rep.phase === 0;
+  }
   // A jump leaves the floor in the "top" part of the rep, and lands by its end.
   if (movement.jump && rep.phase === 3) {
     rep.air = Math.sin(Math.PI * Math.min(1, (rep.at - 0.8) / 0.17));

@@ -35,8 +35,17 @@ function Bone({ name, bone, efforts, far, onPick }) {
 
 // A weight, side on: a plate for the barbell, a small disc for a dumbbell,
 // a bell for the kettlebell.
-function Gear({ kind, at }) {
+function Gear({ kind, at, from }) {
   const r = gearRadius(kind);
+  if (kind === "cable") {
+    // A cable or band from its anchor to the handle.
+    return (
+      <g className="lp-gear lp-gear-cable">
+        <line x1={from[0]} y1={from[1]} x2={at[0]} y2={at[1]} />
+        <circle cx={at[0]} cy={at[1]} r={r} />
+      </g>
+    );
+  }
   return (
     <g className={`lp-gear lp-gear-${kind}`}>
       <circle cx={at[0]} cy={at[1]} r={r} />
@@ -62,6 +71,8 @@ export default function BodyDemo2D({ depth, rep, efforts, onPick, options, label
   const neckEnd = [head[0] - up[0] * HEAD_R * 0.7, head[1] - up[1] * HEAD_R * 0.7];
   const limbs = ["sole", "shin", "thigh"];
   const arm = ["hand", "fore", "upper"];
+  // A one-arm move: the far arm only holds you up, so it stays grey.
+  const farArm = options?.oneArm ? {} : efforts;
 
   return (
     <svg
@@ -85,7 +96,7 @@ export default function BodyDemo2D({ depth, rep, efforts, onPick, options, label
 
       <g className="lp-far">
         {limbs.map(n => <Bone key={n} name={n} bone={far[n]} efforts={efforts} far />)}
-        {arm.map(n => <Bone key={n} name={n} bone={far[n]} efforts={efforts} far />)}
+        {arm.map(n => <Bone key={n} name={n} bone={far[n]} efforts={farArm} far />)}
       </g>
       {gear.filter(g => g.far && g.kind !== "barbell").map((g, i) => <Gear key={`f${i}`} kind={g.kind} at={shift([g.far], FAR)[0]} />)}
 
@@ -95,7 +106,7 @@ export default function BodyDemo2D({ depth, rep, efforts, onPick, options, label
       <Bone name="torso" bone={near.torso} efforts={efforts} onPick={onPick} />
       <circle className="lp-base" cx={head[0]} cy={head[1]} r={HEAD_R * 0.82} />
       {arm.map(n => <Bone key={n} name={n} bone={near[n]} efforts={efforts} onPick={n === "hand" ? undefined : onPick} />)}
-      {gear.filter(g => g.kind !== "barbell").map((g, i) => <Gear key={`n${i}`} kind={g.kind} at={g.at} />)}
+      {gear.filter(g => g.kind !== "barbell").map((g, i) => <Gear key={`n${i}`} kind={g.kind} at={g.at} from={g.from} />)}
     </svg>
   );
 }

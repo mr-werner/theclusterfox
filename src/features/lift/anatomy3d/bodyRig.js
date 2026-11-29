@@ -255,7 +255,7 @@ export function makeBody({ pose: poseName } = {}) {
   const focus = lo.clone().add(hi).multiplyScalar(0.5);
   const height = hi.y - Math.min(0, lo.y);
   const length = hi.z - lo.z;
-  const props = pose(0, {}).flat.props.map(p => ({ center: [0, p.center[1], p.center[0]], size: [p.width, p.size[1], p.size[0]], tilt: p.tilt ?? 0 }));
+  const props = pose(0, {}).flat.props.map(p => ({ center: [p.x ?? 0, p.center[1], p.center[0]], size: [p.width, p.size[1], p.size[0]], tilt: p.tilt ?? 0 }));
   const gearKinds = pose(0, {}).gear.map(g => g.kind);
 
   return { pose, props, focus, height, length, upright: height > length, gearKinds, bind: bindBody, skin: skinBody };
@@ -268,10 +268,23 @@ function gearFor(flat, sides, trunkQ) {
     let position;
     let quaternion = new Quaternion();
     if (g.at === "hands") position = mid;
+    else if (g.at === "near") position = sides[0].grip.clone();
     else position = world(g.at);
     if (g.kind === "kettlebell") position = mid.clone().add(sides[0].armDir.clone().multiplyScalar(0.12));
     if (g.along === "trunk") quaternion = trunkQ.clone().multiply(new Quaternion().setFromAxisAngle(Z, Math.PI / 2));
+    // A dumbbell held palm-in lies front to back.
+    if (g.along === "forward") quaternion = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2);
     const out = { kind: g.kind, position, quaternion };
+    if (g.kind === "cable") {
+      // A cable or band from its anchor to the handle in the hands: the
+      // mesh is a unit-long line along y, stretched and turned to fit.
+      const from = world(g.from);
+      const span = mid.clone().sub(from);
+      out.position = from.clone().add(span.clone().multiplyScalar(0.5));
+      out.quaternion = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), span.clone().normalize());
+      out.length = span.length();
+      out.handle = mid;
+    }
     if (g.kind === "dumbbells") out.positions = sides.map(s => s.grip.clone());
     return out;
   });

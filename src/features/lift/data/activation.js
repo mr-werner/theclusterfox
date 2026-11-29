@@ -55,6 +55,14 @@ function musclesOf(movers, braces = {}) {
   return [...pick(movers, "mover"), ...pick(braces, "brace")];
 }
 
+// Only the near (left) side of these muscles, for a one-arm move: the 3D
+// body reddens the rowing side, and its twin on the other side stays grey.
+function oneSide(muscles, ids) {
+  return muscles.map(m => (ids.includes(m.id) ? { ...m, match: new RegExp(`^(?=.*\\bleft\\b).*(?:${m.match.source})`) } : m));
+}
+
+const ROW_PHASES = ["Pulling", "Squeeze", "Lowering", "Arms straight"];
+
 // Labels for the four parts of the rep, in repAt's order: going down, the
 // bottom, coming up, the top.
 const SQUAT_PHASES = ["Lowering", "Bottom", "Standing up", "Top"];
@@ -652,6 +660,90 @@ export const MOVEMENTS = {
     cycleMs: 4000,
     muscles: musclesOf({}, { forearms: 0.65, lats: 0.35, traps: 0.3, biceps: 0.2, abs: 0.2, rearDelt: 0.15 }),
   },
+
+  // ---- Rows: the hands pull in toward the trunk. The lats lead, with the
+  // middle traps and rhomboids squeezing the shoulder blades together, the
+  // rear shoulder and the biceps; the grip holds on (Fenwick et al. 2009
+  // compared bent-over, one-arm, inverted and standing cable rows; Lehman et
+  // al. 2004 the seated row). Depth 1 is the hands pulled in.
+
+  // One arm at a time, the other hand and knee on a bench. Only the rowing
+  // (near, left) side's arm and back go red in 3D; the trunk braces both sides.
+  dbRow: {
+    name: "One-arm dumbbell row",
+    rig: "body",
+    rigOptions: { pose: "dbRow", oneArm: true },
+    cycleMs: 3200,
+    liftFirst: true,
+    phases: ROW_PHASES,
+    muscles: oneSide(
+      musclesOf(
+        { lats: 0.8, traps: 0.68, rearDelt: 0.6, biceps: 0.5 },
+        { forearms: 0.45, lowerBack: 0.25, obliques: 0.25, abs: 0.12 },
+      ),
+      ["lats", "traps", "rearDelt", "biceps", "forearms"],
+    ),
+  },
+
+  // Bent to about 45° with nothing to lean on: the lower back works hardest
+  // of any row to hold the hinge, with the hamstrings and glutes.
+  barbellRow: {
+    name: "Barbell row",
+    rig: "body",
+    rigOptions: { pose: "barbellRow" },
+    cycleMs: 3200,
+    liftFirst: true,
+    phases: ROW_PHASES,
+    muscles: musclesOf(
+      { lats: 0.8, traps: 0.75, rearDelt: 0.6, biceps: 0.5 },
+      { lowerBack: 0.55, forearms: 0.5, hamstrings: 0.3, glutes: 0.25, abs: 0.15 },
+    ),
+  },
+
+  // Body straight under a bar, heels down: the middle traps work about as
+  // hard as the lats, and the glutes and trunk hold the plank.
+  invertedRow: {
+    name: "Inverted row",
+    rig: "body",
+    rigOptions: { pose: "invertedRow" },
+    cycleMs: 3200,
+    liftFirst: true,
+    phases: ["Pulling up", "Chest to the bar", "Lowering", "Arms straight"],
+    muscles: musclesOf(
+      { lats: 0.7, traps: 0.66, rearDelt: 0.55, biceps: 0.5 },
+      { forearms: 0.45, glutes: 0.3, lowerBack: 0.3, hamstrings: 0.25, abs: 0.25 },
+    ),
+  },
+
+  // Sitting tall, feet on the plate: the seat takes the load off the lower back.
+  seatedCableRow: {
+    name: "Seated cable row",
+    rig: "body",
+    rigOptions: { pose: "seatedCableRow" },
+    cycleMs: 3200,
+    liftFirst: true,
+    phases: ["Pulling", "Handle at the stomach", "Reaching forward", "Arms straight"],
+    muscles: musclesOf(
+      { lats: 0.72, traps: 0.7, rearDelt: 0.5, biceps: 0.45 },
+      { forearms: 0.4, lowerBack: 0.3, abs: 0.1 },
+    ),
+  },
+
+  // The same pull on the floor with a band round the feet. A home band is
+  // usually lighter, and pulls hardest with the hands in. Estimates scaled
+  // from the cable row.
+  bandRow: {
+    name: "Band row",
+    rig: "body",
+    rigOptions: { pose: "bandRow" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Pulling", "Hands at the stomach", "Reaching forward", "Arms straight"],
+    muscles: musclesOf(
+      { lats: 0.58, traps: 0.55, rearDelt: 0.45, biceps: 0.35 },
+      { forearms: 0.3, lowerBack: 0.25, abs: 0.1 },
+    ),
+  },
 };
 
 // Which exercises have muscle data so far. New ones are added five a day,
@@ -698,6 +790,11 @@ export const BY_EXERCISE = {
   "negative-pull-up": "negativePullUp",
   "lat-pulldown": "latPulldown",
   "dead-hang": "deadHang",
+  "db-row": "dbRow",
+  "barbell-row": "barbellRow",
+  "inverted-row": "invertedRow",
+  "seated-cable-row": "seatedCableRow",
+  "band-row": "bandRow",
 };
 export const movementFor = exercise => MOVEMENTS[BY_EXERCISE[exercise?.id]] ?? null;
 

@@ -91,6 +91,8 @@ export function makeBody2d({ pose: poseName } = {}) {
     const far = { ...legBones(b.legs[1]), ...armBones(b.arms[1]) };
     const gear = b.gear.map(g => {
       if (g.kind === "kettlebell") return { kind: g.kind, at: add(near.grip, mul(near.dir, 11)) };
+      if (g.kind === "cable") return { kind: g.kind, at: near.grip, from: m2cm(g.from) };
+      if (g.at === "near") return { kind: g.kind, at: near.grip };
       if (g.at === "hands") return { kind: g.kind, at: near.grip, far: far.grip };
       return { kind: g.kind, at: m2cm(g.at) };
     });
@@ -131,6 +133,10 @@ export function makeBody2d({ pose: poseName } = {}) {
       const r = gearRadius(g.kind);
       xs.push(g.at[0] - r, g.at[0] + r);
       ys.push(g.at[1] - r);
+      if (g.from) {
+        xs.push(g.from[0]);
+        ys.push(g.from[1]);
+      }
     }
   }
   for (const p of props) {
@@ -152,5 +158,5 @@ export function makeBody2d({ pose: poseName } = {}) {
 
 /** How big each weight is drawn, side on (cm). */
 export function gearRadius(kind) {
-  return kind === "barbell" ? 22.5 : kind === "kettlebell" ? 9 : kind === "bar" ? 1.8 : 5.5;
+  return kind === "barbell" ? 22.5 : kind === "kettlebell" ? 9 : kind === "bar" || kind === "cable" ? 1.8 : 5.5;
 }

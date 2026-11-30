@@ -454,6 +454,8 @@ const categories = [
       { name: "tabii", alt: "Netflix", url: "https://www.tabii.com/", mark: "ta", color: "#00b2a9", description: "Turkish public broadcaster TRT's free streaming, with series, films and documentaries." },
       { name: "iWantTFC", alt: "Netflix", url: "https://www.iwanttfc.com/", mark: "iW", color: "#1d3c8f", description: "ABS-CBN's streaming for Filipino teleseryes, films and shows, with a free tier." },
       { name: "PTV", alt: "cable news", url: "https://ptvnews.ph/", mark: "PT", color: "#0038a8", description: "Philippine public TV, with live news, public affairs and government briefings." },
+      { name: "VIPA", alt: "Netflix", url: "https://www.vipa.me/", mark: "VI", color: "#f26522", description: "Thai PBS's free streaming, with Thai documentaries, dramas and children's shows." },
+      { name: "Ch7HD", alt: "Netflix", url: "https://www.ch7.com/", mark: "7", color: "#00843d", description: "Thai TV Channel 7's free site for lakorn dramas, live TV and catch-up." },
     ],
   },
   {
@@ -808,6 +810,7 @@ const categories = [
       { name: "Edutorij", alt: "paid tutoring", url: "https://edutorij.e-skole.hr/", mark: "Ed", color: "#f39200", description: "Croatia's public library of digital school materials for every subject and grade." },
       { name: "EBA", alt: "paid tutoring", url: "https://www.eba.gov.tr/", mark: "EB", color: "#ec1c24", description: "Turkey's national education platform, with lessons, videos and course materials." },
       { name: "TESDA Online Program", alt: "LinkedIn Learning", url: "https://e-tesda.gov.ph/", mark: "TE", color: "#0b4ea2", description: "Free technical and vocational courses from the Philippines' skills agency TESDA." },
+      { name: "Thai MOOC", alt: "Coursera", url: "https://thaimooc.ac.th/", mark: "TM", color: "#5b2c83", description: "Thailand's national platform for free university courses, mostly in Thai." },
     ],
   },
   {
@@ -851,6 +854,7 @@ const categories = [
       { name: "PRPM", alt: "paid dictionaries", url: "https://prpm.dbp.gov.my/", mark: "PR", color: "#006a4e", description: "Dewan Bahasa dan Pustaka's official Malay dictionary and language reference." },
       { name: "dexonline", alt: "paid dictionaries", url: "https://dexonline.ro/", mark: "dx", color: "#1e6091", description: "Free Romanian dictionary combining dozens of official dictionaries in one search." },
       { name: "TDK Sözlük", alt: "paid dictionaries", url: "https://sozluk.gov.tr/", mark: "TD", color: "#b31b1b", description: "Official Turkish dictionaries and spelling guide from the Turkish Language Association." },
+      { name: "Royal Institute Dictionary", alt: "paid dictionaries", url: "https://dictionary.orst.go.th/", mark: "รา", color: "#a6192e", description: "Thailand's official Thai dictionary from the Office of the Royal Society." },
     ],
   },
 ];

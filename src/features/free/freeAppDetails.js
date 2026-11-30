@@ -516,6 +516,10 @@ export const freeAppDetails = {
   "Radyo Pilipinas": { note: "Live public radio from the Presidential Broadcast Service." },
   "GCash": { limits: ["region", "tracking"], note: "Free account for Philippine mobile numbers; some cash-outs have fees." },
   "TESDA Online Program": { note: "Free public courses; a free account tracks your progress and certificates." },
+  "VIPA": { limits: ["region"], note: "Free public streaming; some titles only play in Thailand." },
+  "Ch7HD": { limits: ["ads", "region"], note: "Free with ads; live TV and some shows are Thailand only." },
+  "Thai MOOC": { note: "Free public courses; a free account tracks progress and certificates." },
+  "Royal Institute Dictionary": { note: "Free public service from the Office of the Royal Society." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -872,4 +876,8 @@ export const freeAppCountries = {
   "Radyo Pilipinas": "Philippines",
   "GCash": "Philippines",
   "TESDA Online Program": "Philippines",
+  "VIPA": "Thailand",
+  "Ch7HD": "Thailand",
+  "Thai MOOC": "Thailand",
+  "Royal Institute Dictionary": "Thailand",
 };

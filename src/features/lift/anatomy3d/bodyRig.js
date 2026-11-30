@@ -12,7 +12,7 @@
 
 import { Matrix4, Quaternion, Vector3 } from "three";
 
-import { solveBody } from "../model/bodyPoses.js";
+import { POSE_SAMPLES, solveBody } from "../model/bodyPoses.js";
 import { isArmPart } from "./pushupRig.js";
 
 // Joint centres on the model's left side (BodyParts3D, metres; +x is the
@@ -64,6 +64,10 @@ export function bindBody(positions, partIndex, parts) {
   const segA = new Uint8Array(n);
   const segB = new Uint8Array(n);
   const blend = new Float32Array(n);
+  // How far along the forearm (0 elbow, 1 wrist), for the forearm's twist.
+  const twist = new Float32Array(n);
+  // 1 for the fingers and 2 for the thumb, which close round a handle.
+  const digit = new Uint8Array(n);
   const kind = parts.map(p => {
     const name = p.name.toLowerCase();
     if (isArmPart(p)) return 2;
@@ -107,6 +111,8 @@ export function bindBody(positions, partIndex, parts) {
       else if (tHand < -0.3) set(v, seg(SEG.fore), seg(SEG.fore), 0);
       else if (tHand < 0.25) set(v, seg(SEG.fore), seg(SEG.hand), smooth(-0.3, 0.25, tHand));
       else set(v, seg(SEG.hand), seg(SEG.hand), 0);
+      twist[v] = Math.min(1, Math.max(0, tFore));
+      if (tHand > 0.25) digit[v] = digitOf(p.x >= 0 ? p.x : -p.x, p.y, p.z);
       continue;
     }
     // Trunk and legs, by height.
@@ -116,8 +122,73 @@ export function bindBody(positions, partIndex, parts) {
     else if (p.y > ankleY + 0.04) set(v, seg(SEG.shin), seg(SEG.shin), 0);
     else set(v, seg(SEG.shin), seg(SEG.foot), smooth(ankleY + 0.04, ankleY - 0.03, p.y));
   }
-  return { segA, segB, blend };
+  return { segA, segB, blend, twist, digit };
 }
+
+// ---- The grip ------------------------------------------------------------
+// The model's hands hang open, palms forward. To hold a handle the fingers
+// curl round it from the knuckles, and the thumb swings across to close
+// over them. All of this is on the left hand at rest (the right mirrors x).
+
+// The knuckles (finger bases), from the index to the little finger.
+const KNUCKLE_INDEX = [0.292, 0.7234, 0.146];
+const KNUCKLE_LITTLE = [0.229, 0.7358, 0.149];
+// Along the fingers (they already bend a little toward the palm), toward
+// the palm, and across the knuckles.
+const FINGERS = new Vector3(0.062, -0.882, 0.468).normalize();
+const PALM = new Vector3(0, 0, 1).sub(FINGERS.clone().multiplyScalar(FINGERS.z)).normalize();
+const CURL_AXIS = new Vector3().crossVectors(FINGERS, PALM).normalize();
+// The handle's radius plus a finger's half thickness: how tightly they wrap.
+export const GRIP_RADIUS = 0.024;
+// The thumb turns from its base, round the hand's long axis, over the handle.
+const THUMB_BASE = new Vector3(0.272, 0.79, 0.128);
+const THUMB_TURN = 1.25;
+
+function digitOf(x, y, z) {
+  if (x > 0.284 && y > 0.712 && y < 0.8 && z > 0.118) return 2;
+  const k = knuckleAt(x);
+  const s = (x - k[0]) * FINGERS.x + (y - k[1]) * FINGERS.y + (z - k[2]) * FINGERS.z;
+  return s > -0.012 ? 1 : 0;
+}
+
+function knuckleAt(x) {
+  const t = Math.min(1, Math.max(0, (x - KNUCKLE_LITTLE[0]) / (KNUCKLE_INDEX[0] - KNUCKLE_LITTLE[0])));
+  return [0, 1, 2].map(i => KNUCKLE_LITTLE[i] + (KNUCKLE_INDEX[i] - KNUCKLE_LITTLE[i]) * t);
+}
+
+const curlQ = new Quaternion();
+const thumbQ = new Quaternion().setFromAxisAngle(FINGERS, THUMB_TURN);
+const tmpV = new Vector3();
+/** Closes a left-hand rest point (and its normal) round the handle. */
+function closeHand(kind, p, nrm) {
+  if (kind === 2) {
+    p.sub(THUMB_BASE).applyQuaternion(thumbQ).add(THUMB_BASE);
+    nrm.applyQuaternion(thumbQ);
+    return;
+  }
+  const k = knuckleAt(p.x);
+  tmpV.set(p.x - k[0], p.y - k[1], p.z - k[2]);
+  const s = tmpV.dot(FINGERS);
+  if (s <= 0) return;
+  const nOff = tmpV.dot(PALM);
+  const across = tmpV.dot(CURL_AXIS);
+  // Bend the finger round a circle GRIP_RADIUS out from the knuckle line
+  // toward the palm, keeping its length.
+  const phi = Math.min(s / GRIP_RADIUS, 3.6);
+  const r = GRIP_RADIUS - nOff;
+  const f = r * Math.sin(phi);
+  const u = GRIP_RADIUS - r * Math.cos(phi);
+  p.set(k[0], k[1], k[2])
+    .addScaledVector(FINGERS, f)
+    .addScaledVector(PALM, u)
+    .addScaledVector(CURL_AXIS, across);
+  nrm.applyQuaternion(curlQ.setFromAxisAngle(CURL_AXIS, phi));
+}
+
+/** Where the handle sits in a gripping left hand, at rest, and which way it runs. */
+const MID_KNUCKLE = knuckleAt(0.268);
+export const HANDLE_REST = new Vector3(...MID_KNUCKLE).addScaledVector(PALM, GRIP_RADIUS);
+export const HANDLE_ALONG = new Vector3(...KNUCKLE_INDEX).sub(new Vector3(...KNUCKLE_LITTLE)).normalize();
 
 // A rotation that turns one frame (direction + a second direction) into another.
 function frameRotation(fromDir, fromSide, toDir, toSide) {
@@ -229,8 +300,30 @@ export function makeBody({ pose: poseName } = {}) {
       at[fore] = elbow;
       q[hand] = qFore;
       at[hand] = wrist;
-      const grip = j.knuckle.clone().sub(j.wrist).multiplyScalar(0.55).applyQuaternion(qFore).add(wrist);
-      return { shoulder, elbow, wrist, grip, armDir: dir };
+      let grip = j.knuckle.clone().sub(j.wrist).multiplyScalar(0.55).applyQuaternion(qFore).add(wrist);
+      let handle = null;
+      let twistAxis = null;
+      let twistAngle = 0;
+      if (arm.thumb) {
+        // Holding something: the hand carries on from the forearm, turned
+        // so the thumb points where the grip needs it, and the forearm
+        // twists along its length to meet it (like a real one turning
+        // palm-forward to palm-down).
+        const restThumb = new Vector3(out, 0, 0);
+        const foreDir = wrist.clone().sub(elbow).normalize();
+        const wantThumb = world([arm.thumb[0], arm.thumb[1]], out * arm.thumb[2]);
+        const qHand = frameRotation(j.knuckle.clone().sub(j.wrist), restThumb, foreDir, wantThumb);
+        const flat = v => v.clone().sub(foreDir.clone().multiplyScalar(v.dot(foreDir))).normalize();
+        const ft = flat(restThumb.clone().applyQuaternion(qFore));
+        const ht = flat(restThumb.clone().applyQuaternion(qHand));
+        twistAxis = foreDir;
+        twistAngle = Math.atan2(new Vector3().crossVectors(ft, ht).dot(foreDir), ft.dot(ht));
+        q[hand] = qHand;
+        const mirrorX = v => (side ? new Vector3(-v.x, v.y, v.z) : v.clone());
+        grip = mirrorX(HANDLE_REST).sub(j.wrist).applyQuaternion(qHand).add(wrist);
+        handle = mirrorX(HANDLE_ALONG).applyQuaternion(qHand);
+      }
+      return { shoulder, elbow, wrist, grip, handle, armDir: dir, twistAxis, twistAngle, gripping: Boolean(arm.thumb) };
     });
 
     const knees = [0, 1].map(s => at[segId(s, SEG.shin)]);
@@ -242,12 +335,15 @@ export function makeBody({ pose: poseName } = {}) {
   // Where the camera looks: the middle of the box the body moves through.
   const lo = new Vector3(Infinity, Infinity, Infinity);
   const hi = new Vector3(-Infinity, -Infinity, -Infinity);
-  for (const [depth, air] of [[0, 0], [0.5, 0], [1, 0], [0, 1]]) {
-    const p = pose(depth, { air });
+  const moments = [[0, {}], [0.5, {}], [1, {}], [0, { air: 1 }], ...(POSE_SAMPLES[poseName] ?? []).map(r => [r.depth, r])];
+  for (const [depth, rep] of moments) {
+    const p = pose(depth, rep);
     const crown = new Vector3(0, 1.645, 0.06).sub(v3(HIP_MID)).applyQuaternion(p.q[0]).add(p.at[0]);
     // Past the hands too, so a weight held overhead stays in frame.
     const reach = p.sides.map(s => s.grip.clone().add(s.armDir.clone().multiplyScalar(0.1)));
-    for (const pt of [crown, ...p.knees, ...p.ankles, ...p.hips, ...reach, ...p.sides.flatMap(s => [s.shoulder, s.wrist])]) {
+    // A machine's pivot too, so its levers stay in frame.
+    const pivots = p.flat.gear.filter(g => g.pivot).map(g => world(g.pivot, 0));
+    for (const pt of [crown, ...p.knees, ...p.ankles, ...p.hips, ...reach, ...pivots, ...p.sides.flatMap(s => [s.shoulder, s.wrist])]) {
       lo.min(pt);
       hi.max(pt);
     }
@@ -258,34 +354,71 @@ export function makeBody({ pose: poseName } = {}) {
   const props = pose(0, {}).flat.props.map(p => ({ center: [0, p.center[1], p.center[0]], size: [p.width, p.size[1], p.size[0]], tilt: p.tilt ?? 0 }));
   const gearKinds = pose(0, {}).gear.map(g => g.kind);
 
-  return { pose, props, focus, height, length, upright: height > length, gearKinds, bind: bindBody, skin: skinBody };
+  const walks = pose(0, {}).flat.travel != null;
+  return { pose, props, focus, height, length, upright: height > length, gearKinds, walks, bind: bindBody, skin: skinBody };
 }
 
-// The weights, placed in the hands or where the pose says.
+// The weights, placed in the hands or where the pose says. A weight lies
+// along x when it isn't turned; a gripped handle turns to run through the fist.
+const along = dir => new Quaternion().setFromUnitVectors(X, dir.clone().normalize());
 function gearFor(flat, sides, trunkQ) {
   return flat.gear.map(g => {
     const mid = sides[0].grip.clone().add(sides[1].grip).multiplyScalar(0.5);
+    const gripping = sides.every(s => s.handle);
     let position;
     let quaternion = new Quaternion();
     if (g.at === "hands") position = mid;
     else position = world(g.at);
     if (g.kind === "kettlebell") position = mid.clone().add(sides[0].armDir.clone().multiplyScalar(0.12));
     if (g.along === "trunk") quaternion = trunkQ.clone().multiply(new Quaternion().setFromAxisAngle(Z, Math.PI / 2));
+    // A bar held in both hands runs from fist to fist.
+    if (gripping && g.at === "hands" && (g.kind === "barbell" || g.kind === "bar")) quaternion = along(sides[0].grip.clone().sub(sides[1].grip));
     const out = { kind: g.kind, position, quaternion };
-    if (g.kind === "dumbbells") out.positions = sides.map(s => s.grip.clone());
+    if (g.kind === "dumbbells") {
+      out.positions = sides.map(s => s.grip.clone());
+      if (gripping) out.quaternions = sides.map(s => along(s.handle));
+    }
+    if (g.kind === "lever") {
+      // Each lever hangs from the pivot, out at the hand's side, to its handle.
+      out.levers = sides.map(s => ({ from: world(g.pivot, s.grip.x), to: s.grip.clone(), handle: s.handle?.clone() ?? new Vector3(1, 0, 0) }));
+    }
+    if (g.kind === "band") {
+      // Hand, under the arm, round the back to the other side and out to
+      // the other hand.
+      const [armpit, back] = g.path;
+      const x = sides.map(s => Math.abs(s.shoulder.x));
+      out.points = [
+        sides[0].grip.clone(),
+        world(armpit, x[0] + 0.01),
+        world(back, x[0] * 0.75),
+        world(back, -x[1] * 0.75),
+        world(armpit, -x[1] - 0.01),
+        sides[1].grip.clone(),
+      ];
+    }
     return out;
   });
 }
 
 /** Moves every vertex (and normal) into the pose. Writes into outPos/outNorm. */
 export function skinBody(rest, restNormals, binding, posed, outPos, outNorm) {
-  const { segA, segB, blend } = binding;
-  const { q: quats, at } = posed;
+  const { segA, segB, blend, twist, digit } = binding;
+  const { q: quats, at, sides } = posed;
   const n = rest.length / 3;
   const roots = quats.map((_, seg) => rootRest(seg));
   const q = new Quaternion();
+  const qa = new Quaternion();
+  const qb = new Quaternion();
   const p = new Vector3();
   const nrm = new Vector3();
+  // A forearm part-way along turns part of the way to the hand.
+  const segQuat = (seg, t, out) => {
+    if (seg !== 0 && kindOf(seg) === SEG.fore) {
+      const s = sides[sideOf(seg)];
+      if (s.twistAxis && t > 0) return out.setFromAxisAngle(s.twistAxis, s.twistAngle * t).multiply(quats[seg]);
+    }
+    return out.copy(quats[seg]);
+  };
   for (let v = 0; v < n; v++) {
     const i = v * 3;
     p.set(rest[i], rest[i + 1], rest[i + 2]);
@@ -293,9 +426,23 @@ export function skinBody(rest, restNormals, binding, posed, outPos, outNorm) {
     const a = segA[v];
     const b = segB[v];
     const w = blend[v];
-    if (a === b || w <= 0) q.copy(quats[a]);
-    else if (w >= 1) q.copy(quats[b]);
-    else q.copy(quats[a]).slerp(quats[b], w);
+    const t = twist ? twist[v] : 0;
+    if (digit && digit[v] && sides[p.x >= 0 ? 0 : 1].gripping) {
+      // Close the hand, on the left hand's numbers.
+      const flip = p.x < 0;
+      if (flip) {
+        p.x = -p.x;
+        nrm.x = -nrm.x;
+      }
+      closeHand(digit[v], p, nrm);
+      if (flip) {
+        p.x = -p.x;
+        nrm.x = -nrm.x;
+      }
+    }
+    if (a === b || w <= 0) segQuat(a, t, q);
+    else if (w >= 1) segQuat(b, t, q);
+    else q.copy(segQuat(a, t, qa)).slerp(segQuat(b, t, qb), w);
     // Turn around the root of the outer segment, which both sides share.
     const pivot = a === b ? a : b;
     p.sub(roots[pivot]).applyQuaternion(q).add(at[pivot]);
@@ -308,4 +455,3 @@ export function skinBody(rest, restNormals, binding, posed, outPos, outNorm) {
     outNorm[i + 2] = nrm.z;
   }
 }
-

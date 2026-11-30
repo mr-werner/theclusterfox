@@ -295,6 +295,66 @@ function lunge(o) {
   };
 }
 
+// A walking lunge: each rep steps forward into a lunge, then drives up and
+// brings the back foot through to land beside the front one, so the next
+// rep steps off the other leg from there. rep.at is where in the rep we are
+// (0 to 1) and rep.stride which leg leads (0 near, 1 far). The view travels
+// with the person: everything slides back by however far they've walked,
+// and `travel` says how far that is, for the marks on the floor.
+const WALK_REACH = 0.68;
+function walkingLunge() {
+  const reach = WALK_REACH;
+  const bottom = 0.545;
+  const top = 0.86;
+  const stance = { width: 0.06, kneeOut: 0.08, toes: deg(6) };
+  return (depth, rep = {}) => {
+    const at = rep.at ?? depth * 0.4;
+    const lead = rep.stride ?? 0;
+    const d = at < 0.4 ? depth : 1;
+    // Down: step out and lower, the back heel peeling up (as the lunge does).
+    const step = ease(Math.min(1, d / 0.42));
+    const drop = ease(Math.max(0, (d - 0.3) / 0.7));
+    const lift = Math.sin(Math.PI * Math.min(1, d / 0.42)) * 0.06;
+    let front = [reach * step, LEN.ankle + lift];
+    let backFoot = deg(50) * step;
+    let back = sub([LEN.toe[0], 0], turn(LEN.toe, backFoot));
+    back[1] = Math.max(back[1], ankleUp(backFoot));
+    const mid = (front[0] + back[0]) / 2 + 0.03;
+    let hip = [lerp(0.01, mid, step), lerp(lerp(top, top - 0.06, step), bottom, drop)];
+    let lean = deg(4) + deg(6) * drop;
+    if (at >= 0.5) {
+      // Up and through: the hips rise over the front foot while the back
+      // foot swings forward, clear of the floor, to land beside it.
+      const u = ease(Math.min(1, (at - 0.5) / 0.4));
+      const rise = ease(Math.min(1, (at - 0.5) / 0.3));
+      const start = back;
+      front = [reach, LEN.ankle];
+      hip = [lerp(mid, reach + 0.01, u), lerp(bottom, top, rise)];
+      backFoot = lerp(deg(50), 0, ease(Math.min(1, u * 1.4)));
+      back = [lerp(start[0], reach, u), lerp(start[1], LEN.ankle, u) + Math.sin(Math.PI * u) * 0.11];
+      lean = lerp(deg(10), deg(4), rise);
+    }
+    // Slide back by the distance walked so far this cycle.
+    const travel = reach * (lead + at);
+    const shift = -reach * at;
+    hip = [hip[0] + shift, hip[1]];
+    front = [front[0] + shift, front[1]];
+    back = [back[0] + shift, back[1]];
+    const legs = [];
+    legs[lead] = legTo(hip, front, 0, stance);
+    legs[1 - lead] = legTo(hip, back, backFoot, stance);
+    const spec = { lean, hip, legs, gear: [], props: [], travel };
+    armsAtSides(spec);
+    return spec;
+  };
+}
+// Rep moments that show the whole of a walking stride, for framing.
+export const WALK_SAMPLES = [0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9].flatMap(at => [0, 1].map(stride => ({ at, stride, depth: at < 0.4 ? ease(at / 0.4) : at < 0.5 ? 1 : at < 0.8 ? 1 - ease((at - 0.5) / 0.3) : 0 })));
+/** Extra rep moments to frame a pose by, beyond the usual depths. */
+export const POSE_SAMPLES = { walkingLunge: WALK_SAMPLES };
+/** How far apart the marks on the floor are when the view walks along (two strides make three). */
+export const FLOOR_MARK_GAP = (2 * WALK_REACH) / 3;
+
 // Step-up: the near foot on a box the whole time; depth 1 is standing on it.
 function stepUp(o) {
   return d => {
@@ -381,9 +441,25 @@ function press(o) {
     const at = i => lerp(o.top[i], o.bottom[i], k);
     const wrist = trunkPoint(shoulder, lean, at(0), at(1));
     const pole = [0, 1, 2].map(i => lerp(o.elbowTop?.[i] ?? o.elbow[i], o.elbow[i], k));
-    const a = { wrist, side: at(2), pole, poleIn: "trunk" };
-    const spec = { lean, hip: base.hip, legs: base.legs, arms: [a, a], gear: [], props: base.props };
+    // The hands close round a handle: thumbs in (an overhand grip) unless
+    // the pose says otherwise.
+    const a = { wrist, side: at(2), pole, poleIn: "trunk", thumb: o.thumb ?? [0, 0, -1] };
+    const spec = { lean, hip: base.hip, legs: base.legs, arms: [a, a], gear: [], props: [...base.props] };
     if (o.gear) spec.gear.push({ kind: o.gear, at: "hands" });
+    if (o.band) {
+      // A band round the upper back, an end in each hand: it runs from the
+      // hands back past the armpits and across the shoulder blades.
+      const armpit = trunkPoint(shoulder, lean, -0.02, -0.1);
+      const back = trunkPoint(shoulder, lean, -(LEN.backThick + 0.03), -0.1);
+      spec.gear.push({ kind: "band", at: "hands", path: [armpit, back] });
+    }
+    if (o.machine) {
+      // A lever on each side swings from a pivot over the seat and carries a
+      // handle. The frame stands behind the back pad.
+      const m = o.machine;
+      spec.gear.push({ kind: "lever", at: "hands", pivot: m.pivot });
+      spec.props.push(...m.frame);
+    }
     return spec;
   };
 }
@@ -441,21 +517,31 @@ export const POSES = {
     front: 0.3, back: -0.62, backUp: 0.45 + 0.07, backFoot: deg(118), hip: [[-0.03, 0.78], [-0.06, 0.52]], trunk: [deg(6), deg(16)],
     bench: { center: [-0.66, 0.225], size: [0.36, 0.45], width: 0.5 },
   }),
-  walkingLunge: lunge({ lead: 0, reach: 0.68, bottom: 0.545 }),
+  walkingLunge: walkingLunge(),
   dbLunge: lunge({ lead: 1, reach: 0.66, bottom: 0.55, gear: true }),
   stepUp: stepUp({ box: 0.42, front: 0.34, back: -0.14, hip: [[0.04, 0.84], [0.3, 0.42 + 0.86]] }),
 
-  dbBenchPress: press({ base: "bench", gear: "dumbbells", top: [REACH * 0.96, -0.03, 0.04], bottom: [0.15, -0.09, 0.1], elbow: [-0.6, 0.1, 1] }),
-  barbellBenchPress: press({ base: "bench", gear: "barbell", top: [REACH * 0.95, -0.06, 0.1], bottom: [0.16, -0.13, 0.12], elbow: [-0.7, -0.1, 0.9] }),
-  inclineDbPress: press({ base: "incline", gear: "dumbbells", top: [REACH * 0.96, 0.03, 0.04], bottom: [0.14, -0.05, 0.11], elbow: [-0.6, 0.1, 1] }),
+  dbBenchPress: press({ base: "bench", gear: "dumbbells", top: [REACH * 0.96, -0.03, 0.04], bottom: [0.15, -0.09, 0.1], elbow: [-0.6, -0.35, 0.8] }),
+  barbellBenchPress: press({ base: "bench", gear: "barbell", top: [REACH * 0.95, -0.06, 0.1], bottom: [0.16, -0.13, 0.12], elbow: [-0.7, -0.35, 0.8] }),
+  inclineDbPress: press({ base: "incline", gear: "dumbbells", top: [REACH * 0.96, 0.03, 0.04], bottom: [0.14, -0.05, 0.11], elbow: [-0.6, -0.3, 0.85] }),
   dbFloorPress: press({ base: "floor", gear: "dumbbells", top: [REACH * 0.96, -0.04, 0.05], bottom: [0.14, -0.14, 0.17], elbow: [-1, -0.2, 0.7] }),
   closeGripBench: press({ base: "bench", gear: "barbell", top: [REACH * 0.96, -0.08, -0.02], bottom: [0.15, -0.2, -0.02], elbow: [-0.8, -0.5, 0.25] }),
 
   dbShoulderPress: press({ base: "stand", gear: "dumbbells", top: [0.02, REACH * 0.96, 0.06], bottom: [0.03, 0.09, 0.19], elbow: [0.1, -1, 1.2] }),
   barbellOhp: press({ base: "stand", gear: "barbell", top: [0.02, REACH * 0.95, 0.09], bottom: [0.13, 0.04, 0.09], elbow: [1, -1, 0.35] }),
   machineShoulderPress: press({ base: "seat", top: [0.03, REACH * 0.95, 0.07], bottom: [0.04, 0.1, 0.19], elbow: [0.15, -1, 1.2] }),
-  machineChestPress: press({ base: "seat", top: [REACH * 0.95, -0.06, 0.07], bottom: [0.12, -0.07, 0.15], elbow: [-0.5, -0.7, 0.9] }),
-  bandChestPress: press({ base: "stand", top: [REACH * 0.95, -0.05, 0.05], bottom: [0.12, -0.07, 0.14], elbow: [-0.5, -0.7, 0.9] }),
+  machineChestPress: press({
+    base: "seat", top: [REACH * 0.95, -0.06, 0.07], bottom: [0.12, -0.07, 0.15], elbow: [-0.5, -0.7, 0.9],
+    machine: {
+      pivot: [0.32, 1.62],
+      frame: [
+        { center: [-0.26, 0.85], size: [0.08, 1.7], width: 0.12 }, // upright behind the pad
+        { center: [0.04, 1.66], size: [0.64, 0.07], width: 0.12 }, // beam over the head
+        { center: [0.32, 1.62], size: [0.06, 0.06], width: 1.0 }, // the pivot, across both levers
+      ],
+    },
+  }),
+  bandChestPress: press({ base: "stand", top: [REACH * 0.95, -0.05, 0.05], bottom: [0.12, -0.07, 0.14], elbow: [-0.5, -0.7, 0.9], band: true }),
 
   pullUp: hang({ side: 0.17, elbow: [0.1, -0.6, 1] }),
   chinUp: hang({ side: 0.0, elbow: [1, -0.6, 0.25], leanTop: deg(-5) }),
@@ -477,11 +563,6 @@ export function solveBody(name, depth, rep) {
   const legs = spec.legs.map(l => legFrom(spec.hip, l));
   const back = mul(trunkFront(spec.lean), -1);
   const arms = spec.arms.map(a => {
-    // Keep the wrist within reach, and say which way the elbow points.
-    let wrist = a.wrist;
-    const to = sub(wrist, shoulder);
-    if (len(to) > REACH * 0.99) wrist = add(shoulder, mul(norm(to), REACH * 0.99));
-    const dir = norm(sub(wrist, shoulder));
     let pole;
     if (a.pole && a.poleIn === "trunk") {
       const p = add(mul(trunkFront(spec.lean), a.pole[0]), mul(trunkUp(spec.lean), a.pole[1]));
@@ -491,23 +572,46 @@ export function solveBody(name, depth, rep) {
     } else {
       // A straight arm turned only forward or back: the elbow keeps facing
       // the way it does with the arm by the side, so the arm doesn't twist.
+      const dir = norm(sub(a.wrist, shoulder));
       pole = [dir[1], -dir[0], 0.15];
       if (Math.abs(dot(dir, back)) > 0.98) pole = [0, -1, 0.15];
     }
-    return { shoulder, wrist, side: a.side, pole, elbow: elbow2d(shoulder, wrist, pole) };
+    // The arm is solved in 3D (the hand sits out to the side by `side`) and
+    // seen side on, so the 2D elbow is the 3D one's shadow: it can't swing
+    // through the arm's line when the elbow really points out.
+    const { wrist, elbow, out } = reach3d(shoulder, a.wrist, a.side ?? 0, pole);
+    let thumb = null;
+    if (a.thumb) {
+      const t = add(mul(trunkFront(spec.lean), a.thumb[0]), mul(trunkUp(spec.lean), a.thumb[1]));
+      thumb = [t[0], t[1], a.thumb[2]];
+    }
+    return { shoulder, wrist, side: a.side, pole, elbow, elbowOut: out, thumb };
   });
-  return { lean: spec.lean, hip: spec.hip, shoulder, legs, arms, gear: spec.gear, props: spec.props, front: trunkFront(spec.lean), up: trunkUp(spec.lean) };
+  return { lean: spec.lean, hip: spec.hip, shoulder, legs, arms, gear: spec.gear, props: spec.props, travel: spec.travel, front: trunkFront(spec.lean), up: trunkUp(spec.lean) };
 }
 
-function elbow2d(shoulder, wrist, pole) {
-  const to = sub(wrist, shoulder);
-  const d = Math.min(len(to), REACH - 1e-4);
-  const dir = norm(to);
-  let p = [pole[0], pole[1]];
-  p = sub(p, mul(dir, dot(p, dir)));
-  if (len(p) < 1e-6) p = [dir[1], -dir[0]];
-  p = norm(p);
+// Two-bone reach in 3D: (f, u, out) with the shoulder at out = 0. Returns
+// the wrist and elbow side on, and how far out the elbow sits.
+function reach3d(shoulder, wrist2, side, pole) {
+  const w = [wrist2[0] - shoulder[0], wrist2[1] - shoulder[1], side];
+  const full = Math.hypot(...w) || 1;
+  const dir = w.map(c => c / full);
+  const d = Math.min(full, REACH * 0.99);
+  let p = [pole[0], pole[1], pole[2] ?? 0];
+  const along = p[0] * dir[0] + p[1] * dir[1] + p[2] * dir[2];
+  p = p.map((c, i) => c - dir[i] * along);
+  let pl = Math.hypot(...p);
+  if (pl < 1e-6) {
+    p = [0, 0, 1];
+    pl = 1;
+  }
+  p = p.map(c => c / pl);
   const a = (LEN.upper ** 2 - LEN.fore ** 2 + d * d) / (2 * d);
   const h = Math.sqrt(Math.max(0, LEN.upper ** 2 - a * a));
-  return add(add(shoulder, mul(dir, a)), mul(p, h));
+  const e = dir.map((c, i) => c * a + p[i] * h);
+  return {
+    wrist: [shoulder[0] + dir[0] * d, shoulder[1] + dir[1] * d],
+    elbow: [shoulder[0] + e[0], shoulder[1] + e[1]],
+    out: e[2],
+  };
 }

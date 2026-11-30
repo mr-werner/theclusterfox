@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 
 import { FLOOR, HEAD_R, SHAPES, gearRadius, makeBody2d } from "../model/body2d";
+import { FLOOR_MARK_GAP } from "../model/bodyPoses";
 import { placeLines, placeShape, smoothPath } from "../model/pushup2d";
 import { effortCss } from "../data/activation";
 
@@ -34,9 +35,22 @@ function Bone({ name, bone, efforts, far, onPick }) {
 }
 
 // A weight, side on: a plate for the barbell, a small disc for a dumbbell,
-// a bell for the kettlebell.
-function Gear({ kind, at }) {
+// a bell for the kettlebell. A band runs from the hand round the back; a
+// machine's lever swings down from its pivot to the handle.
+function Gear({ kind, at, path, pivot }) {
   const r = gearRadius(kind);
+  if (kind === "band") {
+    const pts = [at, ...path].map(p => p.join(",")).join(" ");
+    return <polyline className="lp-band" points={pts} />;
+  }
+  if (kind === "lever") {
+    return (
+      <g className="lp-gear lp-gear-lever">
+        <line className="lp-lever" x1={pivot[0]} y1={pivot[1]} x2={at[0]} y2={at[1]} />
+        <circle cx={at[0]} cy={at[1]} r={r} />
+      </g>
+    );
+  }
   return (
     <g className={`lp-gear lp-gear-${kind}`}>
       <circle cx={at[0]} cy={at[1]} r={r} />
@@ -56,9 +70,18 @@ function rigFor(options) {
 export default function BodyDemo2D({ depth, rep, efforts, onPick, options, label = "an exercise" }) {
   const rig = rigFor(options);
   const air = rep?.air ?? 0;
-  const pose = useMemo(() => rig.pose(depth, { air }), [rig, depth, air]);
+  const at = rep?.at;
+  const stride = rep?.stride;
+  const pose = useMemo(() => rig.pose(depth, { air, at, stride }), [rig, depth, air, at, stride]);
   const [vx, vy, vw, vh] = rig.view;
-  const { near, far, head, up, gear } = pose;
+  const { near, far, head, up, gear, travel } = pose;
+  // When the view walks along with the person, marks on the floor slide
+  // back under them so the walking shows.
+  const marks = [];
+  if (travel != null) {
+    const gap = FLOOR_MARK_GAP * 100;
+    for (let x = vx - (((travel * 100 + vx) % gap) + gap) % gap; x < vx + vw; x += gap) marks.push(x);
+  }
   const neckEnd = [head[0] - up[0] * HEAD_R * 0.7, head[1] - up[1] * HEAD_R * 0.7];
   const limbs = ["sole", "shin", "thigh"];
   const arm = ["hand", "fore", "upper"];
@@ -79,6 +102,7 @@ export default function BodyDemo2D({ depth, rep, efforts, onPick, options, label
       </defs>
       <ellipse cx={vx + vw / 2} cy={FLOOR + 1} rx={vw / 2 - 10} ry="5" fill="url(#lp-floor-glow)" />
       <line className="lp-floor" x1={vx - 2} y1={FLOOR} x2={vx + vw + 2} y2={FLOOR} />
+      {marks.map(x => <line key={x} className="lp-floor-mark" x1={x} y1={FLOOR} x2={x + 14} y2={FLOOR} />)}
       {rig.props.map((p, i) => (
         <rect key={i} className="lp-prop" x={p.x} y={p.y} width={p.w} height={p.h} rx="1.5" transform={p.tilt ? `rotate(${p.tilt} ${p.cx} ${p.cy})` : undefined} />
       ))}
@@ -87,15 +111,21 @@ export default function BodyDemo2D({ depth, rep, efforts, onPick, options, label
         {limbs.map(n => <Bone key={n} name={n} bone={far[n]} efforts={efforts} far />)}
         {arm.map(n => <Bone key={n} name={n} bone={far[n]} efforts={efforts} far />)}
       </g>
-      {gear.filter(g => g.far && g.kind !== "barbell").map((g, i) => <Gear key={`f${i}`} kind={g.kind} at={shift([g.far], FAR)[0]} />)}
+      {gear.filter(g => g.far && g.kind !== "barbell").map((g, i) => (
+        <g key={`f${i}`} className={g.kind === "band" || g.kind === "lever" ? "lp-far" : undefined}>
+          <Gear kind={g.kind} at={shift([g.far], FAR)[0]} path={g.path && shift(g.path, FAR)} pivot={g.pivot && shift([g.pivot], FAR)[0]} />
+        </g>
+      ))}
 
       {gear.filter(g => g.kind === "barbell").map((g, i) => <Gear key={`b${i}`} kind={g.kind} at={g.at} />)}
       {limbs.map(n => <Bone key={n} name={n} bone={near[n]} efforts={efforts} onPick={n === "sole" ? undefined : onPick} />)}
       <line className="lp-neck" x1={near.torso.to[0]} y1={near.torso.to[1]} x2={neckEnd[0]} y2={neckEnd[1]} />
       <Bone name="torso" bone={near.torso} efforts={efforts} onPick={onPick} />
       <circle className="lp-base" cx={head[0]} cy={head[1]} r={HEAD_R * 0.82} />
+      {/* The band passes under the near arm, so it goes on before it. */}
+      {gear.filter(g => g.kind === "band").map((g, i) => <Gear key={`band${i}`} {...g} />)}
       {arm.map(n => <Bone key={n} name={n} bone={near[n]} efforts={efforts} onPick={n === "hand" ? undefined : onPick} />)}
-      {gear.filter(g => g.kind !== "barbell").map((g, i) => <Gear key={`n${i}`} kind={g.kind} at={g.at} />)}
+      {gear.filter(g => g.kind !== "barbell" && g.kind !== "band").map((g, i) => <Gear key={`n${i}`} {...g} />)}
     </svg>
   );
 }

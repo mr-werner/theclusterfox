@@ -520,6 +520,11 @@ export const freeAppDetails = {
   "Ch7HD": { limits: ["ads", "region"], note: "Free with ads; live TV and some shows are Thailand only." },
   "Thai MOOC": { note: "Free public courses; a free account tracks progress and certificates." },
   "Royal Institute Dictionary": { note: "Free public service from the Office of the Royal Society." },
+  "Suspilne": { note: "Free public TV and radio, available worldwide." },
+  "monobank": { limits: ["region", "tracking"], note: "Free account for residents of Ukraine." },
+  "Diia.Education": { note: "Free public courses from Ukraine's Ministry of Digital Transformation." },
+  "Prometheus": { limits: ["freeTier"], note: "Many courses are free; some certificates and programs are paid." },
+  "Goroh": { limits: ["ads"], note: "Free with ads; no account needed." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -880,4 +885,9 @@ export const freeAppCountries = {
   "Ch7HD": "Thailand",
   "Thai MOOC": "Thailand",
   "Royal Institute Dictionary": "Thailand",
+  "Suspilne": "Ukraine",
+  "monobank": "Ukraine",
+  "Diia.Education": "Ukraine",
+  "Prometheus": "Ukraine",
+  "Goroh": "Ukraine",
 };

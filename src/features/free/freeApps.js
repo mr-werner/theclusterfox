@@ -456,6 +456,7 @@ const categories = [
       { name: "PTV", alt: "cable news", url: "https://ptvnews.ph/", mark: "PT", color: "#0038a8", description: "Philippine public TV, with live news, public affairs and government briefings." },
       { name: "VIPA", alt: "Netflix", url: "https://www.vipa.me/", mark: "VI", color: "#f26522", description: "Thai PBS's free streaming, with Thai documentaries, dramas and children's shows." },
       { name: "Ch7HD", alt: "Netflix", url: "https://www.ch7.com/", mark: "7", color: "#00843d", description: "Thai TV Channel 7's free site for lakorn dramas, live TV and catch-up." },
+      { name: "Suspilne", alt: "Netflix", url: "https://suspilne.media/", mark: "Сп", color: "#000000", description: "Ukraine's public broadcaster, with live TV, documentaries and Ukrainian Radio online." },
     ],
   },
   {
@@ -630,6 +631,7 @@ const categories = [
       { name: "Nubank", alt: "bank accounts with fees", url: "https://nubank.com.br/", logo: siNubank, description: "No-fee digital bank account and credit card, popular across Latin America." },
       { name: "Mercado Pago", alt: "bank accounts with fees", url: "https://www.mercadopago.com.ar/", mark: "MP", color: "#00b1ea", description: "Free digital wallet and account with transfers, QR payments and savings." },
       { name: "GCash", alt: "bank accounts with fees", url: "https://www.gcash.com/", mark: "GC", color: "#007dfe", description: "Free Philippine e-wallet for transfers, bills and QR payments." },
+      { name: "monobank", alt: "bank accounts with fees", url: "https://www.monobank.ua/", mark: "mo", color: "#1a1a1a", description: "Ukrainian app-only bank with a free account, card and instant transfers." },
     ],
   },
   {
@@ -811,6 +813,8 @@ const categories = [
       { name: "EBA", alt: "paid tutoring", url: "https://www.eba.gov.tr/", mark: "EB", color: "#ec1c24", description: "Turkey's national education platform, with lessons, videos and course materials." },
       { name: "TESDA Online Program", alt: "LinkedIn Learning", url: "https://e-tesda.gov.ph/", mark: "TE", color: "#0b4ea2", description: "Free technical and vocational courses from the Philippines' skills agency TESDA." },
       { name: "Thai MOOC", alt: "Coursera", url: "https://thaimooc.ac.th/", mark: "TM", color: "#5b2c83", description: "Thailand's national platform for free university courses, mostly in Thai." },
+      { name: "Diia.Education", alt: "LinkedIn Learning", url: "https://osvita.diia.gov.ua/", mark: "Ді", color: "#000000", description: "Ukraine's free government platform for digital skills courses and short video series." },
+      { name: "Prometheus", alt: "Coursera", url: "https://prometheus.org.ua/", mark: "Pr", color: "#ff6a00", description: "Ukrainian online course platform with many free university and professional courses." },
     ],
   },
   {
@@ -855,6 +859,7 @@ const categories = [
       { name: "dexonline", alt: "paid dictionaries", url: "https://dexonline.ro/", mark: "dx", color: "#1e6091", description: "Free Romanian dictionary combining dozens of official dictionaries in one search." },
       { name: "TDK Sözlük", alt: "paid dictionaries", url: "https://sozluk.gov.tr/", mark: "TD", color: "#b31b1b", description: "Official Turkish dictionaries and spelling guide from the Turkish Language Association." },
       { name: "Royal Institute Dictionary", alt: "paid dictionaries", url: "https://dictionary.orst.go.th/", mark: "รา", color: "#a6192e", description: "Thailand's official Thai dictionary from the Office of the Royal Society." },
+      { name: "Goroh", alt: "paid dictionaries", url: "https://goroh.pp.ua/", mark: "Го", color: "#0057b7", description: "Free Ukrainian dictionary with meanings, word forms, synonyms and stress marks." },
     ],
   },
 ];

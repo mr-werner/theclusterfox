@@ -457,6 +457,8 @@ const categories = [
       { name: "VIPA", alt: "Netflix", url: "https://www.vipa.me/", mark: "VI", color: "#f26522", description: "Thai PBS's free streaming, with Thai documentaries, dramas and children's shows." },
       { name: "Ch7HD", alt: "Netflix", url: "https://www.ch7.com/", mark: "7", color: "#00843d", description: "Thai TV Channel 7's free site for lakorn dramas, live TV and catch-up." },
       { name: "Suspilne", alt: "Netflix", url: "https://suspilne.media/", mark: "Сп", color: "#000000", description: "Ukraine's public broadcaster, with live TV, documentaries and Ukrainian Radio online." },
+      { name: "TVRI", alt: "Netflix", url: "https://www.tvri.go.id/", mark: "TV", color: "#0066b3", description: "Indonesia's public TV, with live national and regional channels online." },
+      { name: "Vidio", alt: "Netflix", url: "https://www.vidio.com/", mark: "Vi", color: "#ee2737", description: "Indonesian streaming with free live TV channels, sports clips and series." },
     ],
   },
   {
@@ -562,6 +564,7 @@ const categories = [
       { name: "Radio România", alt: "SiriusXM", url: "https://www.radioromania.ro/", mark: "RR", color: "#004b93", description: "Romanian public radio, including Actualități, Cultural and Muzical, live and on demand." },
       { name: "TRT Dinle", alt: "Spotify", url: "https://www.trtdinle.com/", mark: "TD", color: "#e30a17", description: "TRT's free app for Turkish public radio, music archives and podcasts." },
       { name: "Radyo Pilipinas", alt: "SiriusXM", url: "https://radyopilipinas.ph/", mark: "RP", color: "#ce1126", description: "Philippine public radio with national news and regional stations, live online." },
+      { name: "RRI Digital", alt: "SiriusXM", url: "https://www.rri.co.id/", mark: "RR", color: "#1b3f8b", description: "Indonesia's public radio, with national programs and regional stations, live online." },
     ],
   },
   {
@@ -605,6 +608,7 @@ const categories = [
       { name: "NLB Mobile", alt: "Kindle Unlimited", url: "https://www.nlb.gov.sg/main/visit-us/nlb-mobile-app", mark: "NL", color: "#e2231a", description: "Singapore's National Library app for free e-books, audiobooks and magazines." },
       { name: "Magyar Elektronikus Könyvtár", alt: "Kindle Unlimited", url: "https://mek.oszk.hu/", mark: "ME", color: "#2f5d8a", description: "Hungarian Electronic Library with tens of thousands of free e-books from the National Széchényi Library." },
       { name: "Hungaricana", alt: "Newspapers.com", url: "https://hungaricana.hu/", mark: "Hu", color: "#7a1f2b", description: "Free Hungarian public collections portal with digitized books, archives, maps and photos." },
+      { name: "iPusnas", alt: "Kindle Unlimited", url: "https://ipusnas.id/", mark: "iP", color: "#e94e1b", description: "Indonesia's National Library app for borrowing free e-books." },
     ],
   },
   {
@@ -860,6 +864,7 @@ const categories = [
       { name: "TDK Sözlük", alt: "paid dictionaries", url: "https://sozluk.gov.tr/", mark: "TD", color: "#b31b1b", description: "Official Turkish dictionaries and spelling guide from the Turkish Language Association." },
       { name: "Royal Institute Dictionary", alt: "paid dictionaries", url: "https://dictionary.orst.go.th/", mark: "รา", color: "#a6192e", description: "Thailand's official Thai dictionary from the Office of the Royal Society." },
       { name: "Goroh", alt: "paid dictionaries", url: "https://goroh.pp.ua/", mark: "Го", color: "#0057b7", description: "Free Ukrainian dictionary with meanings, word forms, synonyms and stress marks." },
+      { name: "KBBI", alt: "paid dictionaries", url: "https://kbbi.kemdikbud.go.id/", mark: "KB", color: "#c8102e", description: "The official Indonesian dictionary from the national Language Development Agency." },
     ],
   },
 ];

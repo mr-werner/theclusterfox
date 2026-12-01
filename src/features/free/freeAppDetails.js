@@ -525,6 +525,11 @@ export const freeAppDetails = {
   "Diia.Education": { note: "Free public courses from Ukraine's Ministry of Digital Transformation." },
   "Prometheus": { limits: ["freeTier"], note: "Many courses are free; some certificates and programs are paid." },
   "Goroh": { limits: ["ads"], note: "Free with ads; no account needed." },
+  "TVRI": { limits: ["region"], note: "Free public livestreams; some sports only play in Indonesia." },
+  "Vidio": { limits: ["ads", "freeTier", "region"], note: "Free live TV and clips with ads; premium shows and leagues are paid." },
+  "RRI Digital": { note: "Live public radio, available worldwide." },
+  "iPusnas": { note: "Free with a library account from Perpustakaan Nasional." },
+  "KBBI": { note: "Free public dictionary; a free account unlocks extra features." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -890,4 +895,9 @@ export const freeAppCountries = {
   "Diia.Education": "Ukraine",
   "Prometheus": "Ukraine",
   "Goroh": "Ukraine",
+  "TVRI": "Indonesia",
+  "Vidio": "Indonesia",
+  "RRI Digital": "Indonesia",
+  "iPusnas": "Indonesia",
+  "KBBI": "Indonesia",
 };

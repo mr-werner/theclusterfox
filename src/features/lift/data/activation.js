@@ -416,7 +416,8 @@ export const MOVEMENTS = {
     rig: "body",
     rigOptions: { pose: "walkingLunge" },
     cycleMs: 3000,
-    phases: ["Stepping forward", "Bottom", "Driving up", "Standing"],
+    alternate: true,
+    phases: ["Stepping forward", "Bottom", "Driving up", "Bringing the back foot through"],
     muscles: musclesOf(
       { quads: 0.72, glutes: 0.6, adductors: 0.35, hamstrings: 0.32, calves: 0.3 },
       { lowerBack: 0.25, obliques: 0.25, abs: 0.15 },
@@ -722,6 +723,8 @@ export function repAt(ms, cycleMs) {
 export function repFor(movement, ms) {
   if (movement.hold != null) return { depth: movement.hold, pressing: false, hold: true, label: "Hold" };
   const rep = repAt(ms, movement.cycleMs);
+  // A move that alternates legs runs two reps a cycle: stride says which.
+  if (movement.alternate) rep.stride = Math.floor((((ms % (2 * movement.cycleMs)) + 2 * movement.cycleMs) % (2 * movement.cycleMs)) / movement.cycleMs);
   if (movement.phases) rep.label = movement.phases[rep.phase];
   // Bridges work on the way to depth 1 (hips up), not on the way back.
   if (movement.liftFirst) rep.pressing = rep.phase === 0;

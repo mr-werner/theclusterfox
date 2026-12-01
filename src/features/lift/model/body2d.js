@@ -3,7 +3,7 @@
 // side-on pose from bodyPoses.js. Centimetres; svg y points down.
 
 import { SHAPES as PUSHUP_SHAPES, FLOOR, HEAD_R, placeShape } from "./pushup2d.js";
-import { solveBody } from "./bodyPoses.js";
+import { POSE_SAMPLES, solveBody } from "./bodyPoses.js";
 
 export { FLOOR, HEAD_R };
 
@@ -91,10 +91,12 @@ export function makeBody2d({ pose: poseName } = {}) {
     const far = { ...legBones(b.legs[1]), ...armBones(b.arms[1]) };
     const gear = b.gear.map(g => {
       if (g.kind === "kettlebell") return { kind: g.kind, at: add(near.grip, mul(near.dir, 11)) };
+      if (g.kind === "band") return { kind: g.kind, at: near.grip, far: far.grip, path: g.path.map(m2cm) };
+      if (g.kind === "lever") return { kind: g.kind, at: near.grip, far: far.grip, pivot: m2cm(g.pivot) };
       if (g.at === "hands") return { kind: g.kind, at: near.grip, far: far.grip };
       return { kind: g.kind, at: m2cm(g.at) };
     });
-    return { near, far, head, up, gear };
+    return { near, far, head, up, gear, travel: b.travel };
   }
 
   // Benches and walls, as svg rectangles.
@@ -112,8 +114,9 @@ export function makeBody2d({ pose: poseName } = {}) {
   // The frame: every outline over the rep (and in the air, for a jump).
   const xs = [];
   const ys = [FLOOR];
-  for (const [depth, air] of [[0, 0], [0.25, 0], [0.5, 0], [0.75, 0], [1, 0], [0, 1]]) {
-    const { near, far, head, gear } = pose(depth, { air });
+  const moments = [[0, {}], [0.25, {}], [0.5, {}], [0.75, {}], [1, {}], [0, { air: 1 }], ...(POSE_SAMPLES[poseName] ?? []).map(r => [r.depth, r])];
+  for (const [depth, rep] of moments) {
+    const { near, far, head, gear } = pose(depth, rep);
     for (const bones of [near, far]) {
       for (const [name, bone] of Object.entries(bones)) {
         if (!SHAPES[name]) continue;
@@ -152,5 +155,5 @@ export function makeBody2d({ pose: poseName } = {}) {
 
 /** How big each weight is drawn, side on (cm). */
 export function gearRadius(kind) {
-  return kind === "barbell" ? 22.5 : kind === "kettlebell" ? 9 : kind === "bar" ? 1.8 : 5.5;
+  return kind === "barbell" ? 22.5 : kind === "kettlebell" ? 9 : kind === "bar" ? 1.8 : kind === "band" || kind === "lever" ? 2.2 : 5.5;
 }

@@ -936,3 +936,25 @@
     gap: 1px;
   }
 }
+/* Grab handles on the loop's ends. */
+.ks-bar-cell.is-start::before,
+.ks-bar-cell.is-end::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 4px;
+  border-radius: 2px;
+  background: #f6dfaa;
+  box-shadow: 0 0 0 1px rgba(14, 12, 11, 0.45);
+  pointer-events: none;
+}
+.ks-bar-cell.is-start::before {
+  left: 2px;
+}
+.ks-bar-cell.is-end::after {
+  right: 2px;
+}
+.ks-bar-cell.is-start em {
+  left: 9px;
+}

@@ -459,6 +459,7 @@ const categories = [
       { name: "Suspilne", alt: "Netflix", url: "https://suspilne.media/", mark: "Сп", color: "#000000", description: "Ukraine's public broadcaster, with live TV, documentaries and Ukrainian Radio online." },
       { name: "TVRI", alt: "Netflix", url: "https://www.tvri.go.id/", mark: "TV", color: "#0066b3", description: "Indonesia's public TV, with live national and regional channels online." },
       { name: "Vidio", alt: "Netflix", url: "https://www.vidio.com/", mark: "Vi", color: "#ee2737", description: "Indonesian streaming with free live TV channels, sports clips and series." },
+      { name: "VTVgo", alt: "Netflix", url: "https://vtvgo.vn/", mark: "VT", color: "#d71920", description: "Vietnam Television's free streaming, with live VTV channels, dramas and catch-up." },
     ],
   },
   {
@@ -565,6 +566,7 @@ const categories = [
       { name: "TRT Dinle", alt: "Spotify", url: "https://www.trtdinle.com/", mark: "TD", color: "#e30a17", description: "TRT's free app for Turkish public radio, music archives and podcasts." },
       { name: "Radyo Pilipinas", alt: "SiriusXM", url: "https://radyopilipinas.ph/", mark: "RP", color: "#ce1126", description: "Philippine public radio with national news and regional stations, live online." },
       { name: "RRI Digital", alt: "SiriusXM", url: "https://www.rri.co.id/", mark: "RR", color: "#1b3f8b", description: "Indonesia's public radio, with national programs and regional stations, live online." },
+      { name: "VOV", alt: "SiriusXM", url: "https://vov.vn/", mark: "VO", color: "#c8102e", description: "Voice of Vietnam, the national public radio, with live channels and podcasts." },
     ],
   },
   {
@@ -687,6 +689,7 @@ const categories = [
       { name: "Yahoo Search", alt: "paid search", url: "https://search.yahoo.com/", mark: "Y!", color: "#6001d2", description: "Classic search powered by Bing results." },
       { name: "Naver", alt: "Google Search", url: "https://www.naver.com/", logo: siNaver, description: "Korea's biggest search portal, with news, maps, and blogs." },
       { name: "Samsung Internet", alt: "paid browsers", url: "https://www.samsung.com/us/support/owners/app/samsung-internet", mark: "SI", color: "#7362e4", description: "Fast Android browser with a built-in ad blocker option and Secret mode." },
+      { name: "Cốc Cốc", alt: "big-tech browsers", url: "https://coccoc.com/", mark: "CC", color: "#2a9d5c", description: "Vietnamese browser with built-in Vietnamese spell check, translation and downloads." },
     ],
   },
   {
@@ -708,6 +711,7 @@ const categories = [
       { name: "Avast Free Antivirus", alt: "Norton / McAfee", url: "https://www.avast.com/", logo: siAvast, description: "Free real-time antivirus." },
       { name: "Bitdefender Antivirus Free", alt: "Norton / McAfee", url: "https://www.bitdefender.com/en-us/consumer/free-antivirus", logo: siBitdefender, description: "Free real-time antivirus from Romanian security company Bitdefender." },
       { name: "BiP", alt: "WhatsApp / iMessage", url: "https://bip.com/", mark: "Bi", color: "#00aeef", description: "Free messaging and calls app from Turkish operator Turkcell." },
+      { name: "Zalo", alt: "WhatsApp / iMessage", url: "https://zalo.me/", mark: "Za", color: "#0068ff", description: "Vietnam's most popular free messaging and calling app, from VNG." },
     ],
   },
   {

@@ -530,6 +530,10 @@ export const freeAppDetails = {
   "RRI Digital": { note: "Live public radio, available worldwide." },
   "iPusnas": { note: "Free with a library account from Perpustakaan Nasional." },
   "KBBI": { note: "Free public dictionary; a free account unlocks extra features." },
+  "VTVgo": { limits: ["region"], note: "Free public streaming; many channels only play in Vietnam." },
+  "VOV": { note: "Live public radio and podcasts, available worldwide." },
+  "Zalo": { limits: ["tracking"], note: "Free; not end-to-end encrypted by default, unlike Signal." },
+  "Cốc Cốc": { limits: ["ads", "tracking"], note: "Free, Chromium-based, with ads on its start page and search." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -900,4 +904,8 @@ export const freeAppCountries = {
   "RRI Digital": "Indonesia",
   "iPusnas": "Indonesia",
   "KBBI": "Indonesia",
+  "VTVgo": "Vietnam",
+  "VOV": "Vietnam",
+  "Zalo": "Vietnam",
+  "Cốc Cốc": "Vietnam",
 };

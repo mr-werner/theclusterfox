@@ -460,6 +460,7 @@ const categories = [
       { name: "TVRI", alt: "Netflix", url: "https://www.tvri.go.id/", mark: "TV", color: "#0066b3", description: "Indonesia's public TV, with live national and regional channels online." },
       { name: "Vidio", alt: "Netflix", url: "https://www.vidio.com/", mark: "Vi", color: "#ee2737", description: "Indonesian streaming with free live TV channels, sports clips and series." },
       { name: "VTVgo", alt: "Netflix", url: "https://vtvgo.vn/", mark: "VT", color: "#d71920", description: "Vietnam Television's free streaming, with live VTV channels, dramas and catch-up." },
+      { name: "Maspero", alt: "Netflix", url: "https://www.maspero.eg/", mark: "Ma", color: "#9b1c1f", description: "Egypt's public broadcaster, with live state TV and radio channels and classic archives." },
     ],
   },
   {
@@ -611,6 +612,7 @@ const categories = [
       { name: "Magyar Elektronikus Könyvtár", alt: "Kindle Unlimited", url: "https://mek.oszk.hu/", mark: "ME", color: "#2f5d8a", description: "Hungarian Electronic Library with tens of thousands of free e-books from the National Széchényi Library." },
       { name: "Hungaricana", alt: "Newspapers.com", url: "https://hungaricana.hu/", mark: "Hu", color: "#7a1f2b", description: "Free Hungarian public collections portal with digitized books, archives, maps and photos." },
       { name: "iPusnas", alt: "Kindle Unlimited", url: "https://ipusnas.id/", mark: "iP", color: "#e94e1b", description: "Indonesia's National Library app for borrowing free e-books." },
+      { name: "Bibliotheca Alexandrina", alt: "Scribd", url: "https://www.bibalex.org/", mark: "BA", color: "#1f5f8b", description: "Egypt's great modern library, with free digitized books, manuscripts and archives." },
     ],
   },
   {
@@ -638,6 +640,7 @@ const categories = [
       { name: "Mercado Pago", alt: "bank accounts with fees", url: "https://www.mercadopago.com.ar/", mark: "MP", color: "#00b1ea", description: "Free digital wallet and account with transfers, QR payments and savings." },
       { name: "GCash", alt: "bank accounts with fees", url: "https://www.gcash.com/", mark: "GC", color: "#007dfe", description: "Free Philippine e-wallet for transfers, bills and QR payments." },
       { name: "monobank", alt: "bank accounts with fees", url: "https://www.monobank.ua/", mark: "mo", color: "#1a1a1a", description: "Ukrainian app-only bank with a free account, card and instant transfers." },
+      { name: "InstaPay", alt: "bank accounts with fees", url: "https://www.instapay.eg/", mark: "IP", color: "#4b2a85", description: "Egypt's national instant payment app for free transfers between bank accounts." },
     ],
   },
   {
@@ -823,6 +826,7 @@ const categories = [
       { name: "Thai MOOC", alt: "Coursera", url: "https://thaimooc.ac.th/", mark: "TM", color: "#5b2c83", description: "Thailand's national platform for free university courses, mostly in Thai." },
       { name: "Diia.Education", alt: "LinkedIn Learning", url: "https://osvita.diia.gov.ua/", mark: "Ді", color: "#000000", description: "Ukraine's free government platform for digital skills courses and short video series." },
       { name: "Prometheus", alt: "Coursera", url: "https://prometheus.org.ua/", mark: "Pr", color: "#ff6a00", description: "Ukrainian online course platform with many free university and professional courses." },
+      { name: "Egyptian Knowledge Bank", alt: "paid journals", url: "https://www.ekb.eg/", mark: "EK", color: "#0b6e4f", description: "Egypt's national digital library of journals, e-books and learning resources." },
     ],
   },
   {

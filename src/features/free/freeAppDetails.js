@@ -534,6 +534,10 @@ export const freeAppDetails = {
   "VOV": { note: "Live public radio and podcasts, available worldwide." },
   "Zalo": { limits: ["tracking"], note: "Free; not end-to-end encrypted by default, unlike Signal." },
   "Cốc Cốc": { limits: ["ads", "tracking"], note: "Free, Chromium-based, with ads on its start page and search." },
+  "Maspero": { note: "Free public TV and radio livestreams." },
+  "Bibliotheca Alexandrina": { note: "Free public digital collections; no account needed for most items." },
+  "InstaPay": { limits: ["region"], note: "Free for holders of Egyptian bank accounts and cards." },
+  "Egyptian Knowledge Bank": { limits: ["region"], note: "Free for people in Egypt; full access needs a free national account." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -908,4 +912,8 @@ export const freeAppCountries = {
   "VOV": "Vietnam",
   "Zalo": "Vietnam",
   "Cốc Cốc": "Vietnam",
+  "Maspero": "Egypt",
+  "Bibliotheca Alexandrina": "Egypt",
+  "InstaPay": "Egypt",
+  "Egyptian Knowledge Bank": "Egypt",
 };

@@ -66,6 +66,9 @@ export function bindBody(positions, partIndex, parts) {
   const blend = new Float32Array(n);
   // How far along the forearm (0 elbow, 1 wrist), for the forearm's twist.
   const twist = new Float32Array(n);
+  // How much of a shrug each vertex takes: the shoulders and the top of the
+  // traps rise, the neck and the chest below stay.
+  const shrug = new Float32Array(n);
   // 1 for the fingers and 2 for the thumb, which close round a handle.
   const digit = new Uint8Array(n);
   const kind = parts.map(p => {
@@ -95,6 +98,7 @@ export function bindBody(positions, partIndex, parts) {
     p.set(positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]);
     const side = p.x >= 0 ? 0 : 1;
     const seg = s => segId(side, s);
+    shrug[v] = smooth(0.04, 0.13, Math.abs(p.x)) * smooth(1.18, 1.32, p.y);
     if (k === 3) continue;
     if (k === 1) {
       const w = smooth(0.12, 0.175, Math.abs(p.x)) * smooth(1.05, 1.18, p.y);
@@ -122,7 +126,7 @@ export function bindBody(positions, partIndex, parts) {
     else if (p.y > ankleY + 0.04) set(v, seg(SEG.shin), seg(SEG.shin), 0);
     else set(v, seg(SEG.shin), seg(SEG.foot), smooth(ankleY + 0.04, ankleY - 0.03, p.y));
   }
-  return { segA, segB, blend, twist, digit };
+  return { segA, segB, blend, twist, digit, shrug };
 }
 
 // ---- The grip ------------------------------------------------------------
@@ -269,11 +273,14 @@ export function makeBody({ pose: poseName } = {}) {
       at[foot] = ankle;
     });
 
+    // A shrug lifts both shoulders up the trunk (see skinBody for the skin).
+    const lift = new Vector3(0, s2.shrug ?? 0, 0).applyQuaternion(q[0]);
+
     // Arms: reach from the shoulder toward the wrist the pose asks for.
     const sides = s2.arms.map((arm, side) => {
       const j = JOINTS[side];
       const out = side === 0 ? 1 : -1;
-      const shoulder = place(0, j.shoulder);
+      const shoulder = place(0, j.shoulder).add(lift);
       const offset = world([arm.wrist[0] - arm.shoulder[0], arm.wrist[1] - arm.shoulder[1]], out * arm.side);
       let wrist = shoulder.clone().add(offset);
       // Side offsets are from the shoulder as it stands; keep them in reach.
@@ -329,7 +336,7 @@ export function makeBody({ pose: poseName } = {}) {
     const knees = [0, 1].map(s => at[segId(s, SEG.shin)]);
     const ankles = [0, 1].map(s => at[segId(s, SEG.foot)]);
     const hips = [0, 1].map(s => at[segId(s, SEG.thigh)]);
-    return { q, at, sides, knees, ankles, hips, gear: gearFor(s2, sides, q[0]), flat: s2 };
+    return { q, at, sides, knees, ankles, hips, lift, gear: gearFor(s2, sides, q[0]), flat: s2 };
   }
 
   // Where the camera looks: the middle of the box the body moves through.
@@ -370,22 +377,24 @@ function gearFor(flat, sides, trunkQ) {
     if (g.at === "hands") position = mid;
     else if (g.at === "near") position = sides[0].grip.clone();
     else position = world(g.at);
-    if (g.kind === "kettlebell") position = mid.clone().add(sides[0].armDir.clone().multiplyScalar(0.12));
+    if (g.kind === "kettlebell") position = (g.at === "near" ? sides[0].grip : mid).clone().add(sides[0].armDir.clone().multiplyScalar(0.12));
     if (g.along === "trunk") quaternion = trunkQ.clone().multiply(new Quaternion().setFromAxisAngle(Z, Math.PI / 2));
     // A bar held in both hands runs from fist to fist.
-    if (gripping && g.at === "hands" && (g.kind === "barbell" || g.kind === "bar")) quaternion = along(sides[0].grip.clone().sub(sides[1].grip));
+    if (gripping && g.at === "hands" && (g.kind === "barbell" || g.kind === "bar" || g.kind === "curlbar")) quaternion = along(sides[0].grip.clone().sub(sides[1].grip));
     // A dumbbell held palm-in lies front to back.
     if (g.along === "forward") quaternion = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2);
     const out = { kind: g.kind, position, quaternion };
-    if (g.kind === "cable") {
-      // A cable or band from its anchor to the handle in the hands: the
-      // mesh is a unit-long line along y, stretched and turned to fit.
-      const from = world(g.from);
-      const span = mid.clone().sub(from);
+    if (g.kind === "cable" || g.kind === "bandline") {
+      // A cable or band from its anchor (out to the side by x, or the far
+      // hand) to the handle in one hand or both: the mesh is a unit-long
+      // line along y, stretched and turned to fit.
+      const end = g.at === "near" ? sides[0].grip : g.at === "far" ? sides[1].grip : mid;
+      const from = g.between ? sides[1].grip.clone() : world(g.from, g.x ?? 0);
+      const span = end.clone().sub(from);
       out.position = from.clone().add(span.clone().multiplyScalar(0.5));
       out.quaternion = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), span.clone().normalize());
       out.length = span.length();
-      out.handle = mid;
+      out.handle = end.clone();
     }
     if (g.kind === "dumbbells") {
       out.positions = sides.map(s => s.grip.clone());
@@ -415,8 +424,9 @@ function gearFor(flat, sides, trunkQ) {
 
 /** Moves every vertex (and normal) into the pose. Writes into outPos/outNorm. */
 export function skinBody(rest, restNormals, binding, posed, outPos, outNorm) {
-  const { segA, segB, blend, twist, digit } = binding;
-  const { q: quats, at, sides } = posed;
+  const { segA, segB, blend, twist, digit, shrug } = binding;
+  const { q: quats, at, sides, lift } = posed;
+  const shrugging = lift && shrug && lift.lengthSq() > 1e-8;
   const n = rest.length / 3;
   const roots = quats.map((_, seg) => rootRest(seg));
   const q = new Quaternion();
@@ -460,6 +470,13 @@ export function skinBody(rest, restNormals, binding, posed, outPos, outNorm) {
     const pivot = a === b ? a : b;
     p.sub(roots[pivot]).applyQuaternion(q).add(at[pivot]);
     nrm.applyQuaternion(q);
+    if (shrugging) {
+      // The arm's root is already lifted: a vertex blending from the trunk
+      // into the upper arm takes its blend of that lift, and the rest of
+      // the trunk takes its own share, so the skin stays joined.
+      if (a === 0 && b === 0) p.addScaledVector(lift, shrug[v]);
+      else if (a === 0 && kindOf(b) === SEG.upper) p.addScaledVector(lift, (1 - Math.min(1, Math.max(0, w))) * (shrug[v] - 1));
+    }
     outPos[i] = p.x;
     outPos[i + 1] = p.y;
     outPos[i + 2] = p.z;

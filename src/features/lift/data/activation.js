@@ -745,6 +745,269 @@ export const MOVEMENTS = {
       { forearms: 0.3, lowerBack: 0.25, abs: 0.1 },
     ),
   },
+
+  // ---- More rows, shrugs and the carry.
+
+  // One arm, feet staggered and the free hand on the front knee: like the
+  // one-arm dumbbell row, with a little more lower back for the hinge and
+  // no bench to lean on. Estimates from the one-arm row.
+  kbRow: {
+    name: "Kettlebell row",
+    rig: "body",
+    rigOptions: { pose: "kbRow", oneArm: true },
+    cycleMs: 3200,
+    liftFirst: true,
+    phases: ["Pulling", "Bell at the hip", "Lowering", "Arm straight"],
+    muscles: oneSide(
+      musclesOf(
+        { lats: 0.76, traps: 0.62, rearDelt: 0.55, biceps: 0.48 },
+        { forearms: 0.45, lowerBack: 0.35, obliques: 0.3, hamstrings: 0.2, glutes: 0.2, abs: 0.12 },
+      ),
+      ["lats", "traps", "rearDelt", "biceps", "forearms"],
+    ),
+  },
+
+  // Chest on the pad: the lower back has nothing to hold, so it all goes to
+  // the pull, with the middle traps close behind the lats. Estimates.
+  machineRow: {
+    name: "Machine row",
+    rig: "body",
+    rigOptions: { pose: "machineRow" },
+    cycleMs: 3200,
+    liftFirst: true,
+    phases: ["Pulling", "Elbows back", "Letting it out", "Arms straight"],
+    muscles: musclesOf(
+      { lats: 0.72, traps: 0.7, rearDelt: 0.55, biceps: 0.45 },
+      { forearms: 0.4, lowerBack: 0.1 },
+    ),
+  },
+
+  // Shrugs: the upper traps lift the shoulders, close to all-out with a
+  // heavy weight (Ekstrom et al. 2003 measured the shrug among the hardest
+  // upper-trap moves); the grip holds the weight. Depth 1 is shoulders up.
+  dbShrug: {
+    name: "Dumbbell shrug",
+    rig: "body",
+    rigOptions: { pose: "dbShrug" },
+    cycleMs: 2800,
+    liftFirst: true,
+    phases: ["Shrugging up", "Hold", "Lowering", "Shoulders down"],
+    muscles: musclesOf({ traps: 0.85 }, { forearms: 0.55, lowerBack: 0.15, abs: 0.1 }),
+  },
+  barbellShrug: {
+    name: "Barbell shrug",
+    rig: "body",
+    rigOptions: { pose: "barbellShrug" },
+    cycleMs: 2800,
+    liftFirst: true,
+    phases: ["Shrugging up", "Hold", "Lowering", "Shoulders down"],
+    muscles: musclesOf({ traps: 0.88 }, { forearms: 0.55, lowerBack: 0.2, abs: 0.1 }),
+  },
+
+  // Walking with a heavy weight in each hand: the grip works hardest, the
+  // traps hold the shoulders up and the trunk keeps you from tipping
+  // (McGill et al. 2009 on strongman carries). Every muscle braces; the walk
+  // runs one step a rep, legs taking turns.
+  farmerCarry: {
+    name: "Farmer's carry",
+    rig: "body",
+    rigOptions: { pose: "farmerCarry" },
+    cycleMs: 1100,
+    alternate: true,
+    phases: ["Stepping", "Stepping", "Stepping", "Stepping"],
+    muscles: musclesOf({}, { forearms: 0.78, traps: 0.6, obliques: 0.42, lowerBack: 0.4, abs: 0.3, glutes: 0.3, calves: 0.28, quads: 0.25 }),
+  },
+
+  // ---- Raises: the arm swings out from the side to shoulder height. The
+  // side shoulder leads; the front shoulder and the upper traps help, more
+  // as the arm rises (deltoid EMG of the lateral raise in Botton et al.
+  // 2013). Bands and cables are estimates: a band pulls hardest at the top,
+  // a low cable keeps pulling at the bottom. Depth 1 is arms up.
+
+  lateralRaise: {
+    name: "Lateral raise",
+    rig: "body",
+    rigOptions: { pose: "lateralRaise" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Raising", "Shoulder height", "Lowering", "Arms down"],
+    muscles: musclesOf({ sideDelt: 0.82, traps: 0.45, frontDelt: 0.4, rearDelt: 0.3 }, { forearms: 0.15, abs: 0.1 }),
+  },
+  bandLateralRaise: {
+    name: "Band lateral raise",
+    rig: "body",
+    rigOptions: { pose: "bandLateralRaise" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Raising", "Shoulder height", "Lowering", "Arms down"],
+    muscles: musclesOf({ sideDelt: 0.72, traps: 0.45, frontDelt: 0.35, rearDelt: 0.28 }, { forearms: 0.15, abs: 0.1 }),
+  },
+  // One arm at a time: only the raising (near, left) side goes red in 3D.
+  cableLateralRaise: {
+    name: "Cable lateral raise",
+    rig: "body",
+    rigOptions: { pose: "cableLateralRaise", oneArm: true },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Raising", "Shoulder height", "Lowering", "Arm down"],
+    muscles: oneSide(
+      musclesOf({ sideDelt: 0.8, traps: 0.4, frontDelt: 0.38, rearDelt: 0.3 }, { obliques: 0.2, forearms: 0.15 }),
+      ["sideDelt", "traps", "frontDelt", "rearDelt", "forearms"],
+    ),
+  },
+
+  // Bent over, arms out to the sides: the rear shoulder leads with the
+  // middle traps and rhomboids; the lower back holds the hinge. Estimates.
+  rearDeltFly: {
+    name: "Rear delt fly",
+    rig: "body",
+    rigOptions: { pose: "rearDeltFly" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Raising", "Squeeze", "Lowering", "Arms hanging"],
+    muscles: musclesOf(
+      { rearDelt: 0.8, traps: 0.65, sideDelt: 0.4 },
+      { lowerBack: 0.35, hamstrings: 0.2, forearms: 0.15 },
+    ),
+  },
+
+  // Face down, arms overhead in a Y: the lower and middle traps lead (one
+  // of the best lower-trap moves in Ekstrom et al. 2003), with the rear and
+  // side shoulder; the lower back lifts the chest a little.
+  proneYRaise: {
+    name: "Prone Y raise",
+    rig: "body",
+    rigOptions: { pose: "proneYRaise" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Lifting", "Hold", "Lowering", "Arms down"],
+    muscles: musclesOf(
+      { traps: 0.72, rearDelt: 0.5, sideDelt: 0.45 },
+      { lowerBack: 0.35, glutes: 0.15, hamstrings: 0.1 },
+    ),
+  },
+
+  // ---- Upper-back pulls, flys and dips.
+
+  // Straight arms pulled apart: rear shoulder and middle traps. A band pulls
+  // hardest at the end. Estimates.
+  bandPullApart: {
+    name: "Band pull-apart",
+    rig: "body",
+    rigOptions: { pose: "bandPullApart" },
+    cycleMs: 2800,
+    liftFirst: true,
+    phases: ["Pulling apart", "Band at the chest", "Letting it back", "Arms in front"],
+    muscles: musclesOf({ rearDelt: 0.7, traps: 0.62, sideDelt: 0.3 }, { forearms: 0.15, abs: 0.1 }),
+  },
+
+  // A rope to the forehead with the elbows high: the rear shoulder and the
+  // traps lead, with the rotator cuff turning the arms out at the end.
+  // Estimates.
+  facePull: {
+    name: "Face pull",
+    rig: "body",
+    rigOptions: { pose: "facePull" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Pulling", "Hands by the ears", "Letting it out", "Arms straight"],
+    muscles: musclesOf(
+      { rearDelt: 0.75, traps: 0.65, sideDelt: 0.4, biceps: 0.3 },
+      { forearms: 0.3, abs: 0.15 },
+    ),
+  },
+
+  // Arms open wide and hug back together: the chest works about as hard as
+  // in a dumbbell bench press, with less front shoulder and almost no
+  // triceps (Welsch et al. 2005). Depth 1 is arms open.
+  dbFly: {
+    name: "Dumbbell fly",
+    rig: "body",
+    rigOptions: { pose: "dbFly" },
+    cycleMs: 3400,
+    phases: ["Opening", "Stretch", "Hugging together", "Over the chest"],
+    muscles: musclesOf({ pecMajor: 0.82, frontDelt: 0.45, biceps: 0.2 }, { forearms: 0.2, abs: 0.1 }),
+  },
+
+  // Standing between two pulleys: the cables keep pulling with the hands
+  // together, so the chest works to the end. Depth 1 is hands together.
+  // Estimates scaled from the fly.
+  cableFly: {
+    name: "Cable fly",
+    rig: "body",
+    rigOptions: { pose: "cableFly" },
+    cycleMs: 3200,
+    liftFirst: true,
+    phases: ["Hugging together", "Squeeze", "Opening", "Arms wide"],
+    muscles: musclesOf({ pecMajor: 0.8, frontDelt: 0.42, serratus: 0.25, biceps: 0.15 }, { abs: 0.2, obliques: 0.15, forearms: 0.2 }),
+  },
+
+  // Lowering between parallel bars and pressing back up, leaning forward a
+  // little: the chest and the triceps both work hard, with the front
+  // shoulder. Estimates from bodyweight pressing EMG.
+  dips: {
+    name: "Dips",
+    rig: "body",
+    rigOptions: { pose: "dips" },
+    cycleMs: 3200,
+    phases: ["Lowering", "Bottom", "Pressing up", "Arms straight"],
+    muscles: musclesOf(
+      { pecMajor: 0.85, triceps: 0.8, frontDelt: 0.6, pecMinor: 0.4 },
+      { abs: 0.3, lats: 0.2, forearms: 0.3 },
+    ),
+  },
+
+  // ---- Curls: the elbow bends with the upper arm still. The biceps and
+  // brachialis lead; the forearm muscles hold the weight and, with the
+  // thumb up (hammer), the brachioradialis lifts too. Depth 1 is the top.
+
+  dbCurl: {
+    name: "Dumbbell curl",
+    rig: "body",
+    rigOptions: { pose: "dbCurl" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Curling", "Top", "Lowering", "Arms straight"],
+    muscles: musclesOf({ biceps: 0.85, forearms: 0.4, frontDelt: 0.15 }, { abs: 0.1 }),
+  },
+  hammerCurl: {
+    name: "Hammer curl",
+    rig: "body",
+    rigOptions: { pose: "hammerCurl" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Curling", "Top", "Lowering", "Arms straight"],
+    muscles: musclesOf({ biceps: 0.78, forearms: 0.6, frontDelt: 0.15 }, { abs: 0.1 }),
+  },
+  barbellCurl: {
+    name: "Barbell curl",
+    rig: "body",
+    rigOptions: { pose: "barbellCurl" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Curling", "Bar at the chest", "Lowering", "Arms straight"],
+    muscles: musclesOf({ biceps: 0.88, forearms: 0.42, frontDelt: 0.18 }, { lowerBack: 0.15, abs: 0.12 }),
+  },
+  // A band pulls hardest at the top. Estimates.
+  bandCurl: {
+    name: "Band curl",
+    rig: "body",
+    rigOptions: { pose: "bandCurl" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Curling", "Top", "Lowering", "Arms straight"],
+    muscles: musclesOf({ biceps: 0.72, forearms: 0.35, frontDelt: 0.12 }, { abs: 0.1 }),
+  },
+  // A low cable keeps pulling at the bottom too.
+  cableCurl: {
+    name: "Cable curl",
+    rig: "body",
+    rigOptions: { pose: "cableCurl" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Curling", "Bar at the chest", "Lowering", "Arms straight"],
+    muscles: musclesOf({ biceps: 0.82, forearms: 0.4, frontDelt: 0.15 }, { abs: 0.12 }),
+  },
 };
 
 // Which exercises have muscle data so far. New ones are added five a day,
@@ -796,6 +1059,26 @@ export const BY_EXERCISE = {
   "inverted-row": "invertedRow",
   "seated-cable-row": "seatedCableRow",
   "band-row": "bandRow",
+  "kb-row": "kbRow",
+  "machine-row": "machineRow",
+  "db-shrug": "dbShrug",
+  "barbell-shrug": "barbellShrug",
+  "farmer-carry": "farmerCarry",
+  "lateral-raise": "lateralRaise",
+  "band-lateral-raise": "bandLateralRaise",
+  "cable-lateral-raise": "cableLateralRaise",
+  "rear-delt-fly": "rearDeltFly",
+  "prone-y-raise": "proneYRaise",
+  "band-pull-apart": "bandPullApart",
+  "face-pull": "facePull",
+  "db-fly": "dbFly",
+  "cable-fly": "cableFly",
+  dips: "dips",
+  "db-curl": "dbCurl",
+  "hammer-curl": "hammerCurl",
+  "barbell-curl": "barbellCurl",
+  "band-curl": "bandCurl",
+  "cable-curl": "cableCurl",
 };
 export const movementFor = exercise => MOVEMENTS[BY_EXERCISE[exercise?.id]] ?? null;
 

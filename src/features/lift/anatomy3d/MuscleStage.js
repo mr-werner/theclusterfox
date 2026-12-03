@@ -274,6 +274,12 @@ export default class MuscleStage {
           c.position.copy(g.positions[k]);
           if (g.quaternions) c.quaternion.copy(g.quaternions[k]);
         });
+      } else if (g.kind === "cable") {
+        const [line, handle] = mesh.children;
+        line.position.copy(g.position);
+        line.quaternion.copy(g.quaternion);
+        line.scale.set(1, g.length, 1);
+        handle.position.copy(g.handle);
       } else {
         mesh.position.copy(g.position);
         mesh.quaternion.copy(g.quaternion);
@@ -422,6 +428,10 @@ function gearMesh(kind) {
   } else if (kind === "bar") {
     // A pulldown bar: thin and a little wider than the shoulders.
     group.add(along(new THREE.CylinderGeometry(0.013, 0.013, 1.25, 12)));
+  } else if (kind === "cable") {
+    // A cable or band (unit length, stretched each frame) and its handle.
+    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 1, 8), metal());
+    group.add(line, along(new THREE.CylinderGeometry(0.014, 0.014, 0.2, 12)));
   } else if (kind === "lever") {
     // A machine's two levers, each an arm with a handle on its end.
     for (let k = 0; k < 2; k++) {

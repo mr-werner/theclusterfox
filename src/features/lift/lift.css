@@ -1744,6 +1744,11 @@
   fill: rgba(30, 26, 26, 0.35);
 }
 
+.lp-2d .lp-gear-cable line {
+  stroke: #8a7f7c;
+  stroke-width: 0.9;
+}
+
 .lp-2d .lp-floor-mark {
   stroke: #ff4a36;
   stroke-width: 2.4;

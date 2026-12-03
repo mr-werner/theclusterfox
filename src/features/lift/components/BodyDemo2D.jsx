@@ -36,12 +36,21 @@ function Bone({ name, bone, efforts, far, onPick }) {
 
 // A weight, side on: a plate for the barbell, a small disc for a dumbbell,
 // a bell for the kettlebell. A band runs from the hand round the back; a
-// machine's lever swings down from its pivot to the handle.
-function Gear({ kind, at, path, pivot }) {
+// machine's lever swings down from its pivot to the handle; a cable runs
+// from its anchor to the handle.
+function Gear({ kind, at, path, pivot, from }) {
   const r = gearRadius(kind);
   if (kind === "band") {
     const pts = [at, ...path].map(p => p.join(",")).join(" ");
     return <polyline className="lp-band" points={pts} />;
+  }
+  if (kind === "cable") {
+    return (
+      <g className="lp-gear lp-gear-cable">
+        <line x1={from[0]} y1={from[1]} x2={at[0]} y2={at[1]} />
+        <circle cx={at[0]} cy={at[1]} r={r} />
+      </g>
+    );
   }
   if (kind === "lever") {
     return (
@@ -85,6 +94,8 @@ export default function BodyDemo2D({ depth, rep, efforts, onPick, options, label
   const neckEnd = [head[0] - up[0] * HEAD_R * 0.7, head[1] - up[1] * HEAD_R * 0.7];
   const limbs = ["sole", "shin", "thigh"];
   const arm = ["hand", "fore", "upper"];
+  // A one-arm move: the far arm only holds you up, so it stays grey.
+  const farArm = options?.oneArm ? {} : efforts;
 
   return (
     <svg
@@ -109,7 +120,7 @@ export default function BodyDemo2D({ depth, rep, efforts, onPick, options, label
 
       <g className="lp-far">
         {limbs.map(n => <Bone key={n} name={n} bone={far[n]} efforts={efforts} far />)}
-        {arm.map(n => <Bone key={n} name={n} bone={far[n]} efforts={efforts} far />)}
+        {arm.map(n => <Bone key={n} name={n} bone={far[n]} efforts={farArm} far />)}
       </g>
       {gear.filter(g => g.far && g.kind !== "barbell").map((g, i) => (
         <g key={`f${i}`} className={g.kind === "band" || g.kind === "lever" ? "lp-far" : undefined}>

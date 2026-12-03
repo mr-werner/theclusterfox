@@ -15,7 +15,7 @@ import { makeBody, bindBody } from '../anatomy3d/bodyRig.js';
 
 const pushup = MOVEMENTS.pushup;
 assert.equal(movementFor(exercisesById.get('push-up')), pushup);
-assert.equal(movementFor(exercisesById.get('db-row')), null, 'later batches wait for their own data');
+assert.equal(movementFor(exercisesById.get('kb-row')), null, 'later batches wait for their own data');
 
 // Every muscle belongs to a real LiftFox group and matches parts in the 3D model.
 const index = JSON.parse(fs.readFileSync(new URL('../../../../public/anatomy/index.json', import.meta.url)));
@@ -149,6 +149,7 @@ for (const depth of [0, 1]) {
     'db-bench-press': 'pecMajor', 'barbell-bench-press': 'pecMajor', 'incline-db-press': 'pecMajor', 'db-floor-press': 'pecMajor', 'close-grip-bench': 'triceps',
     'db-shoulder-press': 'frontDelt', 'barbell-ohp': 'frontDelt', 'machine-shoulder-press': 'frontDelt', 'machine-chest-press': 'pecMajor', 'band-chest-press': 'pecMajor',
     'pull-up': 'lats', 'chin-up': 'lats', 'negative-pull-up': 'lats', 'lat-pulldown': 'lats', 'dead-hang': 'forearms',
+    'db-row': 'lats', 'barbell-row': 'lats', 'inverted-row': 'lats', 'seated-cable-row': 'lats', 'band-row': 'lats',
   };
   for (const [id, leader] of Object.entries(batch)) {
     const movement = movementFor(exercisesById.get(id));
@@ -175,7 +176,9 @@ for (const depth of [0, 1]) {
     const lying = /bridge|thrust|walkout|benchPress|floorPress|closeGrip/i.test(key);
     const hanging = /pullUp|chinUp|deadHang/i.test(key);
     // Presses and pulls hold the body still and move the hands.
-    const handsMove = /Press|closeGrip|Ohp|Pulldown/.test(key);
+    const handsMove = /Press|closeGrip|Ohp|Pulldown|dbRow|barbellRow|seatedCableRow|bandRow/.test(key);
+    // Long but not lying down: framed by length, shoulders up off the floor.
+    const reclined = ['dbRow', 'invertedRow'].includes(key);
     const reps = [0, 0.25, 0.5, 0.75, 1].map(depth => ({ depth, rep: {} }));
     if (movement.jump) reps.push({ depth: 0, rep: { air: 1 } });
     const firstAnkle = r3.pose(0, {}).ankles[0];
@@ -212,11 +215,11 @@ for (const depth of [0, 1]) {
     }
     if (!movement.hold) {
       // Standing moves move the shoulders; lying ones the hips (or the feet).
-      const part = p => (handsMove ? p.sides[0].wrist : lying ? (key === 'hamstringWalkout' ? p.ankles[0] : p.hips[0]) : p.sides[0].shoulder);
+      const part = p => (handsMove ? p.sides[0].wrist : lying || reclined ? (key === 'hamstringWalkout' ? p.ankles[0] : p.hips[0]) : p.sides[0].shoulder);
       const moved = part(r3.pose(0, {})).distanceTo(part(r3.pose(1, {})));
       assert(moved > 0.1, `${key}: barely moves (${moved.toFixed(3)} m)`);
     }
-    assert(r3.upright === !lying, `${key}: camera framing`);
+    assert(r3.upright === !(lying || reclined), `${key}: camera framing`);
     // Hanging: the hands stay on the bar and the feet off the floor.
     if (hanging) {
       for (const depth of [0, 1]) {
@@ -225,6 +228,25 @@ for (const depth of [0, 1]) {
         assert(p.ankles[0].y > 0.15, `${key}: feet on the floor`);
       }
     }
+  }
+  // Rows: the hands come in toward the trunk; the inverted row's chest
+  // rises to its bar; a one-arm row reddens only the rowing side in 3D.
+  for (const key of ['dbRow', 'barbellRow', 'seatedCableRow', 'bandRow']) {
+    const r3 = makeBody(MOVEMENTS[key].rigOptions);
+    const gap = d => { const p = r3.pose(d, {}); return p.sides[0].wrist.distanceTo(p.hips[0]); };
+    assert(gap(1) < gap(0) - 0.1, `${key}: the hands should pull in toward the hips`);
+    assert(repFor(MOVEMENTS[key], MOVEMENTS[key].cycleMs * 0.2).pressing, `${key}: works on the pull`);
+  }
+  {
+    const r3 = makeBody({ pose: 'invertedRow' });
+    // The bar prop sits just past the wrists, where the hands wrap it.
+    const bar = [0, r3.props[0].center[1] - 0.045, r3.props[0].center[2]];
+    const chest = d => r3.pose(d, {}).sides[0].shoulder;
+    assert(chest(1).y > chest(0).y + 0.2 && Math.hypot(chest(1).y - bar[1], chest(1).z - bar[2]) < 0.2, 'inverted row: chest up to the bar');
+    for (const d of [0, 1]) assert(Math.hypot(r3.pose(d, {}).sides[0].wrist.y - bar[1], r3.pose(d, {}).sides[0].wrist.z - bar[2]) < 0.03, 'inverted row: hands on the bar');
+    const lats = MOVEMENTS.dbRow.muscles.find(m => m.id === 'lats');
+    assert(lats.match.test('left latissimus dorsi') && !lats.match.test('right latissimus dorsi'), 'one-arm row: rowing side only');
+    assert(MOVEMENTS.barbellRow.muscles.find(m => m.id === 'lowerBack').peak > MOVEMENTS.seatedCableRow.muscles.find(m => m.id === 'lowerBack').peak, 'bent over beats seated for the lower back');
   }
   // The walking lunge alternates legs and walks: the leading leg swaps each
   // rep, and the back foot ends up beside the front one.

@@ -488,6 +488,126 @@ function hang(o) {
   };
 }
 
+// ---- Rows: the hands start reaching out and pull in toward the trunk
+// (depth 1 is the hands in). Each says where the body is and what the
+// hands hold.
+
+// A pulling arm in the trunk's frame (fwd, up, side), from reaching (depth 0)
+// to pulled in (depth 1), the elbow driving back past the ribs.
+function rowArm(shoulder, lean, o, d) {
+  const k = ease(d);
+  const at = i => lerp(o.reach[i], o.pulled[i], k);
+  const pole = [0, 1, 2].map(i => lerp(o.elbowReach?.[i] ?? o.elbow[i], o.elbow[i], k));
+  return { wrist: trunkPoint(shoulder, lean, at(0), at(1)), side: at(2), pole, poleIn: "trunk" };
+}
+
+// Bent over: a hinge held still, the arms hanging, then rowing to the ribs.
+function bentRow(o) {
+  return d => {
+    const leg = { thigh: o.thigh, shin: o.shin, foot: 0, ...(o.stance ?? HIP_STANCE) };
+    const hip = hipFromAnkle([0, LEN.ankle], leg);
+    const lean = o.trunk;
+    const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+    // Hanging straight down: the same hand in the trunk's frame.
+    const hang = sub(add(shoulder, [0.02, -REACH * 0.96]), shoulder);
+    const reach = [dot(hang, trunkFront(lean)), dot(hang, trunkUp(lean)), o.side];
+    const a = rowArm(shoulder, lean, { reach, pulled: o.pulled, elbow: o.elbow, elbowReach: [-0.2, -1, 0.2] }, d);
+    return { lean, hip, legs: [leg, leg], arms: [a, a], gear: [{ kind: o.gear, at: "hands" }], props: [] };
+  };
+}
+
+// One-arm dumbbell row: the far knee and hand on a bench, the near foot on
+// the floor, the near arm rowing. The bench sits under the far side (x).
+function benchRow() {
+  const BENCH_TOP = 0.39;
+  const hip = [0, 0.86];
+  const lean = deg(80);
+  const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+  const near = legTo(hip, [0.1, LEN.ankle], 0, { width: 0.06, kneeOut: 0.1, toes: deg(8) });
+  // Kneeling: thigh straight down, shin flat along the bench, toes back.
+  const far = { thigh: deg(4), shin: deg(88), foot: deg(150), width: 0.12, kneeOut: 0, toes: 0 };
+  const brace = { wrist: [shoulder[0] + 0.03, BENCH_TOP + 0.055], side: 0.05 };
+  const hang = [0.03, -REACH * 0.96];
+  const reach = [dot(hang, trunkFront(lean)), dot(hang, trunkUp(lean)), 0.04];
+  return d => {
+    const a = rowArm(shoulder, lean, { reach, pulled: [0.07, -0.33, 0.06], elbow: [-1, -0.35, 0.15], elbowReach: [-0.2, -1, 0.15] }, d);
+    return {
+      lean, hip, legs: [near, far], arms: [a, brace],
+      gear: [{ kind: "dumbbell", at: "near", along: "forward" }],
+      props: [{ center: [0.12, BENCH_TOP / 2], size: [1.15, BENCH_TOP], width: 0.3, x: -0.2 }],
+    };
+  };
+}
+
+// Inverted row: heels on the floor, the body straight like a plank facing
+// up, hands on a low bar. The body turns about the heels as the chest
+// rises to the bar.
+function invertedRow() {
+  const foot = deg(-62);
+  const ankle = [0, ankleUp(foot)];
+  const body = LEN.shin + LEN.thigh + LEN.trunk;
+  const shoulderAt = a => add(ankle, mul([-Math.cos(a), Math.sin(a)], body));
+  const frontAt = a => [Math.sin(a), Math.cos(a)];
+  const side = 0.14;
+  // At the bottom the arms hang straight up from the shoulders to the bar
+  // (allowing for the hands out wide); at the top the bar is just over the chest.
+  const BOTTOM = deg(14);
+  const want = Math.sqrt((REACH * 0.97) ** 2 - side * side);
+  const bar = add(shoulderAt(BOTTOM), mul(frontAt(BOTTOM), want));
+  let lo = BOTTOM;
+  let hi = deg(45);
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    if (len(sub(bar, shoulderAt(mid))) > 0.17) lo = mid;
+    else hi = mid;
+  }
+  const TOP = (lo + hi) / 2;
+  return d => {
+    const a = lerp(BOTTOM, TOP, ease(d));
+    const lean = Math.atan2(-Math.cos(a), Math.sin(a));
+    const hip = add(ankle, mul([-Math.cos(a), Math.sin(a)], LEN.shin + LEN.thigh));
+    const leg = legTo(hip, ankle, foot, { width: 0.03, kneeOut: 0.03, toes: deg(4) });
+    const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+    const to = sub(bar, shoulder);
+    const arm = { wrist: trunkPoint(shoulder, lean, dot(to, trunkFront(lean)), dot(to, trunkUp(lean))), side, pole: [-1, -0.5, 0.9], poleIn: "trunk" };
+    return {
+      lean, hip, legs: [leg, leg], arms: [arm, arm], gear: [],
+      // The bar, and the rack's uprights out past the hands.
+      props: [
+        { center: [bar[0], bar[1] + 0.045], size: [0.034, 0.034], width: 1.5 },
+        ...[-0.7, 0.7].map(x => ({ center: [bar[0], (bar[1] + 0.1) / 2], size: [0.05, bar[1] + 0.1], width: 0.05, x })),
+      ],
+    };
+  };
+}
+
+// Sitting with the legs out in front: on a cable-row seat with the feet on
+// its plate, or on the floor with a band around the feet. A cable (or the
+// band) runs from its anchor to the hands.
+function seatedRow(o) {
+  const hip = o.hip;
+  const leg = legTo(hip, o.ankle, o.foot, { width: 0.07, kneeOut: 0.08, toes: deg(4) });
+  const soleDown = turn([0, -1], o.foot);
+  const toes = turn([1, 0], o.foot);
+  const props = [];
+  let anchor = o.anchor;
+  if (o.machine) {
+    // Seat, a foot plate tipped back to meet the soles, and the cable stack.
+    props.push({ center: [0.02, (hip[1] - 0.1) / 2], size: [0.5, hip[1] - 0.1], width: 0.34 });
+    props.push({ center: add(add(o.ankle, mul(soleDown, 0.085)), mul(toes, 0.05)), size: [0.05, 0.36], width: 0.42, tilt: Math.PI / 2 + o.foot });
+    props.push({ center: [o.anchor[0] + 0.16, 0.85], size: [0.22, 1.7], width: 0.5 });
+  } else {
+    // The band loops round the balls of the feet.
+    anchor = add(add(o.ankle, mul(soleDown, 0.065)), mul(toes, 0.11));
+  }
+  return d => {
+    const lean = o.lean + o.leanBy * ease(d);
+    const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+    const a = rowArm(shoulder, lean, o.arm, d);
+    return { lean, hip, legs: [leg, leg], arms: [a, a], gear: [{ kind: "cable", at: "hands", from: anchor }], props };
+  };
+}
+
 // Heights for the lying poses: the shoulder joint sits about a back's
 // thickness above whatever the upper back rests on.
 const FLOOR_SHOULDER = [-0.98, LEN.backThick];
@@ -551,6 +671,18 @@ export const POSES = {
     top: [0.06, REACH * 0.94, 0.17], bottom: [0.17, 0.03, 0.2], elbow: [-0.3, -1, 1],
   }),
   deadHang: hang({ side: 0.12, elbow: [0, -0.6, 1] }),
+
+  dbRow: benchRow(),
+  barbellRow: bentRow({ thigh: deg(30), shin: deg(12), trunk: deg(48), side: 0.12, gear: "barbell", pulled: [0.13, -0.27, 0.13], elbow: [-1, -0.45, 0.45] }),
+  invertedRow: invertedRow(),
+  seatedCableRow: seatedRow({
+    machine: true, hip: [0, 0.5], ankle: [0.72, 0.3], foot: deg(-62), anchor: [1.0, 0.7], lean: deg(10), leanBy: deg(-14),
+    arm: { reach: [REACH * 0.95, -0.1, -0.04], pulled: [0.18, -0.29, -0.07], elbow: [-1, -0.5, 0.15], elbowReach: [-0.2, -1, 0.3] },
+  }),
+  bandRow: seatedRow({
+    hip: [0, 0.12], ankle: [0.8, ankleUp(deg(-70))], foot: deg(-70), lean: deg(6), leanBy: deg(-10),
+    arm: { reach: [REACH * 0.94, -0.17, 0.05], pulled: [0.18, -0.3, 0.07], elbow: [-1, -0.5, 0.2], elbowReach: [-0.2, -1, 0.3] },
+  }),
 };
 
 /**

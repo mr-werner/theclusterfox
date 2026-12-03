@@ -1,9 +1,10 @@
 import { memo, useRef } from "react";
 import { barCount } from "../model/song";
-import { barNumber, loopFromBars } from "../model/loop";
+import { barIndexOf, barNumber, dragAnchor, loopFromBars } from "../model/loop";
 
-// The whole song as a row of bars. Drag across it to loop those bars; tap
-// a bar to jump there. Works the same with a mouse or a finger.
+// The whole song as a row of bars. Drag across it to loop those bars; with
+// a loop already set, a drag moves whichever end is nearer (drag it past the
+// other end and they swap). Tap a bar to jump there. Mouse or finger alike.
 const TAP_PX = 6; // a press that moves less than this is a tap
 
 function BarStrip({ song, loop, preview, onPreview, onSelect, onSeek, headRef }) {
@@ -11,15 +12,17 @@ function BarStrip({ song, loop, preview, onPreview, onSelect, onSeek, headRef })
   const ref = useRef(null);
   const drag = useRef(null);
 
-  const indexAt = clientX => {
+  const posAt = clientX => {
     const r = ref.current.getBoundingClientRect();
-    return Math.max(0, Math.min(n - 1, Math.floor(((clientX - r.left) / r.width) * n)));
+    return Math.max(0, Math.min(n - 0.001, ((clientX - r.left) / r.width) * n));
   };
+  const indexAt = clientX => Math.floor(posAt(clientX));
 
   const onPointerDown = e => {
     if (e.button !== undefined && e.button !== 0) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    drag.current = { id: e.pointerId, x: e.clientX, from: indexAt(e.clientX), moved: false };
+    const pos = posAt(e.clientX);
+    drag.current = { id: e.pointerId, x: e.clientX, at: Math.floor(pos), from: dragAnchor(song, loop.on ? loop : null, pos), moved: false };
   };
   const onPointerMove = e => {
     const d = drag.current;
@@ -34,7 +37,7 @@ function BarStrip({ song, loop, preview, onPreview, onSelect, onSeek, headRef })
     drag.current = null;
     onPreview(null);
     if (d.moved) onSelect(loopFromBars(song, d.from, indexAt(e.clientX)));
-    else onSeek(d.from);
+    else onSeek(d.at);
   };
   const onPointerCancel = () => {
     drag.current = null;
@@ -62,12 +65,12 @@ function BarStrip({ song, loop, preview, onPreview, onSelect, onSeek, headRef })
         aria-valuemax={barNumber(song, n - 1)}
         aria-valuenow={shown ? shown.a : 1}
         aria-valuetext={shown ? `Looping bars ${shown.a} to ${shown.b}` : "No loop"}
-        title="Drag across bars to loop them. Tap a bar to jump there."
+        title={shown ? "Drag near either end of the loop to move that end. Tap a bar to jump there." : "Drag across bars to loop them. Tap a bar to jump there."}
       >
         {Array.from({ length: n }, (_, i) => {
           const num = barNumber(song, i);
           return (
-            <span key={i} className={`ks-bar-cell${inLoop(i) ? " is-loop" : ""}${num === 0 ? " is-pickup" : ""}`}>
+            <span key={i} className={`ks-bar-cell${inLoop(i) ? " is-loop" : ""}${shown && i === barIndexOf(song, shown.a) ? " is-start" : ""}${shown && i === barIndexOf(song, shown.b) ? " is-end" : ""}${num === 0 ? " is-pickup" : ""}`}>
               {num > 0 && (num === 1 || num % every === 0) && <em>{num}</em>}
             </span>
           );

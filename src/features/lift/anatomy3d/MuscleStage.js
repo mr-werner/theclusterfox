@@ -10,6 +10,7 @@ import { TrackballControls } from "three/addons/controls/TrackballControls.js";
 import { fetchLayer } from "../../body/viewer/loadLayer";
 import { RIGS_3D } from "./rigs";
 import { efforts, muscleForPart, repFor } from "../data/activation";
+import { FLOOR_MARK_GAP } from "../model/bodyPoses";
 import { MAX_SLOTS, muscleMaterial, shade } from "./material";
 
 // Where the camera starts, from the body's centre: front-left and a little above.
@@ -82,6 +83,19 @@ export default class MuscleStage {
       scene.add(box);
       return box;
     });
+
+    // A move that walks: marks across the floor slide back under the feet
+    // while the view keeps up with the person.
+    this.floorMarks = [];
+    if (this.rig.walks) {
+      for (let k = 0; k < 6; k++) {
+        const mark = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.022), new THREE.MeshBasicMaterial({ color: 0xff4a36, transparent: true, opacity: 0.35, depthWrite: false }));
+        mark.rotation.x = -Math.PI / 2;
+        mark.position.y = 0.001;
+        scene.add(mark);
+        this.floorMarks.push(mark);
+      }
+    }
 
     // Weights that move with the body (a barbell, dumbbells, a kettlebell).
     this.gear = (this.rig.gearKinds ?? []).map(kind => {
@@ -241,11 +255,25 @@ export default class MuscleStage {
       l.posAttr.needsUpdate = true;
       l.normAttr.needsUpdate = true;
     }
+    if (this.floorMarks.length && posed.flat?.travel != null) {
+      const gap = FLOOR_MARK_GAP;
+      const first = -3 * gap - (((posed.flat.travel % gap) + gap) % gap);
+      this.floorMarks.forEach((m, k) => {
+        m.position.z = this.rig.focus.z + first + k * gap;
+      });
+    }
     (posed.gear ?? []).forEach((g, i) => {
       const mesh = this.gear[i];
       if (!mesh) return;
-      if (g.positions) {
-        mesh.children.forEach((c, k) => c.position.copy(g.positions[k]));
+      if (g.levers) {
+        g.levers.forEach((l, k) => placeLever(mesh.children[k], l));
+      } else if (g.points) {
+        placeBand(mesh, g.points);
+      } else if (g.positions) {
+        mesh.children.forEach((c, k) => {
+          c.position.copy(g.positions[k]);
+          if (g.quaternions) c.quaternion.copy(g.quaternions[k]);
+        });
       } else if (g.kind === "cable") {
         const [line, handle] = mesh.children;
         line.position.copy(g.position);
@@ -350,6 +378,10 @@ export default class MuscleStage {
       b.geometry.dispose();
       b.material.dispose();
     });
+    this.floorMarks.forEach(m => {
+      m.geometry.dispose();
+      m.material.dispose();
+    });
     this.gear.forEach(g => g.traverse(o => {
       o.geometry?.dispose();
       o.material?.dispose();
@@ -400,6 +432,21 @@ function gearMesh(kind) {
     // A cable or band (unit length, stretched each frame) and its handle.
     const line = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 1, 8), metal());
     group.add(line, along(new THREE.CylinderGeometry(0.014, 0.014, 0.2, 12)));
+  } else if (kind === "lever") {
+    // A machine's two levers, each an arm with a handle on its end.
+    for (let k = 0; k < 2; k++) {
+      const lever = new THREE.Group();
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1, 12), metal());
+      arm.name = "arm";
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.14, 12), plate());
+      handle.name = "handle";
+      lever.add(arm, handle);
+      group.add(lever);
+    }
+  } else if (kind === "band") {
+    // Rebuilt each frame to follow the hands (see placeBand).
+    const band = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0xe0a21b, roughness: 0.6, metalness: 0 }));
+    group.add(band);
   } else if (kind === "kettlebell") {
     const bell = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14), plate());
     bell.position.y = -0.06;
@@ -408,4 +455,28 @@ function gearMesh(kind) {
     group.add(bell, handle);
   }
   return group;
+}
+
+const UP = new THREE.Vector3(0, 1, 0);
+
+// A lever from its pivot to the handle in the fist.
+function placeLever(lever, { from, to, handle }) {
+  const arm = lever.getObjectByName("arm");
+  const grip = lever.getObjectByName("handle");
+  // The arm stops at the handle's outer end, beside the hand.
+  const end = to.clone().addScaledVector(handle.clone().multiplyScalar(Math.sign(handle.x * to.x) || 1), 0.075);
+  const span = end.clone().sub(from);
+  arm.position.copy(from).addScaledVector(span, 0.5);
+  arm.scale.set(1, span.length(), 1);
+  arm.quaternion.setFromUnitVectors(UP, span.normalize());
+  grip.position.copy(to);
+  grip.quaternion.setFromUnitVectors(UP, handle.clone().normalize());
+}
+
+// A flat band through the points, as a thin tube.
+function placeBand(group, points) {
+  const mesh = group.children[0];
+  const curve = new THREE.CatmullRomCurve3(points, false, "centripetal");
+  mesh.geometry.dispose();
+  mesh.geometry = new THREE.TubeGeometry(curve, 48, 0.009, 6, false);
 }

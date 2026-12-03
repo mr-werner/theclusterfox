@@ -454,6 +454,13 @@ const categories = [
       { name: "tabii", alt: "Netflix", url: "https://www.tabii.com/", mark: "ta", color: "#00b2a9", description: "Turkish public broadcaster TRT's free streaming, with series, films and documentaries." },
       { name: "iWantTFC", alt: "Netflix", url: "https://www.iwanttfc.com/", mark: "iW", color: "#1d3c8f", description: "ABS-CBN's streaming for Filipino teleseryes, films and shows, with a free tier." },
       { name: "PTV", alt: "cable news", url: "https://ptvnews.ph/", mark: "PT", color: "#0038a8", description: "Philippine public TV, with live news, public affairs and government briefings." },
+      { name: "VIPA", alt: "Netflix", url: "https://www.vipa.me/", mark: "VI", color: "#f26522", description: "Thai PBS's free streaming, with Thai documentaries, dramas and children's shows." },
+      { name: "Ch7HD", alt: "Netflix", url: "https://www.ch7.com/", mark: "7", color: "#00843d", description: "Thai TV Channel 7's free site for lakorn dramas, live TV and catch-up." },
+      { name: "Suspilne", alt: "Netflix", url: "https://suspilne.media/", mark: "Сп", color: "#000000", description: "Ukraine's public broadcaster, with live TV, documentaries and Ukrainian Radio online." },
+      { name: "TVRI", alt: "Netflix", url: "https://www.tvri.go.id/", mark: "TV", color: "#0066b3", description: "Indonesia's public TV, with live national and regional channels online." },
+      { name: "Vidio", alt: "Netflix", url: "https://www.vidio.com/", mark: "Vi", color: "#ee2737", description: "Indonesian streaming with free live TV channels, sports clips and series." },
+      { name: "VTVgo", alt: "Netflix", url: "https://vtvgo.vn/", mark: "VT", color: "#d71920", description: "Vietnam Television's free streaming, with live VTV channels, dramas and catch-up." },
+      { name: "Maspero", alt: "Netflix", url: "https://www.maspero.eg/", mark: "Ma", color: "#9b1c1f", description: "Egypt's public broadcaster, with live state TV and radio channels and classic archives." },
     ],
   },
   {
@@ -559,6 +566,8 @@ const categories = [
       { name: "Radio România", alt: "SiriusXM", url: "https://www.radioromania.ro/", mark: "RR", color: "#004b93", description: "Romanian public radio, including Actualități, Cultural and Muzical, live and on demand." },
       { name: "TRT Dinle", alt: "Spotify", url: "https://www.trtdinle.com/", mark: "TD", color: "#e30a17", description: "TRT's free app for Turkish public radio, music archives and podcasts." },
       { name: "Radyo Pilipinas", alt: "SiriusXM", url: "https://radyopilipinas.ph/", mark: "RP", color: "#ce1126", description: "Philippine public radio with national news and regional stations, live online." },
+      { name: "RRI Digital", alt: "SiriusXM", url: "https://www.rri.co.id/", mark: "RR", color: "#1b3f8b", description: "Indonesia's public radio, with national programs and regional stations, live online." },
+      { name: "VOV", alt: "SiriusXM", url: "https://vov.vn/", mark: "VO", color: "#c8102e", description: "Voice of Vietnam, the national public radio, with live channels and podcasts." },
     ],
   },
   {
@@ -602,6 +611,8 @@ const categories = [
       { name: "NLB Mobile", alt: "Kindle Unlimited", url: "https://www.nlb.gov.sg/main/visit-us/nlb-mobile-app", mark: "NL", color: "#e2231a", description: "Singapore's National Library app for free e-books, audiobooks and magazines." },
       { name: "Magyar Elektronikus Könyvtár", alt: "Kindle Unlimited", url: "https://mek.oszk.hu/", mark: "ME", color: "#2f5d8a", description: "Hungarian Electronic Library with tens of thousands of free e-books from the National Széchényi Library." },
       { name: "Hungaricana", alt: "Newspapers.com", url: "https://hungaricana.hu/", mark: "Hu", color: "#7a1f2b", description: "Free Hungarian public collections portal with digitized books, archives, maps and photos." },
+      { name: "iPusnas", alt: "Kindle Unlimited", url: "https://ipusnas.id/", mark: "iP", color: "#e94e1b", description: "Indonesia's National Library app for borrowing free e-books." },
+      { name: "Bibliotheca Alexandrina", alt: "Scribd", url: "https://www.bibalex.org/", mark: "BA", color: "#1f5f8b", description: "Egypt's great modern library, with free digitized books, manuscripts and archives." },
     ],
   },
   {
@@ -628,6 +639,8 @@ const categories = [
       { name: "Nubank", alt: "bank accounts with fees", url: "https://nubank.com.br/", logo: siNubank, description: "No-fee digital bank account and credit card, popular across Latin America." },
       { name: "Mercado Pago", alt: "bank accounts with fees", url: "https://www.mercadopago.com.ar/", mark: "MP", color: "#00b1ea", description: "Free digital wallet and account with transfers, QR payments and savings." },
       { name: "GCash", alt: "bank accounts with fees", url: "https://www.gcash.com/", mark: "GC", color: "#007dfe", description: "Free Philippine e-wallet for transfers, bills and QR payments." },
+      { name: "monobank", alt: "bank accounts with fees", url: "https://www.monobank.ua/", mark: "mo", color: "#1a1a1a", description: "Ukrainian app-only bank with a free account, card and instant transfers." },
+      { name: "InstaPay", alt: "bank accounts with fees", url: "https://www.instapay.eg/", mark: "IP", color: "#4b2a85", description: "Egypt's national instant payment app for free transfers between bank accounts." },
     ],
   },
   {
@@ -679,6 +692,7 @@ const categories = [
       { name: "Yahoo Search", alt: "paid search", url: "https://search.yahoo.com/", mark: "Y!", color: "#6001d2", description: "Classic search powered by Bing results." },
       { name: "Naver", alt: "Google Search", url: "https://www.naver.com/", logo: siNaver, description: "Korea's biggest search portal, with news, maps, and blogs." },
       { name: "Samsung Internet", alt: "paid browsers", url: "https://www.samsung.com/us/support/owners/app/samsung-internet", mark: "SI", color: "#7362e4", description: "Fast Android browser with a built-in ad blocker option and Secret mode." },
+      { name: "Cốc Cốc", alt: "big-tech browsers", url: "https://coccoc.com/", mark: "CC", color: "#2a9d5c", description: "Vietnamese browser with built-in Vietnamese spell check, translation and downloads." },
     ],
   },
   {
@@ -700,6 +714,7 @@ const categories = [
       { name: "Avast Free Antivirus", alt: "Norton / McAfee", url: "https://www.avast.com/", logo: siAvast, description: "Free real-time antivirus." },
       { name: "Bitdefender Antivirus Free", alt: "Norton / McAfee", url: "https://www.bitdefender.com/en-us/consumer/free-antivirus", logo: siBitdefender, description: "Free real-time antivirus from Romanian security company Bitdefender." },
       { name: "BiP", alt: "WhatsApp / iMessage", url: "https://bip.com/", mark: "Bi", color: "#00aeef", description: "Free messaging and calls app from Turkish operator Turkcell." },
+      { name: "Zalo", alt: "WhatsApp / iMessage", url: "https://zalo.me/", mark: "Za", color: "#0068ff", description: "Vietnam's most popular free messaging and calling app, from VNG." },
     ],
   },
   {
@@ -808,6 +823,10 @@ const categories = [
       { name: "Edutorij", alt: "paid tutoring", url: "https://edutorij.e-skole.hr/", mark: "Ed", color: "#f39200", description: "Croatia's public library of digital school materials for every subject and grade." },
       { name: "EBA", alt: "paid tutoring", url: "https://www.eba.gov.tr/", mark: "EB", color: "#ec1c24", description: "Turkey's national education platform, with lessons, videos and course materials." },
       { name: "TESDA Online Program", alt: "LinkedIn Learning", url: "https://e-tesda.gov.ph/", mark: "TE", color: "#0b4ea2", description: "Free technical and vocational courses from the Philippines' skills agency TESDA." },
+      { name: "Thai MOOC", alt: "Coursera", url: "https://thaimooc.ac.th/", mark: "TM", color: "#5b2c83", description: "Thailand's national platform for free university courses, mostly in Thai." },
+      { name: "Diia.Education", alt: "LinkedIn Learning", url: "https://osvita.diia.gov.ua/", mark: "Ді", color: "#000000", description: "Ukraine's free government platform for digital skills courses and short video series." },
+      { name: "Prometheus", alt: "Coursera", url: "https://prometheus.org.ua/", mark: "Pr", color: "#ff6a00", description: "Ukrainian online course platform with many free university and professional courses." },
+      { name: "Egyptian Knowledge Bank", alt: "paid journals", url: "https://www.ekb.eg/", mark: "EK", color: "#0b6e4f", description: "Egypt's national digital library of journals, e-books and learning resources." },
     ],
   },
   {
@@ -851,6 +870,9 @@ const categories = [
       { name: "PRPM", alt: "paid dictionaries", url: "https://prpm.dbp.gov.my/", mark: "PR", color: "#006a4e", description: "Dewan Bahasa dan Pustaka's official Malay dictionary and language reference." },
       { name: "dexonline", alt: "paid dictionaries", url: "https://dexonline.ro/", mark: "dx", color: "#1e6091", description: "Free Romanian dictionary combining dozens of official dictionaries in one search." },
       { name: "TDK Sözlük", alt: "paid dictionaries", url: "https://sozluk.gov.tr/", mark: "TD", color: "#b31b1b", description: "Official Turkish dictionaries and spelling guide from the Turkish Language Association." },
+      { name: "Royal Institute Dictionary", alt: "paid dictionaries", url: "https://dictionary.orst.go.th/", mark: "รา", color: "#a6192e", description: "Thailand's official Thai dictionary from the Office of the Royal Society." },
+      { name: "Goroh", alt: "paid dictionaries", url: "https://goroh.pp.ua/", mark: "Го", color: "#0057b7", description: "Free Ukrainian dictionary with meanings, word forms, synonyms and stress marks." },
+      { name: "KBBI", alt: "paid dictionaries", url: "https://kbbi.kemdikbud.go.id/", mark: "KB", color: "#c8102e", description: "The official Indonesian dictionary from the national Language Development Agency." },
     ],
   },
 ];

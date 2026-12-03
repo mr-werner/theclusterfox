@@ -10,7 +10,7 @@ import { normalizeData } from '../state/liftStore.js';
 import { makePushup, restJoints } from '../anatomy3d/pushupRig.js';
 import { FLOOR, SHAPES, makePushup2d } from '../model/pushup2d.js';
 import { SHAPES as BODY_SHAPES, makeBody2d } from '../model/body2d.js';
-import { POSES, LEN } from '../model/bodyPoses.js';
+import { POSES, LEN, solveBody as solveBodyFor } from '../model/bodyPoses.js';
 import { makeBody, bindBody } from '../anatomy3d/bodyRig.js';
 
 const pushup = MOVEMENTS.pushup;
@@ -247,6 +247,42 @@ for (const depth of [0, 1]) {
     const lats = MOVEMENTS.dbRow.muscles.find(m => m.id === 'lats');
     assert(lats.match.test('left latissimus dorsi') && !lats.match.test('right latissimus dorsi'), 'one-arm row: rowing side only');
     assert(MOVEMENTS.barbellRow.muscles.find(m => m.id === 'lowerBack').peak > MOVEMENTS.seatedCableRow.muscles.find(m => m.id === 'lowerBack').peak, 'bent over beats seated for the lower back');
+  }
+  // The walking lunge alternates legs and walks: the leading leg swaps each
+  // rep, and the back foot ends up beside the front one.
+  {
+    const wl = MOVEMENTS.walkingLunge;
+    assert.equal(repFor(wl, wl.cycleMs * 0.2).stride, 0);
+    assert.equal(repFor(wl, wl.cycleMs * 1.2).stride, 1);
+    const w3 = makeBody(wl.rigOptions);
+    for (const stride of [0, 1]) {
+      const bottom = w3.pose(1, { at: 0.45, stride, depth: 1 });
+      const ahead = bottom.ankles[stride].z > bottom.ankles[1 - stride].z + 0.4;
+      assert(ahead, `walking lunge: leg ${stride} should lead rep ${stride}`);
+      const end = w3.pose(0, { at: 0.95, stride, depth: 0 });
+      assert(Math.abs(end.ankles[0].z - end.ankles[1].z) < 0.03, 'walking lunge: feet together after the step through');
+    }
+  }
+  // Gripping hands hold the weight: dumbbells sit in the fists, a bar runs
+  // from fist to fist, and the 2D elbow never crosses the arm's line.
+  for (const pose of ['dbBenchPress', 'barbellBenchPress', 'dbShoulderPress', 'latPulldown', 'machineChestPress']) {
+    const r = makeBody({ pose });
+    for (const depth of [0, 0.5, 1]) {
+      const p = r.pose(depth, {});
+      for (const s of p.sides) {
+        assert(s.handle, `${pose}: hands should grip`);
+        assert(s.grip.distanceTo(s.wrist) > 0.05 && s.grip.distanceTo(s.wrist) < 0.12, `${pose}: handle out of the hand`);
+      }
+    }
+  }
+  for (const pose of ['dbBenchPress', 'barbellBenchPress', 'inclineDbPress', 'dbShoulderPress', 'latPulldown']) {
+    const signs = new Set();
+    for (let k = 0; k <= 10; k++) {
+      const a = solveBodyFor(pose, k / 10).arms[0];
+      const cross = (a.wrist[0] - a.shoulder[0]) * (a.elbow[1] - a.shoulder[1]) - (a.wrist[1] - a.shoulder[1]) * (a.elbow[0] - a.shoulder[0]);
+      if (Math.abs(cross) > 0.006) signs.add(Math.sign(cross));
+    }
+    assert(signs.size <= 1, `${pose}: the 2D elbow flips sides during the rep`);
   }
 
   // The jump leaves the floor; a bridge's hips rise.

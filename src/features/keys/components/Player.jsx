@@ -10,7 +10,7 @@ import { arrange, barAt, barBeats, barCount, barStart, keyRange, LEVELS } from "
 import { Engine, starsFor } from "../model/engine";
 import { COMPUTER_LABELS, computerKey, keyAt, keyLayout } from "../model/keyboard";
 import { todayKey } from "../model/dates";
-import { barIndexAt, lastBar, loopBeats as loopBeatsFor, loopFromBeats } from "../model/loop";
+import { barIndexAt, barPosAt, dragAnchor, lastBar, loopBeats as loopBeatsFor, loopFromBars } from "../model/loop";
 import SheetView, { SHEET_HEIGHT, WINDOW_PX } from "./SheetView";
 import BarStrip from "./BarStrip";
 
@@ -587,7 +587,8 @@ export default function Player({ song, settings, setSettings, onRun, onBack }) {
     if (statusRef.current === "done") setStatus("paused");
   }, [bars]);
 
-  // On the sheet: tap a bar to jump there, drag across bars to loop them.
+  // On the sheet: tap a bar to jump there, drag across bars to loop them
+  // (with a loop set, the drag moves its nearer end, as on the bar strip).
   const sheetDrag = useRef(null);
   const sheetBeat = clientX => {
     const eng = engineRef.current;
@@ -597,21 +598,22 @@ export default function Player({ song, settings, setSettings, onRun, onBack }) {
   const onSheetDown = e => {
     if (!engineRef.current || !sheetWrapRef.current || (e.button !== undefined && e.button !== 0)) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    sheetDrag.current = { id: e.pointerId, x: e.clientX, beat: sheetBeat(e.clientX), moved: false };
+    const beat = sheetBeat(e.clientX);
+    sheetDrag.current = { id: e.pointerId, x: e.clientX, beat, from: dragAnchor(arranged, loop.on ? loop : null, barPosAt(arranged, beat)), moved: false };
   };
   const onSheetMove = e => {
     const d = sheetDrag.current;
     if (!d || d.id !== e.pointerId) return;
     if (!d.moved && Math.abs(e.clientX - d.x) < TAP_PX) return;
     d.moved = true;
-    setLoopDraft(loopFromBeats(arranged, d.beat, sheetBeat(e.clientX)));
+    setLoopDraft(loopFromBars(arranged, d.from, barIndexAt(arranged, sheetBeat(e.clientX))));
   };
   const onSheetUp = e => {
     const d = sheetDrag.current;
     if (!d || d.id !== e.pointerId) return;
     sheetDrag.current = null;
     setLoopDraft(null);
-    if (d.moved) selectLoop(loopFromBeats(arranged, d.beat, sheetBeat(e.clientX)));
+    if (d.moved) selectLoop(loopFromBars(arranged, d.from, barIndexAt(arranged, sheetBeat(e.clientX))));
     else seekBar(barIndexAt(arranged, d.beat));
   };
   const onSheetCancel = () => {
@@ -805,7 +807,7 @@ export default function Player({ song, settings, setSettings, onRun, onBack }) {
             <input type="checkbox" checked={mySound} onChange={e => setSettings({ mySound: e.target.checked })} /> Sound when I press keys (turn off if your keyboard makes its own)
           </label>
           <p className="ks-help">
-            <Keyboard size={14} /> No piano handy? Your computer keys play: {Object.entries(COMPUTER_LABELS).slice(0, 13).map(([, k]) => k).join(" ")} starting at {noteName(octave)}. Z and X move an octave. Space plays and pauses. Tap the sheet music or the bar strip to jump to a bar; drag across either to loop those bars.
+            <Keyboard size={14} /> No piano handy? Your computer keys play: {Object.entries(COMPUTER_LABELS).slice(0, 13).map(([, k]) => k).join(" ")} starting at {noteName(octave)}. Z and X move an octave. Space plays and pauses. Tap the sheet music or the bar strip to jump to a bar; drag across either to loop those bars, and drag near an end of the loop to move just that end.
           </p>
           {mic.on && <p className="ks-help">With the microphone on, a note counts the moment you strike it, so a key that's still ringing won't move the song on. Headphones help it hear only you, not the hand KeysFox plays.</p>}
         </div>

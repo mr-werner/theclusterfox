@@ -1749,6 +1749,27 @@
   stroke-width: 0.9;
 }
 
+.lp-2d .lp-floor-mark {
+  stroke: #ff4a36;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.lp-2d .lp-band {
+  fill: none;
+  stroke: #e0a21b;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.lp-2d .lp-lever {
+  stroke: #5a504d;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
 .lp-2d .lp-gear .lp-gear-hub {
   fill: #6a5f5c;
   stroke: none;

@@ -103,6 +103,12 @@ function armsDownLegs(shoulder, leg, side) {
   return { wrist, side };
 }
 
+// Which way the thumbs point when the hands close round a handle, in the
+// trunk's frame (fwd, up, side; side + is out). Overhand on a bar across the
+// body, the thumbs point in; underhand, out.
+const OVERHAND = [0, 0, -1];
+const UNDERHAND = [0, 0, 1];
+
 // ---- The poses ----------------------------------------------------------
 
 // Feet a bit wider than the hips, toes and knees turned out, for squats.
@@ -132,7 +138,7 @@ function squat(o) {
       spec.gear.push({ kind: "dumbbell", at: "hands", along: "trunk" });
     } else if (o.arms === "bar") {
       const bar = trunkPoint(hip, lean, -0.075, 0.455);
-      const a = { wrist: bar, side: 0.2, pole: [-0.35, -1, 0.5], poleIn: "trunk" };
+      const a = { wrist: bar, side: 0.2, pole: [-0.35, -1, 0.5], poleIn: "trunk", thumb: OVERHAND };
       spec.arms = [a, a];
       spec.gear.push({ kind: "barbell", at: bar });
     } else {
@@ -166,14 +172,14 @@ function hinge(o) {
     const near = legFrom(hip, stance);
     if (o.arms === "swing") {
       // Hands together: between the legs at the bottom, out to chest height at the top.
-      const a = straightArm(shoulder, lerp(deg(88), deg(-30), d), -0.135);
+      const a = { ...straightArm(shoulder, lerp(deg(88), deg(-30), d), -0.135), thumb: OVERHAND };
       spec.arms = [a, a];
       spec.gear.push({ kind: "kettlebell", at: "hands" });
     } else if (o.arms === "hang") {
       const a = straightArm(shoulder, deg(2), 0.02);
       spec.arms = [a, a];
     } else {
-      const a = armsDownLegs(shoulder, near, o.gear === "dumbbells" ? 0.0 : 0.05);
+      const a = { ...armsDownLegs(shoulder, near, o.gear === "dumbbells" ? 0.0 : 0.05), thumb: OVERHAND };
       spec.arms = [a, a];
       spec.gear.push(o.gear === "dumbbells" ? { kind: "dumbbells", at: "hands" } : { kind: "barbell", at: "hands" });
     }
@@ -217,7 +223,7 @@ function bridge(o) {
     if (o.gear) {
       // Weight across the hips, the hands holding it there.
       const at = trunkPoint(hip, lean, o.gear === "barbell" ? 0.13 : 0.11, 0.03);
-      const a = { wrist: at, side: o.gear === "barbell" ? 0.06 : -0.075, pole: [0, -1, 0.6], poleIn: "trunk" };
+      const a = { wrist: at, side: o.gear === "barbell" ? 0.06 : -0.075, pole: [0, -1, 0.6], poleIn: "trunk", thumb: OVERHAND };
       spec.arms = [a, a];
       spec.gear.push({ kind: o.gear === "barbell" ? "barbell" : "dumbbell", at });
     } else {
@@ -254,7 +260,8 @@ function split(o) {
 // Arms hanging at the sides, holding dumbbells or not.
 function armsAtSides(spec, gear) {
   const shoulder = add(spec.hip, mul(trunkUp(spec.lean), LEN.trunk));
-  const a = straightArm(shoulder, deg(3), gear ? 0.06 : 0.04);
+  // Dumbbells hang by the sides, palms in: thumbs forward.
+  const a = { ...straightArm(shoulder, deg(3), gear ? 0.06 : 0.04), ...(gear ? { thumb: [1, 0, 0] } : {}) };
   spec.arms = [a, a];
   if (gear) spec.gear.push({ kind: "dumbbells", at: "hands" });
 }
@@ -480,7 +487,7 @@ function hang(o) {
     const leg = { thigh: deg(14) + deg(10) * t, shin: deg(30) + deg(14) * t, foot: deg(35), width: 0.02, kneeOut: 0.03, toes: deg(4) };
     const fwd = dot(sub(wrist, shoulder), trunkFront(lean));
     const up = dot(sub(wrist, shoulder), trunkUp(lean));
-    const a = { wrist: trunkPoint(shoulder, lean, fwd, up), side, pole: o.elbow, poleIn: "trunk" };
+    const a = { wrist: trunkPoint(shoulder, lean, fwd, up), side, pole: o.elbow, poleIn: "trunk", thumb: o.thumb ?? OVERHAND };
     return {
       lean, hip, legs: [leg, leg], arms: [a, a], gear: [],
       props: [{ center: [0.02, BAR_U + 0.005], size: [0.034, 0.034], width: 1.5 }],
@@ -511,7 +518,7 @@ function bentRow(o) {
     // Hanging straight down: the same hand in the trunk's frame.
     const hang = sub(add(shoulder, [0.02, -REACH * 0.96]), shoulder);
     const reach = [dot(hang, trunkFront(lean)), dot(hang, trunkUp(lean)), o.side];
-    const a = rowArm(shoulder, lean, { reach, pulled: o.pulled, elbow: o.elbow, elbowReach: [-0.2, -1, 0.2] }, d);
+    const a = { ...rowArm(shoulder, lean, { reach, pulled: o.pulled, elbow: o.elbow, elbowReach: [-0.2, -1, 0.2] }, d), thumb: OVERHAND };
     return { lean, hip, legs: [leg, leg], arms: [a, a], gear: [{ kind: o.gear, at: "hands" }], props: [] };
   };
 }
@@ -531,6 +538,8 @@ function benchRow() {
   const reach = [dot(hang, trunkFront(lean)), dot(hang, trunkUp(lean)), 0.04];
   return d => {
     const a = rowArm(shoulder, lean, { reach, pulled: [0.07, -0.33, 0.06], elbow: [-1, -0.35, 0.15], elbowReach: [-0.2, -1, 0.15] }, d);
+    // Palm in, the thumb pointing the way you face.
+    a.thumb = [Math.cos(lean), Math.sin(lean), 0];
     return {
       lean, hip, legs: [near, far], arms: [a, brace],
       gear: [{ kind: "dumbbell", at: "near", along: "forward" }],
@@ -569,7 +578,7 @@ function invertedRow() {
     const leg = legTo(hip, ankle, foot, { width: 0.03, kneeOut: 0.03, toes: deg(4) });
     const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
     const to = sub(bar, shoulder);
-    const arm = { wrist: trunkPoint(shoulder, lean, dot(to, trunkFront(lean)), dot(to, trunkUp(lean))), side, pole: [-1, -0.5, 0.9], poleIn: "trunk" };
+    const arm = { wrist: trunkPoint(shoulder, lean, dot(to, trunkFront(lean)), dot(to, trunkUp(lean))), side, pole: [-1, -0.5, 0.9], poleIn: "trunk", thumb: OVERHAND };
     return {
       lean, hip, legs: [leg, leg], arms: [arm, arm], gear: [],
       // The bar, and the rack's uprights out past the hands.
@@ -603,7 +612,8 @@ function seatedRow(o) {
   return d => {
     const lean = o.lean + o.leanBy * ease(d);
     const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
-    const a = rowArm(shoulder, lean, o.arm, d);
+    // A V-handle (or the band's ends) held palms in, thumbs up.
+    const a = { ...rowArm(shoulder, lean, o.arm, d), thumb: [0, 1, 0] };
     return { lean, hip, legs: [leg, leg], arms: [a, a], gear: [{ kind: "cable", at: "hands", from: anchor }], props };
   };
 }
@@ -896,7 +906,7 @@ export const POSES = {
   bandChestPress: press({ base: "stand", top: [REACH * 0.95, -0.05, 0.05], bottom: [0.12, -0.07, 0.14], elbow: [-0.5, -0.7, 0.9], band: true }),
 
   pullUp: hang({ side: 0.17, elbow: [0.1, -0.6, 1] }),
-  chinUp: hang({ side: 0.0, elbow: [1, -0.6, 0.25], leanTop: deg(-5) }),
+  chinUp: hang({ side: 0.0, elbow: [1, -0.6, 0.25], leanTop: deg(-5), thumb: UNDERHAND }),
   negativePullUp: hang({ side: 0.14, elbow: [0.2, -0.6, 1] }),
   latPulldown: press({
     base: "seat", baseOptions: { pad: false, kneePad: true }, gear: "bar", leanBy: deg(-14),

@@ -321,7 +321,17 @@ for (const depth of [0, 1]) {
   }
   // Gripping hands hold the weight: dumbbells sit in the fists, a bar runs
   // from fist to fist, and the 2D elbow never crosses the arm's line.
-  for (const pose of ['dbBenchPress', 'barbellBenchPress', 'dbShoulderPress', 'latPulldown', 'machineChestPress']) {
+  // Every exercise that holds a bar, weight or handle grips it, both hands
+  // (one-arm moves: the working hand). The goblet squat cups the bell instead.
+  for (const [key, m] of Object.entries(MOVEMENTS)) {
+    if (m.rig !== 'body') continue;
+    const flat = solveBodyFor(m.rigOptions.pose, 0.5, {});
+    const holds = flat.gear.length > 0 || flat.props.some(p => p.size[0] < 0.05 && p.size[1] < 0.05);
+    if (!holds || key === 'gobletSquat') continue;
+    const hands = m.rigOptions.oneArm ? [0] : [0, 1];
+    for (const side of hands) assert(flat.arms[side].thumb, `${key}: hand ${side} should grip`);
+  }
+  for (const pose of ['dbBenchPress', 'barbellBenchPress', 'dbShoulderPress', 'latPulldown', 'machineChestPress', 'deadlift', 'pullUp', 'barbellRow', 'seatedCableRow']) {
     const r = makeBody({ pose });
     for (const depth of [0, 0.5, 1]) {
       const p = r.pose(depth, {});

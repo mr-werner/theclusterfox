@@ -461,6 +461,7 @@ const categories = [
       { name: "Vidio", alt: "Netflix", url: "https://www.vidio.com/", mark: "Vi", color: "#ee2737", description: "Indonesian streaming with free live TV channels, sports clips and series." },
       { name: "VTVgo", alt: "Netflix", url: "https://vtvgo.vn/", mark: "VT", color: "#d71920", description: "Vietnam Television's free streaming, with live VTV channels, dramas and catch-up." },
       { name: "Maspero", alt: "Netflix", url: "https://www.maspero.eg/", mark: "Ma", color: "#9b1c1f", description: "Egypt's public broadcaster, with live state TV and radio channels and classic archives." },
+      { name: "NTA", alt: "cable news", url: "https://www.nta.ng/", mark: "NT", color: "#008751", description: "Nigerian Television Authority, the public broadcaster, with live TV and news online." },
     ],
   },
   {
@@ -568,6 +569,8 @@ const categories = [
       { name: "Radyo Pilipinas", alt: "SiriusXM", url: "https://radyopilipinas.ph/", mark: "RP", color: "#ce1126", description: "Philippine public radio with national news and regional stations, live online." },
       { name: "RRI Digital", alt: "SiriusXM", url: "https://www.rri.co.id/", mark: "RR", color: "#1b3f8b", description: "Indonesia's public radio, with national programs and regional stations, live online." },
       { name: "VOV", alt: "SiriusXM", url: "https://vov.vn/", mark: "VO", color: "#c8102e", description: "Voice of Vietnam, the national public radio, with live channels and podcasts." },
+      { name: "Radio Nigeria", alt: "SiriusXM", url: "https://radionigeria.gov.ng/", mark: "RN", color: "#008751", description: "Nigeria's public radio network, with national and regional stations live online." },
+      { name: "Voice of Nigeria", alt: "SiriusXM", url: "https://von.gov.ng/", mark: "VN", color: "#0a5c36", description: "Nigeria's international public radio, with news and programs in eight languages." },
     ],
   },
   {

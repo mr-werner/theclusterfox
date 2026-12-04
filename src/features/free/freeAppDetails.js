@@ -538,6 +538,9 @@ export const freeAppDetails = {
   "Bibliotheca Alexandrina": { note: "Free public digital collections; no account needed for most items." },
   "InstaPay": { limits: ["region"], note: "Free for holders of Egyptian bank accounts and cards." },
   "Egyptian Knowledge Bank": { limits: ["region"], note: "Free for people in Egypt; full access needs a free national account." },
+  "NTA": { note: "Free public TV livestreams and news." },
+  "Radio Nigeria": { note: "Live public radio, available worldwide." },
+  "Voice of Nigeria": { note: "Live public radio and podcasts, available worldwide." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -916,4 +919,7 @@ export const freeAppCountries = {
   "Bibliotheca Alexandrina": "Egypt",
   "InstaPay": "Egypt",
   "Egyptian Knowledge Bank": "Egypt",
+  "NTA": "Nigeria",
+  "Radio Nigeria": "Nigeria",
+  "Voice of Nigeria": "Nigeria",
 };

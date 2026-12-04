@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, RotateCcw, Volume2, X } from "lucide-react";
 
 import { speak } from "../model/speech";
+import { RapidToggle } from "./Prefs";
+import { usePrefs } from "../state/exercise";
 
 const GENDER_CLASS = { der: "is-der", die: "is-die", das: "is-das" };
 
@@ -11,7 +13,8 @@ const GENDER_CLASS = { der: "is-der", die: "is-die", das: "is-das" };
  * onAnswer(q, correct) records each answer; onDone(score, total) ends a
  * fixed list.
  */
-export default function Quiz({ items, make, title, subtitle, prefs, onAnswer, onDone, onExit, passScore }) {
+export default function Quiz({ items, make, title, subtitle, onAnswer, onDone, onExit, passScore, level }) {
+  const { prefs } = usePrefs();
   const fixed = Array.isArray(items);
   const [index, setIndex] = useState(0);
   const [current, setCurrent] = useState(() => (fixed ? items[0] : make()));
@@ -67,7 +70,8 @@ export default function Quiz({ items, make, title, subtitle, prefs, onAnswer, on
     }
     onAnswer?.(current, ok);
     if (prefs?.speak && current.say) speak(current.say);
-    if (ok && prefs?.autoNext !== false) timer.current = setTimeout(next, current.say && prefs?.speak ? 1300 : 750);
+    // Rapid moves on from a right answer almost at once; otherwise the learner clicks Next.
+    if (ok && prefs.rapid) timer.current = setTimeout(next, 380);
   }, [picked, current, onAnswer, prefs, next, run]);
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -172,6 +176,7 @@ export default function Quiz({ items, make, title, subtitle, prefs, onAnswer, on
           {subtitle && <p className="df-muted">{subtitle}</p>}
         </div>
         <div className="df-quiz-stats">
+          <RapidToggle />
           {fixed ? (
             <span className="df-count">
               {index + 1} / {total}
@@ -196,7 +201,10 @@ export default function Quiz({ items, make, title, subtitle, prefs, onAnswer, on
       )}
 
       <div className={`df-card df-q ${picked === null ? "" : correct ? "is-right" : "is-wrong"}`} key={current.key + index + answered}>
-        {current.cue && <span className="df-cue">{current.cue}</span>}
+        <div className="df-q-tags">
+          {(current.level || level) && <span className="df-level-badge">{current.level || level}</span>}
+          {current.cue && <span className="df-cue">{current.cue}</span>}
+        </div>
         {sentence ? (
           <p className="df-sentence">
             {current.before}

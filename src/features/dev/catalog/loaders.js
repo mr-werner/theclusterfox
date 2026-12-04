@@ -164,10 +164,12 @@ export async function leapfox() {
 }
 
 export async function deutschfox() {
-  const [{ UNITS = [], LEVELS = [] }, { nouns = [] }, { SHIFTS = [] }] = await Promise.all([
+  const [{ UNITS = [], LEVELS = [] }, { nouns = [] }, { SHIFTS = [] }, { SENTENCES = [], RULES = {} }, { TEXTS = [] }] = await Promise.all([
     import("../../deutsch/data/path.js"),
     import("../../deutsch/data/nouns.js"),
     import("../../deutsch/data/sounds.js"),
+    import("../../deutsch/data/sentences.js"),
+    import("../../deutsch/data/reading.js"),
   ]);
   const art = { m: "der", f: "die", n: "das", pl: "die" };
   const units = UNITS.map(u => ({
@@ -186,6 +188,20 @@ export async function deutschfox() {
     group: n.gender,
   }));
   const shifts = SHIFTS.map(s => ({ id: s.id, title: `${s.from} → ${s.to}`, text: s.tip, list: s.pairs.map(([en, de]) => `${en} → ${de}`) }));
+  const sentences = SENTENCES.map(x => ({
+    id: x.id,
+    title: x.de + x.end,
+    meta: [x.level, RULES[x.rule]?.name, x.en].filter(Boolean).join(" · "),
+    list: x.alts.length ? x.alts.map(a => `Also: ${a}${x.end}`) : undefined,
+  }));
+  const texts = TEXTS.map(t => ({
+    id: t.id,
+    title: t.title,
+    meta: `${t.level} · ${t.topic}`,
+    text: t.text.join(" "),
+    list: t.questions.map(([q, c, a]) => `Q: ${q} → ${c[a]}`),
+    href: `/deutsch?tab=ueben&tool=${encodeURIComponent(`read:${t.id}`)}`,
+  }));
   const levelName = new Map(LEVELS.map(l => [l.id, `${l.id} path units`]));
   const genderName = { m: "der nouns", f: "die nouns", n: "das nouns", pl: "Plural-only nouns" };
   return {
@@ -193,6 +209,8 @@ export async function deutschfox() {
       ...groupBy(units, i => i.group, k => levelName.get(k) ?? k),
       ...groupBy(words, i => i.group, k => genderName[k] ?? k),
       { title: "Sound shifts", items: shifts },
+      { title: "Word-order sentences", items: sentences },
+      { title: "Reading texts", items: texts },
     ],
   };
 }

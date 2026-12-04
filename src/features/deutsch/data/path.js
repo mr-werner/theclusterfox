@@ -1,4 +1,4 @@
-// The DeutschFox path: A1 to C1 in short units. The order follows the
+// The DeutschFuchs path: A1 to C1 in short units. The order follows the
 // usual CEFR progression (the same ground a course like DW's Learn German
 // covers), written fresh for this app. Each unit has
 //   goal     what you can do after it

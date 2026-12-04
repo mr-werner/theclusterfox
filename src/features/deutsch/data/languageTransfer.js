@@ -1,5 +1,5 @@
 // Language Transfer's Complete German, by Mihalis Eleftheriou. The audio is
-// free on their own channels; DeutschFox only links to and embeds it from
+// free on their own channels; DeutschFuchs only links to and embeds it from
 // there (the official SoundCloud playlist and YouTube playlist), never
 // copies it. The course is unfinished: 50 tracks have been published, and
 // the SoundCloud playlist holds them in order, Track 01 to Track 50.

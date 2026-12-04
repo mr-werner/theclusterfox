@@ -460,7 +460,7 @@ export function soundQuestion(cfg = {}, rng = Math.random) {
 }
 
 // ── path units ───────────────────────────────────────────────────────
-function phraseQuestion(unit, rng, reverse = false) {
+export function phraseQuestion(unit, rng, reverse = false) {
   const [de, en] = pick(unit.phrases, rng);
   const level = UNITS.filter(u => u.level === unit.level).flatMap(u => u.phrases);
   if (reverse) {
@@ -471,7 +471,7 @@ function phraseQuestion(unit, rng, reverse = false) {
   return { key: `phrase:${unit.id}:${de}`, kind: "phrase", skill: "phrase", prompt: en, gloss: "Pick the German", choices, answer: de, why: `${de} = ${en}`, say: de };
 }
 
-function quizQuestion(unit, q, i, rng) {
+export function quizQuestion(unit, q, i, rng) {
   const [prompt, choices, a, why] = q;
   return { key: `quiz:${unit.id}:${i}`, kind: "quiz", skill: "quiz", prompt, choices: shuffle(choices, rng), answer: choices[a], why };
 }
@@ -517,4 +517,17 @@ export function unitCheck(unitId, rng = Math.random, words = {}) {
   const review = REVIEW[unit.level].map(d => ({ maxLevel: unit.level, ...d }));
   for (let i = 0; items.length < CHECK_LENGTH && i < 60; i++) add(drillQuestion(review[i % review.length], rng, words));
   return shuffle(items, rng);
+}
+
+/** One endless-practice question for a unit: its drills, its quiz and its phrases. */
+export function unitPractice(unit, rng = Math.random, words = {}) {
+  const drills = unit.drills.map(d => ({ maxLevel: unit.level, ...d }));
+  const roll = rng();
+  let q;
+  if (drills.length && roll < 0.5) q = drillQuestion(pick(drills, rng), rng, words);
+  else if (unit.quiz.length && roll < (drills.length ? 0.75 : 0.5)) {
+    const i = Math.floor(rng() * unit.quiz.length);
+    q = quizQuestion(unit, unit.quiz[i], i, rng);
+  } else q = phraseQuestion(unit, rng, rng() < 0.5);
+  return q ? { ...q, level: q.level ?? unit.level } : null;
 }

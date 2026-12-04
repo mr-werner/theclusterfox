@@ -39,3 +39,46 @@ export function toIsoDay(date) {
 
 /** Lowercase, no accents, ß → ss: "Grüße" matches "grusse". */
 export const fold = s => s.toLowerCase().replace(/ß/g, "ss").normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+// ── speech recognition (Chrome, Edge, Safari) ────────────────────────
+const Recognition = () => (typeof window === "undefined" ? null : window.SpeechRecognition || window.webkitSpeechRecognition || null);
+export const canListen = () => Boolean(Recognition());
+
+/**
+ * Listens for one German utterance. onText(alternatives, final) gets the
+ * transcripts as they come in; onEnd() runs when listening stops.
+ * Returns a function that stops listening.
+ */
+export function listen({ onText, onEnd, onError }) {
+  const R = Recognition();
+  if (!R) {
+    onError?.("unsupported");
+    return () => {};
+  }
+  const rec = new R();
+  rec.lang = "de-DE";
+  rec.interimResults = true;
+  rec.maxAlternatives = 3;
+  rec.continuous = false;
+  rec.onresult = e => {
+    const result = e.results[e.results.length - 1];
+    const alts = Array.from(result, r => r.transcript);
+    const full = Array.from(e.results, r => r[0].transcript).join(" ");
+    onText?.(result.isFinal ? [full, ...alts.slice(1)] : [full], result.isFinal);
+  };
+  rec.onerror = e => onError?.(e.error);
+  rec.onend = () => onEnd?.();
+  try {
+    window.speechSynthesis?.cancel();
+    rec.start();
+  } catch {
+    onError?.("busy");
+  }
+  return () => {
+    try {
+      rec.stop();
+    } catch {
+      /* already stopped */
+    }
+  };
+}

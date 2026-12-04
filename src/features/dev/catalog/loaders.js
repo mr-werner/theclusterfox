@@ -163,6 +163,40 @@ export async function leapfox() {
   return { groups: [{ title: "Sports & events", items: goals }, ...groupBy(items, i => i.group, k => kindName.get(k) ?? cap(k))] };
 }
 
+export async function deutschfox() {
+  const [{ UNITS = [], LEVELS = [] }, { nouns = [] }, { SHIFTS = [] }] = await Promise.all([
+    import("../../deutsch/data/path.js"),
+    import("../../deutsch/data/nouns.js"),
+    import("../../deutsch/data/sounds.js"),
+  ]);
+  const art = { m: "der", f: "die", n: "das", pl: "die" };
+  const units = UNITS.map(u => ({
+    id: u.id,
+    title: u.title,
+    meta: [u.level, `${u.quiz.length} questions`, u.drills.length ? `drills: ${u.drills.map(d => d.kind).join(", ")}` : null].filter(Boolean).join(" · "),
+    text: u.goal,
+    list: [...u.notes.map(n => `${n.h}: ${n.t}`), ...u.quiz.map(([q, c, a]) => `Q: ${q} → ${c[a]}`)],
+    group: u.level,
+    href: `/deutsch?tab=path&unit=${encodeURIComponent(u.id)}`,
+  }));
+  const words = nouns.map(n => ({
+    id: n.id,
+    title: `${art[n.gender]} ${n.de}`,
+    meta: [n.en, n.plural ? `pl. ${n.plural}` : null, n.level, n.weak ? "weak noun" : null].filter(Boolean).join(" · "),
+    group: n.gender,
+  }));
+  const shifts = SHIFTS.map(s => ({ id: s.id, title: `${s.from} → ${s.to}`, text: s.tip, list: s.pairs.map(([en, de]) => `${en} → ${de}`) }));
+  const levelName = new Map(LEVELS.map(l => [l.id, `${l.id} path units`]));
+  const genderName = { m: "der nouns", f: "die nouns", n: "das nouns", pl: "Plural-only nouns" };
+  return {
+    groups: [
+      ...groupBy(units, i => i.group, k => levelName.get(k) ?? k),
+      ...groupBy(words, i => i.group, k => genderName[k] ?? k),
+      { title: "Sound shifts", items: shifts },
+    ],
+  };
+}
+
 export async function readyfox() {
   const [{ JOBS = [], BRANCHES = [], EVENTS = {}, SOURCES = {} }, { AFT_TABLES = {} }, scoring] = await Promise.all([
     import("../../ready/data/jobs.js"),

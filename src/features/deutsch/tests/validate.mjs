@@ -1,0 +1,246 @@
+// DeutschFox checks: node src/features/deutsch/tests/validate.mjs
+import assert from "node:assert/strict";
+
+import { nouns, LEVELS, TOPICS, KINDS } from "../data/nouns.js";
+import { verbs, verbsByInf } from "../data/verbs.js";
+import { SHIFTS, FALSE_FRIENDS, PRONUNCIATION } from "../data/sounds.js";
+import { UNITS, LEVELS as PATH_LEVELS, CHECK_LENGTH } from "../data/path.js";
+import { LT_TRACKS, soundcloudEmbed } from "../data/languageTransfer.js";
+import { determiner, nounForm, genderClue, ADJ_ENDINGS, RELATIVE, contract } from "../model/grammar.js";
+import { present, prateritum, perfekt } from "../model/conjugate.js";
+import { CASE_TEMPLATES, GENERATORS, drillQuestion, unitCheck } from "../model/drills.js";
+import { emptyData, normalizeData, recordAnswer, recordUnit, setTrackDone, streak, nextOpenTrack } from "../state/deutschStore.js";
+import { levelProgress, nextUnit } from "../model/progress.js";
+
+let passed = 0;
+const test = (name, fn) => {
+  fn();
+  passed += 1;
+  console.log(`  ✓ ${name}`);
+};
+const byId = id => nouns.find(n => n.id === id);
+
+// A small seeded random number generator so failures are reproducible.
+function seeded(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 2 ** 32;
+  };
+}
+
+test("every noun is complete, unique and in a known level, topic and kind", () => {
+  assert.equal(new Set(nouns.map(n => n.id)).size, nouns.length, "unique nouns");
+  const topics = new Set(TOPICS.map(t => t.id));
+  for (const n of nouns) {
+    assert.ok(["m", "f", "n", "pl"].includes(n.gender), `${n.id} gender`);
+    assert.ok(LEVELS.includes(n.level), `${n.id} level`);
+    assert.ok(topics.has(n.topic), `${n.id} topic ${n.topic}`);
+    assert.ok(KINDS[n.kind], `${n.id} kind`);
+    assert.ok(n.en, `${n.id} English`);
+    if (n.weak) assert.ok(n.oblique, `${n.id} weak noun lists its -n form`);
+  }
+  assert.ok(nouns.length >= 450, `big enough word list (${nouns.length})`);
+  for (const g of ["m", "f", "n"]) assert.ok(nouns.filter(n => n.gender === g).length > 100, `plenty of ${g} nouns`);
+});
+
+test("articles and noun forms follow the tables", () => {
+  assert.equal(determiner("def", "akk", "m"), "den");
+  assert.equal(determiner("def", "dat", "pl"), "den");
+  assert.equal(determiner("def", "gen", "f"), "der");
+  assert.equal(determiner("ein", "akk", "m"), "einen");
+  assert.equal(determiner("ein", "nom", "pl"), null);
+  assert.equal(determiner("kein", "gen", "pl"), "keiner");
+  assert.equal(determiner("euer", "akk", "m"), "euren");
+  assert.equal(determiner("euer", "nom", "m"), "euer");
+  assert.equal(determiner("unser", "dat", "f"), "unserer");
+  assert.equal(nounForm(byId("Kind"), "dat", true), "Kindern");
+  assert.equal(nounForm(byId("Auto"), "dat", true), "Autos");
+  assert.equal(nounForm(byId("Frau"), "dat", true), "Frauen");
+  assert.equal(nounForm(byId("Hund"), "gen"), "Hundes");
+  assert.equal(nounForm(byId("Arzt"), "gen"), "Arztes");
+  assert.equal(nounForm(byId("Lehrer"), "gen"), "Lehrers");
+  assert.equal(nounForm(byId("Haus"), "gen"), "Hauses");
+  assert.equal(nounForm(byId("Bus"), "gen"), "Busses");
+  assert.equal(nounForm(byId("Ergebnis"), "gen"), "Ergebnisses");
+  assert.equal(nounForm(byId("Chef"), "gen"), "Chefs");
+  assert.equal(nounForm(byId("Zoo"), "gen"), "Zoos");
+  assert.equal(nounForm(byId("Frau"), "gen"), "Frau");
+  assert.equal(nounForm(byId("Junge"), "akk"), "Jungen");
+  assert.equal(nounForm(byId("Herr"), "dat"), "Herrn");
+  assert.equal(nounForm(byId("Nachbar"), "gen"), "Nachbarn");
+  assert.equal(nounForm(byId("Name"), "gen"), "Namens");
+  assert.equal(nounForm(byId("Student"), "nom"), "Student");
+  assert.equal(nounForm(byId("Eltern"), "dat"), "Eltern");
+  assert.equal(contract("in", "dem"), "im");
+  assert.equal(contract("zu", "der"), "zur");
+});
+
+test("adjective endings and relative pronouns", () => {
+  assert.equal(ADJ_ENDINGS.weak.akk.m, "en");
+  assert.equal(ADJ_ENDINGS.mixed.nom.n, "es");
+  assert.equal(ADJ_ENDINGS.strong.dat.f, "er");
+  assert.equal(ADJ_ENDINGS.strong.gen.m, "en");
+  assert.equal(RELATIVE.dat.pl, "denen");
+  assert.equal(RELATIVE.gen.f, "deren");
+});
+
+test("gender clues point the right way for the regular endings", () => {
+  for (const id of ["Zeitung", "Freiheit", "Möglichkeit", "Information", "Universität", "Mädchen", "Brötchen", "Lehrerin", "Frühling"]) {
+    const clue = genderClue(byId(id));
+    assert.ok(clue?.follows, `${id} follows its clue`);
+  }
+  assert.equal(genderClue(byId("Käse")).follows, false, "Käse is an exception to -e");
+  assert.equal(genderClue(byId("Fenster")).follows, false, "Fenster is an exception to -er");
+});
+
+test("verbs conjugate", () => {
+  const v = inf => verbsByInf.get(inf);
+  assert.deepEqual(present(v("arbeiten")), ["arbeite", "arbeitest", "arbeitet", "arbeiten", "arbeitet", "arbeiten"]);
+  assert.deepEqual(present(v("fahren")), ["fahre", "fährst", "fährt", "fahren", "fahrt", "fahren"]);
+  assert.deepEqual(present(v("heißen")), ["heiße", "heißt", "heißt", "heißen", "heißt", "heißen"]);
+  assert.deepEqual(present(v("kommen")), ["komme", "kommst", "kommt", "kommen", "kommt", "kommen"]);
+  assert.deepEqual(present(v("öffnen")), ["öffne", "öffnest", "öffnet", "öffnen", "öffnet", "öffnen"]);
+  assert.deepEqual(present(v("halten")).slice(1, 3), ["hältst", "hält"]);
+  assert.deepEqual(prateritum(v("machen")), ["machte", "machtest", "machte", "machten", "machtet", "machten"]);
+  assert.deepEqual(prateritum(v("arbeiten")).slice(0, 2), ["arbeitete", "arbeitetest"]);
+  assert.deepEqual(prateritum(v("fahren")), ["fuhr", "fuhrst", "fuhr", "fuhren", "fuhrt", "fuhren"]);
+  assert.deepEqual(prateritum(v("finden")).slice(4), ["fandet", "fanden"]);
+  assert.deepEqual(prateritum(v("bringen")).slice(0, 4), ["brachte", "brachtest", "brachte", "brachten"]);
+  assert.deepEqual(prateritum(v("sein")), ["war", "warst", "war", "waren", "wart", "waren"]);
+  assert.deepEqual(prateritum(v("werden")).slice(0, 4), ["wurde", "wurdest", "wurde", "wurden"]);
+  assert.equal(perfekt(v("gehen"))[0], "bin gegangen");
+  assert.equal(perfekt(v("essen"))[2], "hat gegessen");
+  for (const verb of verbs) {
+    assert.ok(["h", "s"].includes(verb.aux), `${verb.inf} aux`);
+    assert.ok(verb.part && verb.en, `${verb.inf} participle and meaning`);
+    for (const forms of [present(verb), prateritum(verb), perfekt(verb)]) {
+      assert.equal(forms.length, 6);
+      for (const f of forms) assert.ok(f && !/undefined/.test(f), `${verb.inf}: ${f}`);
+    }
+  }
+});
+
+test("every path unit is complete and its quiz answers are among its choices", () => {
+  assert.equal(new Set(UNITS.map(u => u.id)).size, UNITS.length, "unique unit ids");
+  for (const l of PATH_LEVELS) assert.ok(UNITS.filter(u => u.level === l.id).length >= 7, `${l.id} has units`);
+  for (const u of UNITS) {
+    assert.ok(u.title && u.goal && u.notes.length >= 2 && u.phrases.length >= 3, `${u.id} has notes and phrases`);
+    for (const d of u.drills) assert.ok(GENERATORS[d.kind], `${u.id} drill kind ${d.kind}`);
+    for (const d of u.drills.filter(d => d.kind === "verb" && d.verbs)) for (const inf of d.verbs) assert.ok(verbsByInf.has(inf), `${u.id} verb ${inf}`);
+    for (const [q, choices, a, why] of u.quiz) {
+      assert.ok(q && why, `${u.id} question has a reason`);
+      assert.ok(a >= 0 && a < choices.length, `${u.id}: ${q}`);
+      assert.equal(new Set(choices).size, choices.length, `${u.id}: unique choices for ${q}`);
+    }
+    assert.ok(u.drills.length || u.quiz.length >= 2, `${u.id} has something to check`);
+  }
+});
+
+test("every unit check has ten distinct, answerable questions", () => {
+  const rng = seeded(7);
+  for (const u of UNITS) {
+    for (let round = 0; round < 3; round++) {
+      const items = unitCheck(u.id, rng);
+      assert.equal(items.length, CHECK_LENGTH, `${u.id} check length`);
+      assert.equal(new Set(items.map(q => q.key)).size, items.length, `${u.id} distinct questions`);
+      for (const q of items) assert.ok(q.choices.includes(q.answer), `${u.id}: ${q.key} answer is a choice`);
+    }
+  }
+});
+
+test("case templates only use nouns that exist", () => {
+  for (const t of CASE_TEMPLATES) {
+    for (const id of t.nouns ?? []) assert.ok(byId(id), `${t.id}: ${id}`);
+    assert.ok(t.text.includes("___") && t.text.includes("{N}"), `${t.id} has a blank and a noun`);
+  }
+});
+
+test("thousands of generated questions are well formed", () => {
+  const rng = seeded(42);
+  const configs = [
+    ...["nom", "akk", "dat", "gen"].map(c => ({ kind: "case", cases: [c], dets: ["def", "ein", "kein", "mein", "dein", "sein", "ihr", "unser", "euer", "Ihr"] })),
+    { kind: "case", templates: "twoway", dets: ["def"] },
+    { kind: "case", cases: ["akk", "dat", "gen"], weakOnly: true, dets: ["def", "ein"] },
+    { kind: "gender" }, { kind: "adj", patterns: ["weak"] }, { kind: "adj", patterns: ["mixed"] }, { kind: "adj", patterns: ["strong"] },
+    { kind: "rel" }, { kind: "prep" }, { kind: "pron" }, { kind: "verb", tenses: ["pres", "prat", "perf"] }, { kind: "sound" },
+  ];
+  for (const cfg of configs) {
+    for (let i = 0; i < 400; i++) {
+      const q = drillQuestion(cfg, rng);
+      assert.ok(q, `question for ${JSON.stringify(cfg)}`);
+      assert.ok(q.choices.includes(q.answer), `${q.key}: answer among choices`);
+      assert.equal(new Set(q.choices).size, q.choices.length, `${q.key}: unique choices`);
+      assert.ok(q.choices.length >= 3, `${q.key}: at least 3 choices`);
+      assert.ok(q.why && !/undefined|null|NaN/.test(`${q.why} ${q.before ?? ""} ${q.after ?? ""} ${q.prompt ?? ""}`), `${q.key}: clean text`);
+      if (q.kind === "case") assert.ok(!/\bein\s+(Reis|Milch|Wasser|Geld)\b/.test(q.say), `${q.key}: no ein with mass nouns`);
+    }
+  }
+});
+
+test("the case drill gets the classic sentences right", () => {
+  const rng = seeded(3);
+  const seen = new Map();
+  for (let i = 0; i < 4000; i++) {
+    const q = drillQuestion({ kind: "case", dets: ["def"] }, rng);
+    seen.set(q.say, true);
+  }
+  for (const s of ["Ich sehe den Hund.", "Ich helfe dem Kind.", "Wir gehen in den Park.", "Wir sind in dem Park."]) assert.ok(seen.has(s), s);
+  assert.ok([...seen.keys()].some(s => / den Kindern|dem Mann|der Frau/.test(s)), "dative forms show up");
+});
+
+test("saved data is cleaned and progress is counted", () => {
+  assert.deepEqual(normalizeData(null), emptyData());
+  const bad = normalizeData({ lt: { track: 999, done: { 3: "2026-12-01", 99: "2026-12-01", x: 1 } }, units: { nope: {}, "a1-hallo": { best: 250, tries: 2, passed: "2026-12-01" } }, words: { Hund: { s: 9 }, Nope: { s: 1 } }, prefs: { goal: 7 } });
+  assert.equal(bad.lt.track, 1);
+  assert.deepEqual(Object.keys(bad.lt.done), ["3"]);
+  assert.deepEqual(Object.keys(bad.units), ["a1-hallo"]);
+  assert.equal(bad.units["a1-hallo"].best, 100);
+  assert.equal(bad.words.Hund.s, 5);
+  assert.equal(bad.words.Nope, undefined);
+  assert.equal(bad.prefs.goal, 30);
+
+  let d = emptyData();
+  d = recordAnswer(d, { skill: "dat", kind: "case", nounId: "Hund" }, true, "2026-12-03");
+  d = recordAnswer(d, { skill: "gender", kind: "gender", nounId: "Hund" }, true, "2026-12-04");
+  d = recordAnswer(d, { skill: "gender", kind: "gender", nounId: "Katze" }, false, "2026-12-04");
+  assert.deepEqual(d.days["2026-12-04"], { n: 2, ok: 1 });
+  assert.deepEqual(d.skills.dat, { n: 1, ok: 1 });
+  assert.equal(d.words.Hund.s, 1);
+  assert.equal(d.words.Katze.miss, 1);
+  assert.equal(streak(d.days, "2026-12-04"), 2);
+  assert.equal(streak(d.days, "2026-12-05"), 2, "today not practiced yet keeps yesterday's streak");
+  assert.equal(streak(d.days, "2026-12-07"), 0);
+
+  d = recordUnit(d, "a1-hallo", 7, 10, "2026-12-04", 8);
+  assert.equal(d.units["a1-hallo"].passed, null);
+  d = recordUnit(d, "a1-hallo", 9, 10, "2026-12-05", 8);
+  assert.equal(d.units["a1-hallo"].passed, "2026-12-05");
+  assert.equal(d.units["a1-hallo"].best, 90);
+  assert.equal(nextUnit(d).id, "a1-zahlen");
+  const a1 = levelProgress(d).find(l => l.id === "A1");
+  assert.equal(a1.passed, 1);
+});
+
+test("Language Transfer tracking moves to the next track", () => {
+  let d = emptyData();
+  d = setTrackDone(d, 1, true, "2026-12-04");
+  assert.equal(d.lt.track, 2);
+  d = setTrackDone(d, 3, true, "2026-12-04");
+  assert.equal(d.lt.track, 2, "ticking off a later track doesn't move you");
+  d = setTrackDone(d, 2, true, "2026-12-04");
+  assert.equal(d.lt.track, 4, "skips tracks already done");
+  assert.equal(nextOpenTrack({ 1: "x", 2: "x" }, LT_TRACKS), LT_TRACKS);
+  assert.ok(soundcloudEmbed(5).includes("start_track=4"));
+});
+
+test("sound shifts and guides are complete", () => {
+  assert.equal(new Set(SHIFTS.map(s => s.id)).size, SHIFTS.length);
+  for (const s of SHIFTS) {
+    assert.ok(s.title && s.tip && s.pairs.length >= 6, `${s.id} has pairs`);
+    assert.ok(["consonant", "vowel", "ending"].includes(s.kind), `${s.id} kind`);
+  }
+  assert.ok(FALSE_FRIENDS.length >= 15 && PRONUNCIATION.length >= 15);
+});
+
+console.log(`DeutschFox: ${passed} checks passed.`);

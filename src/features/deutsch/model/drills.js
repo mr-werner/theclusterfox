@@ -124,9 +124,14 @@ function splitBlank(sentence) {
 
 const detCue = detId => (detId === "def" ? "der/die/das" : detById[detId].label);
 
+// Specialist words (engineering, flying, slang) come up in their topic's
+// own practice, not in the general drills.
+const SPECIALIST = new Set(["engineering", "flying", "slang"]);
+const general = n => !SPECIALIST.has(n.topic);
+
 /** Nouns that fit a template. */
 function nounsFor(tpl, cfg) {
-  let list = tpl.nouns ? tpl.nouns.map(id => nounsById.get(id)).filter(Boolean) : nouns.filter(n => tpl.kinds.includes(n.kind));
+  let list = tpl.nouns ? tpl.nouns.map(id => nounsById.get(id)).filter(Boolean) : nouns.filter(n => tpl.kinds.includes(n.kind) && general(n));
   if (cfg.kinds && !tpl.nouns) list = list.filter(n => cfg.kinds.includes(n.kind));
   if (cfg.weakOnly) list = list.filter(n => n.weak);
   if (cfg.maxLevel) list = list.filter(upTo(cfg.maxLevel));
@@ -195,6 +200,7 @@ export function genderQuestion(cfg = {}, rng = Math.random, words = {}) {
   if (cfg.topics) pool = pool.filter(n => cfg.topics.includes(n.topic));
   if (cfg.maxLevel) pool = pool.filter(upTo(cfg.maxLevel));
   if (cfg.ids) pool = pool.filter(n => cfg.ids.includes(n.id));
+  else if (!cfg.topics) pool = pool.filter(general);
   if (!pool.length) return null;
   const noun = pickWeighted(pool, n => wordWeight(words[n.id]), rng);
   const art = { m: "der", f: "die", n: "das" }[noun.gender];

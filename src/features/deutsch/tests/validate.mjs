@@ -14,6 +14,10 @@ import { levelProgress, nextUnit } from "../model/progress.js";
 import { SENTENCES, RULES } from "../data/sentences.js";
 import { TEXTS } from "../data/reading.js";
 import { grade, wordMatch, numberWords, yearWords, loose } from "../model/answers.js";
+import { themes, entryById, groupEntries, groupsOf, sentencesFor } from "../model/themes.js";
+import { SCENES, sceneSpots } from "../data/scenes.js";
+import { PICTURES } from "../data/pictures.js";
+import { groupPictures } from "../model/themePictures.js";
 import { TOOLS, GROUPS, LEVEL_IDS, quizMaker, toolCovers, orderPool, textPool, conjItem, numberItem, dealer } from "../model/tools.js";
 
 let passed = 0;
@@ -185,12 +189,64 @@ test("thousands of generated questions are well formed", () => {
 test("the case drill gets the classic sentences right", () => {
   const rng = seeded(3);
   const seen = new Map();
-  for (let i = 0; i < 4000; i++) {
+  const want = ["Ich sehe den Hund.", "Ich helfe dem Kind.", "Wir gehen in den Park.", "Wir sind in dem Park."];
+  // The word list is big, so draw until every classic sentence has come up.
+  for (let i = 0; i < 200000 && !want.every(s => seen.has(s)); i++) {
     const q = drillQuestion({ kind: "case", dets: ["def"] }, rng);
     seen.set(q.say, true);
   }
-  for (const s of ["Ich sehe den Hund.", "Ich helfe dem Kind.", "Wir gehen in den Park.", "Wir sind in dem Park."]) assert.ok(seen.has(s), s);
+  for (const s of want) assert.ok(seen.has(s), s);
   assert.ok([...seen.keys()].some(s => / den Kindern|dem Mann|der Frau/.test(s)), "dative forms show up");
+});
+
+test("every noun is in a theme, and themes, scenes and pictures only name real words", () => {
+  for (const n of nouns) assert.ok(groupsOf(n.id).length > 0, `${n.id} is in no theme`);
+  const ids = new Set();
+  for (const t of themes) {
+    assert.ok(t.icon && t.de && t.en && t.groups.length, `${t.id} complete`);
+    for (const g of t.groups) {
+      assert.ok(!ids.has(`${t.id}/${g.id}`), `${t.id}/${g.id} unique`);
+      ids.add(`${t.id}/${g.id}`);
+      for (const e of groupEntries(g)) {
+        assert.ok(LEVELS.includes(e.level), `${e.id} level ${e.level}`);
+        assert.ok(e.en, `${e.id} English`);
+        if (!e.noun) assert.ok(["adj", "adv", "verb", "prep", "pron", "phrase", "hi"].includes(e.pos), `${e.id} part of speech ${e.pos}`);
+      }
+      for (const [de, en] of g.say) assert.ok(de && en && /[.!?]$/.test(de), `${g.id}: sentence "${de}"`);
+      if (g.scene) assert.ok(SCENES[g.scene], `${g.id} scene ${g.scene}`);
+    }
+  }
+  for (const [id, scene] of Object.entries(SCENES)) {
+    const spots = sceneSpots(scene);
+    assert.ok(spots.length >= 4, `${id} has spots`);
+    for (const s of spots) {
+      assert.ok(entryById(s.id), `scene ${id}: unknown word ${s.id}`);
+      assert.ok(s.x >= 0 && s.x <= 800 && s.y >= 0 && s.y <= 500, `scene ${id}: ${s.id} on the canvas`);
+      if (scene.auto) assert.ok(s.emoji || PICTURES[s.id], `scene ${id}: ${s.id} needs a picture`);
+    }
+    assert.equal(new Set(spots.map(s => s.id)).size, spots.length, `scene ${id}: each word once`);
+  }
+  for (const id of Object.keys(PICTURES)) assert.ok(entryById(id), `picture for unknown word ${id}`);
+});
+
+test("no two words in a group share a flashcard picture, and scenes show each picture once", () => {
+  for (const t of themes) for (const g of t.groups) {
+    const pics = [...groupPictures(g, groupEntries(g)).values()].map(p => (p.kind === "emoji" ? p.emoji : `${p.sceneId}:${p.spot.x},${p.spot.y}`));
+    assert.equal(new Set(pics).size, pics.length, `${t.id}/${g.id}`);
+  }
+  for (const [id, scene] of Object.entries(SCENES)) {
+    const emoji = sceneSpots(scene).filter(s => s.size || scene.auto).map(s => s.emoji ?? PICTURES[s.id]);
+    const dup = emoji.filter((e, i) => emoji.indexOf(e) !== i);
+    assert.deepEqual(dup, [], `scene ${id} shows the same picture twice`);
+  }
+});
+
+test("theme words find sentences that use them", () => {
+  const de = id => sentencesFor(entryById(id)).map(s => s[0]);
+  assert.ok(de("Kühlschrank").some(s => s.includes("Kühlschrank")));
+  assert.ok(de("Schraube").some(s => /Schraube/.test(s)));
+  assert.ok(de("w:auf").some(s => /\bauf\b/.test(s)));
+  assert.ok(entryById("w:sie-they").en === "they" && entryById("w:sie-she").de === "sie");
 });
 
 test("saved data is cleaned and progress is counted", () => {

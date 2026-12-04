@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AudioLines, BookA, Cloud, CloudOff, HardDrive, Headphones, House, Languages, LayoutGrid, LoaderCircle, Route, Shapes, Volume2, VolumeX } from "lucide-react";
+import { AudioLines, BookA, Blocks, Cloud, CloudOff, HardDrive, Headphones, House, Languages, LayoutGrid, LoaderCircle, Route, Shapes, Volume2, VolumeX } from "lucide-react";
 
 import AppBar from "../../components/AppBar";
 import { useAuth } from "../../context/AuthContext";
@@ -17,6 +17,7 @@ import WordsTab from "./components/WordsTab";
 import SoundsTab from "./components/SoundsTab";
 import AudioTab from "./components/AudioTab";
 import ExercisesTab from "./components/ExercisesTab";
+import ThemesTab from "./components/ThemesTab";
 import { DeutschPrefs } from "./state/exercise";
 import "./deutsch.css";
 import "./identity.css";
@@ -26,6 +27,7 @@ const TABS = [
   { id: "path", name: "Pfad", en: "Path", icon: Route },
   { id: "ueben", name: "Üben", en: "All exercises", icon: LayoutGrid },
   { id: "cases", name: "Fälle", en: "Cases", icon: Shapes },
+  { id: "themen", name: "Themen", en: "Topics", icon: Blocks },
   { id: "words", name: "Wörter", en: "Words", icon: BookA },
   { id: "sounds", name: "Laute", en: "Sounds", icon: AudioLines },
   { id: "audio", name: "Audio", en: "Language Transfer", icon: Headphones },
@@ -64,7 +66,8 @@ export default function DeutschPage() {
   const requested = params.get("tab");
   const unitId = params.get("unit");
   const toolId = params.get("tool");
-  const tab = TABS.some(t => t.id === requested) ? requested : unitId ? "path" : toolId ? "ueben" : "today";
+  const themeId = params.get("theme");
+  const tab = TABS.some(t => t.id === requested) ? requested : unitId ? "path" : toolId ? "ueben" : themeId ? "themen" : "today";
   const lvlParam = params.get("lvl");
   const exLevel = LEVELS.some(l => l.id === lvlParam) ? lvlParam : null;
   const progress = levelProgress(data);
@@ -87,6 +90,8 @@ export default function DeutschPage() {
   const setExLevel = lvl => go(exParams(null, lvl), true);
   const prefsValue = useMemo(() => ({ prefs: data.prefs, setPrefs: store.setPrefs }), [data.prefs, store.setPrefs]);
   const openLevel = id => go({ tab: "path", level: id });
+  const openTheme = ({ theme, group, view }) =>
+    go({ tab: "themen", ...(theme ? { theme } : {}), ...(theme && group ? { group } : {}), ...(theme && view && view !== "words" ? { view } : {}) });
   const practice = (drill, title) => {
     setPreset({ drill, title, n: Date.now() });
     go({ tab: "cases" });
@@ -157,7 +162,10 @@ export default function DeutschPage() {
         {tab === "path" && <PathTab store={store} today={today} level={level} unitId={unitId} onOpenLevel={openLevel} onOpenUnit={openUnit} />}
         {tab === "ueben" && <ExercisesTab store={store} today={today} toolId={toolId} level={exLevel} onOpen={openTool} onLevel={setExLevel} />}
         {tab === "cases" && <PracticeTab key={preset?.n ?? "free"} store={store} today={today} preset={preset} onClearPreset={() => setPreset(null)} />}
-        {tab === "words" && <WordsTab data={data} onPractice={practice} />}
+        {tab === "themen" && (
+          <ThemesTab data={data} store={store} today={today} themeId={themeId} groupId={params.get("group")} view={params.get("view")} onOpen={openTheme} onPractice={practice} />
+        )}
+        {tab === "words" && <WordsTab data={data} onPractice={practice} onTheme={id => openTheme({ theme: id })} />}
         {tab === "sounds" && <SoundsTab onPractice={practice} />}
         {tab === "audio" && <AudioTab data={data} today={today} markTrack={store.markTrack} goToTrack={store.goToTrack} />}
 

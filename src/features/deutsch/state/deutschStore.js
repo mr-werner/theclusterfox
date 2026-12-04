@@ -8,7 +8,7 @@ import { unitsById } from "../data/path.js";
 import { nounsById } from "../data/nouns.js";
 
 export const STORAGE_KEY = "deutschfox-data-v1";
-export const SKILLS = ["nom", "akk", "dat", "gen", "gender", "adj", "rel", "prep", "verb", "sound", "phrase", "quiz", "order", "write", "listen", "speak", "read"];
+export const SKILLS = ["nom", "akk", "dat", "gen", "gender", "adj", "rel", "prep", "verb", "sound", "phrase", "quiz", "order", "write", "listen", "speak", "read", "card"];
 const MAX_DAYS = 400;
 const MAX_TOOLS = 300;
 const TOOL_ID = /^[a-z0-9:_-]{1,80}$/;
@@ -105,10 +105,11 @@ export function recordAnswer(data, q, correct, today) {
     const t = data.tools?.[q.tool] ?? { n: 0, ok: 0, d: null };
     next.tools = { ...data.tools, [q.tool]: { n: t.n + 1, ok: t.ok + (correct ? 1 : 0), d: today } };
   }
-  if (q.nounId && nounsById.has(q.nounId) && (q.kind === "gender" || q.kind === "case")) {
+  if (q.nounId && nounsById.has(q.nounId) && (q.kind === "gender" || q.kind === "case" || q.kind === "card")) {
     const w = data.words[q.nounId] ?? { s: 0, miss: 0, d: null };
-    // Gender answers move a word fastest; case answers nudge it.
-    const s = correct ? Math.min(5, w.s + (q.kind === "gender" ? 1 : 0)) : Math.max(0, w.s - (q.kind === "gender" ? 2 : 1));
+    // Gender answers and flashcards move a word fastest; case answers nudge it.
+    const step = q.kind === "case" ? 0 : 1;
+    const s = correct ? Math.min(5, w.s + step) : Math.max(0, w.s - (q.kind === "gender" ? 2 : 1));
     next.words = { ...data.words, [q.nounId]: { s, miss: w.miss + (correct ? 0 : 1), d: today } };
   }
   return next;

@@ -381,8 +381,10 @@ function gearFor(flat, sides, trunkQ) {
     if (g.along === "trunk") quaternion = trunkQ.clone().multiply(new Quaternion().setFromAxisAngle(Z, Math.PI / 2));
     // A bar held in both hands runs from fist to fist.
     if (gripping && g.at === "hands" && (g.kind === "barbell" || g.kind === "bar" || g.kind === "curlbar")) quaternion = along(sides[0].grip.clone().sub(sides[1].grip));
-    // A dumbbell held palm-in lies front to back.
+    // A dumbbell held palm-in lies front to back; in a gripping hand it runs
+    // through the fist.
     if (g.along === "forward") quaternion = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2);
+    if (g.at === "near" && sides[0].handle && (g.kind === "dumbbell" || g.kind === "barbell")) quaternion = along(sides[0].handle);
     const out = { kind: g.kind, position, quaternion };
     if (g.kind === "cable" || g.kind === "bandline") {
       // A cable or band from its anchor (out to the side by x, or the far

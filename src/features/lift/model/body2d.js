@@ -83,15 +83,21 @@ export function makeBody2d({ pose: poseName } = {}) {
   function pose(depth, rep) {
     const b = solveBody(poseName, depth, rep);
     const hip = m2cm(b.hip);
-    const shoulder = m2cm(b.shoulder);
     const up = norm(svgDir(b.up));
+    // A shrug lifts the arms; the trunk and the head stay where they are.
+    const shoulder = add(m2cm(b.shoulder), mul(up, -(b.shrug ?? 0) * 100));
     const front = norm(svgDir(b.front));
     const head = add(add(shoulder, mul(up, NECK + HEAD_R * 0.6)), mul(front, 1.5));
     const near = { ...legBones(b.legs[0]), ...armBones(b.arms[0]), torso: { from: hip, to: shoulder, front } };
     const far = { ...legBones(b.legs[1]), ...armBones(b.arms[1]) };
     const gear = b.gear.map(g => {
       if (g.kind === "kettlebell") return { kind: g.kind, at: add(near.grip, mul(near.dir, 11)) };
-      if (g.kind === "cable") return { kind: g.kind, at: near.grip, from: m2cm(g.from) };
+      if (g.kind === "cable" || g.kind === "bandline") {
+        // To one hand or both; from an anchor, or (a band held between the
+        // hands) from the far hand. A far-hand cable is drawn with the far side.
+        if (g.at === "far") return { kind: g.kind, far: far.grip, fromFar: m2cm(g.from) };
+        return { kind: g.kind, at: near.grip, from: g.between ? far.grip : m2cm(g.from), fromFar: g.between };
+      }
       if (g.kind === "band") return { kind: g.kind, at: near.grip, far: far.grip, path: g.path.map(m2cm) };
       if (g.kind === "lever") return { kind: g.kind, at: near.grip, far: far.grip, pivot: m2cm(g.pivot) };
       if (g.at === "near") return { kind: g.kind, at: near.grip };
@@ -134,11 +140,13 @@ export function makeBody2d({ pose: poseName } = {}) {
     ys.push(head[1] - HEAD_R);
     for (const g of gear) {
       const r = gearRadius(g.kind);
-      xs.push(g.at[0] - r, g.at[0] + r);
-      ys.push(g.at[1] - r);
-      if (g.from) {
-        xs.push(g.from[0]);
-        ys.push(g.from[1]);
+      const at = g.at ?? g.far;
+      xs.push(at[0] - r, at[0] + r);
+      ys.push(at[1] - r);
+      for (const end of [g.from, g.fromFar]) {
+        if (!Array.isArray(end)) continue;
+        xs.push(end[0]);
+        ys.push(end[1]);
       }
     }
   }
@@ -161,5 +169,5 @@ export function makeBody2d({ pose: poseName } = {}) {
 
 /** How big each weight is drawn, side on (cm). */
 export function gearRadius(kind) {
-  return kind === "barbell" ? 22.5 : kind === "kettlebell" ? 9 : kind === "bar" || kind === "cable" ? 1.8 : kind === "band" || kind === "lever" ? 2.2 : 5.5;
+  return kind === "barbell" ? 22.5 : kind === "kettlebell" ? 9 : kind === "bar" || kind === "cable" || kind === "curlbar" ? 1.8 : kind === "bandline" ? 0 : kind === "band" || kind === "lever" ? 2.2 : 5.5;
 }

@@ -1749,6 +1749,16 @@
   stroke-width: 0.9;
 }
 
+.lp-2d .lp-gear-bandline line {
+  stroke: #e0a21b;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.lp-2d .lp-gear-curlbar circle {
+  fill: #5a504d;
+}
+
 .lp-2d .lp-floor-mark {
   stroke: #ff4a36;
   stroke-width: 2.4;

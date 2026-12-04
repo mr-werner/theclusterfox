@@ -608,6 +608,238 @@ function seatedRow(o) {
   };
 }
 
+// ---- Arm swings: the arm turns from one direction to another, nearly
+// straight (raises, flys, pull-aparts) or bent at the elbow only (curls).
+// Directions are in the trunk's frame: (fwd, up, side).
+
+const unit = v => {
+  const l = Math.hypot(...v) || 1;
+  return v.map(c => c / l);
+};
+// Turn evenly from unit a to unit b (t from 0 to 1).
+function slerp3(a, b, t) {
+  const [ua, ub] = [unit(a), unit(b)];
+  const cos = Math.max(-1, Math.min(1, ua[0] * ub[0] + ua[1] * ub[1] + ua[2] * ub[2]));
+  const ang = Math.acos(cos);
+  if (ang < 1e-4) return ua;
+  const sa = Math.sin(ang);
+  const [ka, kb] = [Math.sin((1 - t) * ang) / sa, Math.sin(t * ang) / sa];
+  return ua.map((c, i) => c * ka + ub[i] * kb);
+}
+const lerp3 = (a, b, t) => a.map((c, i) => lerp(c, b[i], t));
+
+// One arm swinging from o.from (depth 0) to o.to (depth 1), o.reach of the
+// way to straight. pole and thumb ease between their two ends too.
+function swingArm(shoulder, lean, o, d) {
+  const k = ease(d);
+  const dir = slerp3(o.from, o.to, k);
+  const L = REACH * (o.reach ?? 0.94);
+  const pole = o.poleTo ? lerp3(o.pole, o.poleTo, k) : o.pole;
+  const arm = { wrist: trunkPoint(shoulder, lean, dir[0] * L, dir[1] * L), side: dir[2] * L, pole, poleIn: "trunk" };
+  if (o.thumb) arm.thumb = o.thumbTo ? unit(lerp3(o.thumb, o.thumbTo, k)) : o.thumb;
+  return arm;
+}
+
+// Standing tall (lean forward by `lean`), both arms swinging.
+function standSwing(o) {
+  return d => {
+    const leg = { thigh: o.knees ?? 0, shin: o.knees ?? 0, foot: 0, width: 0.06, kneeOut: 0.05, toes: deg(6) };
+    const hip = hipFromAnkle([0, LEN.ankle], leg);
+    const lean = o.lean ?? 0;
+    const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+    const a = swingArm(shoulder, lean, o, d);
+    const arms = [a, o.farArm ? o.farArm(shoulder, lean) : a];
+    return { lean, hip, legs: [leg, leg], arms, gear: o.gear ? o.gear() : [], props: o.props ?? [] };
+  };
+}
+
+// On a base from BASES (a bench, a seat, standing), both arms swinging.
+function baseSwing(o) {
+  return d => {
+    const base = BASES[o.base](o.baseOptions);
+    const lean = base.lean + (o.leanBy ?? 0);
+    const shoulder = add(base.hip, mul(trunkUp(lean), LEN.trunk));
+    const a = swingArm(shoulder, lean, o, d);
+    return { lean, hip: base.hip, legs: base.legs, arms: [a, a], gear: o.gear ? o.gear() : [], props: [...base.props, ...(o.props ?? [])] };
+  };
+}
+
+// The far hand resting on the hip, out of the way of a one-arm move.
+const handOnHip = (shoulder, lean) => ({ wrist: trunkPoint(shoulder, lean, 0.02, -0.4), side: 0.13, pole: [-0.6, -0.1, 1], poleIn: "trunk" });
+
+// Under each foot to each hand: a band held in both hands, stood on.
+const bandsUnderFeet = () => [
+  { kind: "bandline", at: "near", from: [0.05, 0.012], x: 0.1 },
+  { kind: "bandline", at: "far", from: [0.05, 0.012], x: -0.1 },
+];
+
+// Bent over to `trunk` with the knees soft, both arms swinging (rear delt fly).
+function bentSwing(o) {
+  return d => {
+    const leg = { thigh: o.thigh, shin: o.shin, foot: 0, ...HIP_STANCE };
+    const hip = hipFromAnkle([0, LEN.ankle], leg);
+    const lean = o.trunk;
+    const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+    // Hanging straight down, then out to the sides: both in the trunk's frame.
+    const down = [Math.sin(lean), -Math.cos(lean), 0.12];
+    const up = [-Math.sin(lean), Math.cos(lean), 0];
+    const a = swingArm(shoulder, lean, { ...o.arm, from: down, pole: [up[0] - 0.4, up[1], 0.4] }, d);
+    return { lean, hip, legs: [leg, leg], arms: [a, a], gear: [{ kind: "dumbbells", at: "hands" }], props: [] };
+  };
+}
+
+// Lying face down on the floor, arms overhead in a Y (thumbs up), lifting.
+function proneY() {
+  const hip = [0, 0.125];
+  const lean = deg(88);
+  const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+  const foot = deg(150);
+  const leg = legTo(hip, [-0.818, 0.1], foot, { width: 0.05, kneeOut: 0, toes: deg(4) });
+  return d => {
+    // fwd here points at the floor; up runs past the head.
+    const a = swingArm(shoulder, lean, { from: [0.15, 0.86, 0.5], to: [-0.3, 0.86, 0.5], reach: 0.97, pole: [1, -0.2, 0.6], thumb: [-1, 0, 0] }, d);
+    return { lean, hip, legs: [leg, leg], arms: [a, a], gear: [], props: [] };
+  };
+}
+
+// Curls: the upper arm hangs by the side and stays there; the forearm turns
+// up about the elbow from nearly straight (depth 0) to the top (depth 1).
+// grip: "under" (palms up, thumbs out) or "hammer" (thumbs ahead of the fist).
+function curl(o) {
+  return d => {
+    const leg = { thigh: 0, shin: 0, foot: 0, width: 0.06, kneeOut: 0.05, toes: deg(6) };
+    const hip = hipFromAnkle([0, LEN.ankle], leg);
+    const lean = deg(2);
+    const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+    const th = lerp(o.from ?? deg(10), o.to ?? deg(138), ease(d));
+    const elbowFwd = o.elbowFwd ?? 0.03;
+    const elbowUp = -Math.sqrt(LEN.upper ** 2 - elbowFwd ** 2);
+    const fwd = elbowFwd + LEN.fore * Math.sin(th);
+    const up = elbowUp - LEN.fore * Math.cos(th);
+    const thumb = o.grip === "hammer" ? [Math.cos(th), Math.sin(th), 0] : [0, 0, 1];
+    const a = { wrist: trunkPoint(shoulder, lean, fwd, up), side: o.side ?? 0.07, pole: [-1, -1, 0.05], poleIn: "trunk", thumb };
+    return { lean, hip, legs: [leg, leg], arms: [a, a], gear: o.gear(), props: [] };
+  };
+}
+
+// Shrugs: standing, arms hanging, the shoulders lifting toward the ears.
+const SHRUG = 0.05;
+function shrug(o) {
+  return d => {
+    const leg = { thigh: deg(4), shin: deg(4), foot: 0, width: 0.05, kneeOut: 0.05, toes: deg(6) };
+    const hip = hipFromAnkle([0, LEN.ankle], leg);
+    const lean = deg(3);
+    const lift = SHRUG * ease(d);
+    const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk + lift));
+    let a;
+    if (o.gear === "barbell") {
+      a = { ...armsDownLegs(shoulder, legFrom(hip, leg), 0.08), pole: [-1, -0.2, 0.3], poleIn: "trunk", thumb: [0, 0, -1] };
+    } else {
+      a = { ...straightArm(shoulder, deg(2), 0.1), pole: [-1, -0.1, 0.3], poleIn: "trunk", thumb: [1, 0, 0] };
+    }
+    return { lean, hip, legs: [leg, leg], arms: [a, a], shrug: lift, gear: [{ kind: o.gear, at: "hands" }], props: [] };
+  };
+}
+
+// Farmer's carry: walking tall with a weight in each hand. rep.at runs
+// through one step and rep.stride says which leg swings (0 near, 1 far).
+// Like the walking lunge, the view travels along and `travel` says how far.
+// Two steps make two marks on the floor, so the marks never jump.
+const CARRY_STEP = (2 * WALK_REACH) / 3;
+function carry() {
+  const stance = { width: 0.07, kneeOut: 0.04, toes: deg(6) };
+  const s = CARRY_STEP / 2;
+  const ROLL = deg(32);
+  // A foot on its toes, the toes at f.
+  const onToes = (f, roll) => {
+    const ankle = sub([f + LEN.toe[0], 0], turn(LEN.toe, roll));
+    return [ankle[0], Math.max(ankle[1], ankleUp(roll))];
+  };
+  return (depth, rep = {}) => {
+    const t = rep.at ?? depth * 0.5;
+    const swing = rep.stride ?? 0;
+    // The planted foot rolls from under the front of the hips to behind
+    // them, rising onto its toes at the end; the other swings through from
+    // there to land flat in front.
+    const roll = ROLL * ease(Math.max(0, (t - 0.6) / 0.4));
+    const planted = onToes(lerp(s, -s, t), roll);
+    const start = onToes(-s, ROLL);
+    const u = ease(t);
+    const swingFoot = lerp(ROLL, 0, ease(Math.min(1, t * 1.25)));
+    const swung = [lerp(start[0], s, u), Math.max(lerp(start[1], LEN.ankle, u), ankleUp(swingFoot)) + 0.07 * Math.sin(Math.PI * t)];
+    const hip = [0.02, 0.84 + 0.015 * Math.sin(Math.PI * t)];
+    const legs = [];
+    legs[1 - swing] = legTo(hip, planted, roll, stance);
+    legs[swing] = legTo(hip, swung, swingFoot, stance);
+    const lean = deg(2);
+    const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+    const a = { ...straightArm(shoulder, deg(3), 0.11), pole: [-1, -0.1, 0.3], poleIn: "trunk", thumb: [1, 0, 0] };
+    return { lean, hip, legs, arms: [a, a], gear: [{ kind: "dumbbells", at: "hands" }], props: [], travel: CARRY_STEP * (swing + t) };
+  };
+}
+POSE_SAMPLES.farmerCarry = [0, 0.25, 0.5, 0.75, 0.95].flatMap(at => [0, 1].map(stride => ({ at, stride, depth: 0 })));
+
+// One-arm kettlebell row: feet staggered, the far hand on the front (far)
+// knee, the near arm rowing the bell to the hip.
+function kbRow() {
+  const hip = [0, 0.8];
+  const lean = deg(58);
+  const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+  const stance = { width: 0.08, kneeOut: 0.08, toes: deg(8) };
+  const back = legTo(hip, [-0.3, LEN.ankle], 0, stance);
+  const front = legTo(hip, [0.34, LEN.ankle], 0, stance);
+  const knee = legFrom(hip, front).knee;
+  const brace = { wrist: [knee[0] + 0.03, knee[1] + 0.07], side: 0.04, pole: [-1, -0.2, 0.3], poleIn: "trunk" };
+  const hang = [0.04, -REACH * 0.96];
+  const reach = [dot(hang, trunkFront(lean)), dot(hang, trunkUp(lean)), 0.05];
+  return d => {
+    const a = rowArm(shoulder, lean, { reach, pulled: [0.06, -0.36, 0.08], elbow: [-1, -0.3, 0.15], elbowReach: [-0.2, -1, 0.15] }, d);
+    a.thumb = [1, 0, 0];
+    return { lean, hip, legs: [back, front], arms: [a, brace], gear: [{ kind: "kettlebell", at: "near" }], props: [] };
+  };
+}
+
+// Chest-supported machine row: sitting tall, chest on a pad, pulling two
+// levers back from out in front.
+function machineRow() {
+  const base = BASES.seat({ pad: false });
+  const lean = deg(8);
+  const shoulder = add(base.hip, mul(trunkUp(lean), LEN.trunk));
+  const pad = trunkPoint(shoulder, lean, 0.17, -0.17);
+  const props = [...base.props, { center: pad, size: [0.08, 0.42], width: 0.36, tilt: lean }, { center: [0.86, 0.8], size: [0.1, 1.6], width: 0.14 }];
+  return d => {
+    const a = rowArm(shoulder, lean, { reach: [REACH * 0.94, -0.06, 0.12], pulled: [0.04, -0.2, 0.18], elbow: [-1, -0.25, 0.45], elbowReach: [-0.2, -1, 0.4] }, d);
+    a.thumb = [0, 1, 0];
+    return { lean, hip: base.hip, legs: base.legs, arms: [a, a], gear: [{ kind: "lever", at: "hands", pivot: [0.86, 1.5] }], props };
+  };
+}
+
+// Dips: hands fixed on parallel bars beside the hips, the body lowering
+// between them and leaning forward, knees bent and feet behind.
+const DIP_BAR = 1.25;
+function dips() {
+  const wrist = [0, DIP_BAR + 0.03];
+  const side = 0.09;
+  const high = Math.sqrt((REACH * 0.97) ** 2 - side * side);
+  return d => {
+    const t = ease(d);
+    const shoulder = [lerp(-0.02, 0.07, t), lerp(wrist[1] + high, wrist[1] + 0.05, t)];
+    const lean = lerp(deg(8), deg(26), t);
+    const hip = sub(shoulder, mul(trunkUp(lean), LEN.trunk));
+    const leg = { thigh: deg(12) + deg(8) * t, shin: deg(78), foot: deg(40), width: 0.03, kneeOut: 0.03, toes: deg(4) };
+    const to = sub(wrist, shoulder);
+    const a = { wrist: trunkPoint(shoulder, lean, dot(to, trunkFront(lean)), dot(to, trunkUp(lean))), side, pole: [-1, 0.1, 0.25], poleIn: "trunk", thumb: [1, 0, 0] };
+    return {
+      lean, hip, legs: [leg, leg], arms: [a, a], gear: [],
+      // Two bars along the way you face, each on a post at either end.
+      props: [-1, 1].flatMap(k => [
+        { center: [0.02, DIP_BAR], size: [0.6, 0.04], width: 0.04, x: k * 0.29 },
+        ...[-0.26, 0.3].map(f => ({ center: [f, DIP_BAR / 2], size: [0.04, DIP_BAR], width: 0.04, x: k * 0.29 })),
+      ]),
+    };
+  };
+}
+
 // Heights for the lying poses: the shoulder joint sits about a back's
 // thickness above whatever the upper back rests on.
 const FLOOR_SHOULDER = [-0.98, LEN.backThick];
@@ -683,6 +915,80 @@ export const POSES = {
     hip: [0, 0.12], ankle: [0.8, ankleUp(deg(-70))], foot: deg(-70), lean: deg(6), leanBy: deg(-10),
     arm: { reach: [REACH * 0.94, -0.17, 0.05], pulled: [0.18, -0.3, 0.07], elbow: [-1, -0.5, 0.2], elbowReach: [-0.2, -1, 0.3] },
   }),
+
+  kbRow: kbRow(),
+  machineRow: machineRow(),
+  dbShrug: shrug({ gear: "dumbbells" }),
+  barbellShrug: shrug({ gear: "barbell" }),
+  farmerCarry: carry(),
+
+  // Raises: from the sides out to shoulder height, a little ahead of the
+  // body (the line the shoulder blade sits on), elbows soft.
+  lateralRaise: standSwing({
+    from: [0.12, -1, 0.14], to: [0.3, -0.02, 1], pole: [-1, 0.5, 0.2], thumb: [1, 0, 0],
+    gear: () => [{ kind: "dumbbells", at: "hands" }],
+  }),
+  bandLateralRaise: standSwing({
+    from: [0.12, -1, 0.14], to: [0.3, -0.06, 1], pole: [-1, 0.5, 0.2], thumb: [1, 0, 0],
+    gear: bandsUnderFeet,
+  }),
+  // One arm: the pulley low on the far side, the cable crossing in front.
+  cableLateralRaise: standSwing({
+    from: [0.25, -1, -0.12], to: [0.3, -0.04, 1], pole: [-1, 0.5, 0.2], thumb: [1, 0, 0],
+    farArm: handOnHip,
+    gear: () => [{ kind: "cable", at: "near", from: [0.06, 0.12], x: -0.55 }],
+    props: [{ center: [0.06, 0.85], size: [0.24, 1.7], width: 0.2, x: -0.68 }],
+  }),
+  rearDeltFly: bentSwing({ thigh: deg(28), shin: deg(10), trunk: deg(72), arm: { to: [0.12, 0, 1], reach: 0.93, thumb: [0, 1, 0] } }),
+  proneYRaise: proneY(),
+
+  // Straight arms out in front, pulled apart to the sides; the band runs
+  // from hand to hand.
+  bandPullApart: standSwing({
+    from: [1, -0.06, 0.1], to: [0.1, -0.06, 1], reach: 0.97, pole: [-0.2, -1, 0.3], thumb: [0, 0, -1], thumbTo: [1, 0, 0],
+    gear: () => [{ kind: "bandline", at: "near", between: true }],
+  }),
+  // A rope from a high pulley pulled to the forehead, elbows high and wide.
+  facePull: (() => {
+    const pull = d => {
+      const leg = { thigh: deg(6), shin: deg(6), foot: 0, width: 0.07, kneeOut: 0.06, toes: deg(6) };
+      const hip = hipFromAnkle([0, LEN.ankle], leg);
+      const lean = deg(-4);
+      const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+      const a = rowArm(shoulder, lean, { reach: [REACH * 0.9, 0.13, 0.05], pulled: [0.04, 0.18, 0.25], elbow: [-0.5, 0.35, 1], elbowReach: [-0.2, -1, 0.5] }, d);
+      a.thumb = unit(lerp3([0, 1, 0.1], [-1, 0.2, 0], ease(d)));
+      return {
+        lean, hip, legs: [leg, leg], arms: [a, a],
+        gear: [{ kind: "cable", at: "hands", from: [0.95, 1.62] }],
+        props: [{ center: [1.07, 1.0], size: [0.2, 2.0], width: 0.5 }],
+      };
+    };
+    return pull;
+  })(),
+  // Lying on the bench, arms from straight up over the chest opening wide.
+  dbFly: baseSwing({
+    base: "bench", from: [1, -0.04, 0.12], to: [-0.12, -0.04, 1], reach: 0.9,
+    pole: [0.05, -0.3, 1], poleTo: [-1, -0.2, 0.25], thumb: [0, 1, 0],
+    gear: () => [{ kind: "dumbbells", at: "hands" }],
+  }),
+  // Standing between two pulleys at shoulder height, hands coming together
+  // in front (depth 1).
+  cableFly: standSwing({
+    lean: deg(10), from: [0.05, -0.05, 1], to: [1, -0.22, 0.06], reach: 0.9, pole: [-1, -0.2, 0.25], poleTo: [-0.1, -0.4, 1], thumb: [0, 1, 0],
+    gear: () => [
+      { kind: "cable", at: "near", from: [-0.4, 1.45], x: 0.95 },
+      { kind: "cable", at: "far", from: [-0.4, 1.45], x: -0.95 },
+    ],
+    // The two stacks stand out to the sides, a step behind.
+    props: [-1, 1].map(k => ({ center: [-0.48, 1.0], size: [0.16, 2.0], width: 0.12, x: k * 1.02 })),
+  }),
+  dips: dips(),
+
+  dbCurl: curl({ gear: () => [{ kind: "dumbbells", at: "hands" }] }),
+  hammerCurl: curl({ grip: "hammer", gear: () => [{ kind: "dumbbells", at: "hands" }] }),
+  barbellCurl: curl({ side: 0.04, from: deg(16), to: deg(132), elbowFwd: 0.05, gear: () => [{ kind: "barbell", at: "hands" }] }),
+  bandCurl: curl({ gear: bandsUnderFeet }),
+  cableCurl: curl({ side: 0.04, from: deg(14), to: deg(132), elbowFwd: 0.05, gear: () => [{ kind: "cable", at: "hands", from: [0.42, 0.14] }, { kind: "curlbar", at: "hands" }] }),
 };
 
 /**
@@ -691,7 +997,8 @@ export const POSES = {
  */
 export function solveBody(name, depth, rep) {
   const spec = POSES[name](depth, rep);
-  const shoulder = add(spec.hip, mul(trunkUp(spec.lean), LEN.trunk));
+  // A shrug lifts the shoulders up the trunk.
+  const shoulder = add(spec.hip, mul(trunkUp(spec.lean), LEN.trunk + (spec.shrug ?? 0)));
   const legs = spec.legs.map(l => legFrom(spec.hip, l));
   const back = mul(trunkFront(spec.lean), -1);
   const arms = spec.arms.map(a => {
@@ -719,7 +1026,7 @@ export function solveBody(name, depth, rep) {
     }
     return { shoulder, wrist, side: a.side, pole, elbow, elbowOut: out, thumb };
   });
-  return { lean: spec.lean, hip: spec.hip, shoulder, legs, arms, gear: spec.gear, props: spec.props, travel: spec.travel, front: trunkFront(spec.lean), up: trunkUp(spec.lean) };
+  return { lean: spec.lean, hip: spec.hip, shoulder, shrug: spec.shrug ?? 0, legs, arms, gear: spec.gear, props: spec.props, travel: spec.travel, front: trunkFront(spec.lean), up: trunkUp(spec.lean) };
 }
 
 // Two-bone reach in 3D: (f, u, out) with the shoulder at out = 0. Returns

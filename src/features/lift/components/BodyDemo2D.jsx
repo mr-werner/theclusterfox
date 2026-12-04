@@ -44,11 +44,11 @@ function Gear({ kind, at, path, pivot, from }) {
     const pts = [at, ...path].map(p => p.join(",")).join(" ");
     return <polyline className="lp-band" points={pts} />;
   }
-  if (kind === "cable") {
+  if (kind === "cable" || kind === "bandline") {
     return (
-      <g className="lp-gear lp-gear-cable">
+      <g className={`lp-gear lp-gear-${kind}`}>
         <line x1={from[0]} y1={from[1]} x2={at[0]} y2={at[1]} />
-        <circle cx={at[0]} cy={at[1]} r={r} />
+        {r > 0 && <circle cx={at[0]} cy={at[1]} r={r} />}
       </g>
     );
   }
@@ -124,7 +124,7 @@ export default function BodyDemo2D({ depth, rep, efforts, onPick, options, label
       </g>
       {gear.filter(g => g.far && g.kind !== "barbell").map((g, i) => (
         <g key={`f${i}`} className={g.kind === "band" || g.kind === "lever" ? "lp-far" : undefined}>
-          <Gear kind={g.kind} at={shift([g.far], FAR)[0]} path={g.path && shift(g.path, FAR)} pivot={g.pivot && shift([g.pivot], FAR)[0]} />
+          <Gear kind={g.kind} at={shift([g.far], FAR)[0]} path={g.path && shift(g.path, FAR)} pivot={g.pivot && shift([g.pivot], FAR)[0]} from={Array.isArray(g.fromFar) ? shift([g.fromFar], FAR)[0] : undefined} />
         </g>
       ))}
 
@@ -136,7 +136,9 @@ export default function BodyDemo2D({ depth, rep, efforts, onPick, options, label
       {/* The band passes under the near arm, so it goes on before it. */}
       {gear.filter(g => g.kind === "band").map((g, i) => <Gear key={`band${i}`} {...g} />)}
       {arm.map(n => <Bone key={n} name={n} bone={near[n]} efforts={efforts} onPick={n === "hand" ? undefined : onPick} />)}
-      {gear.filter(g => g.kind !== "barbell" && g.kind !== "band").map((g, i) => <Gear key={`n${i}`} {...g} />)}
+      {gear.filter(g => g.at && g.kind !== "barbell" && g.kind !== "band").map((g, i) => (
+        <Gear key={`n${i}`} {...g} from={g.fromFar === true ? shift([g.from], FAR)[0] : g.from} />
+      ))}
     </svg>
   );
 }

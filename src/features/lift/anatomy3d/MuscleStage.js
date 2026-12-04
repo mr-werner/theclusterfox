@@ -274,7 +274,7 @@ export default class MuscleStage {
           c.position.copy(g.positions[k]);
           if (g.quaternions) c.quaternion.copy(g.quaternions[k]);
         });
-      } else if (g.kind === "cable") {
+      } else if (g.kind === "cable" || g.kind === "bandline") {
         const [line, handle] = mesh.children;
         line.position.copy(g.position);
         line.quaternion.copy(g.quaternion);
@@ -428,6 +428,14 @@ function gearMesh(kind) {
   } else if (kind === "bar") {
     // A pulldown bar: thin and a little wider than the shoulders.
     group.add(along(new THREE.CylinderGeometry(0.013, 0.013, 1.25, 12)));
+  } else if (kind === "curlbar") {
+    // A short straight bar on a cable.
+    group.add(along(new THREE.CylinderGeometry(0.013, 0.013, 0.5, 12)));
+  } else if (kind === "bandline") {
+    // A stretched band: a flat yellow strip, nothing at the hand but the fist.
+    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 1, 8), new THREE.MeshStandardMaterial({ color: 0xe0a21b, roughness: 0.6, metalness: 0 }));
+    const end = new THREE.Object3D();
+    group.add(line, end);
   } else if (kind === "cable") {
     // A cable or band (unit length, stretched each frame) and its handle.
     const line = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 1, 8), metal());

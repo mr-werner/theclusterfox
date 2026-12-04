@@ -15,7 +15,7 @@ import { makeBody, bindBody } from '../anatomy3d/bodyRig.js';
 
 const pushup = MOVEMENTS.pushup;
 assert.equal(movementFor(exercisesById.get('push-up')), pushup);
-assert.equal(movementFor(exercisesById.get('kb-row')), null, 'later batches wait for their own data');
+assert.equal(movementFor(exercisesById.get('kb-curl')), null, 'later batches wait for their own data');
 
 // Every muscle belongs to a real LiftFox group and matches parts in the 3D model.
 const index = JSON.parse(fs.readFileSync(new URL('../../../../public/anatomy/index.json', import.meta.url)));
@@ -150,6 +150,10 @@ for (const depth of [0, 1]) {
     'db-shoulder-press': 'frontDelt', 'barbell-ohp': 'frontDelt', 'machine-shoulder-press': 'frontDelt', 'machine-chest-press': 'pecMajor', 'band-chest-press': 'pecMajor',
     'pull-up': 'lats', 'chin-up': 'lats', 'negative-pull-up': 'lats', 'lat-pulldown': 'lats', 'dead-hang': 'forearms',
     'db-row': 'lats', 'barbell-row': 'lats', 'inverted-row': 'lats', 'seated-cable-row': 'lats', 'band-row': 'lats',
+    'kb-row': 'lats', 'machine-row': 'lats', 'db-shrug': 'traps', 'barbell-shrug': 'traps', 'farmer-carry': 'forearms',
+    'lateral-raise': 'sideDelt', 'band-lateral-raise': 'sideDelt', 'cable-lateral-raise': 'sideDelt', 'rear-delt-fly': 'rearDelt', 'prone-y-raise': 'traps',
+    'band-pull-apart': 'rearDelt', 'face-pull': 'rearDelt', 'db-fly': 'pecMajor', 'cable-fly': 'pecMajor', dips: 'pecMajor',
+    'db-curl': 'biceps', 'hammer-curl': 'biceps', 'barbell-curl': 'biceps', 'band-curl': 'biceps', 'cable-curl': 'biceps',
   };
   for (const [id, leader] of Object.entries(batch)) {
     const movement = movementFor(exercisesById.get(id));
@@ -173,12 +177,12 @@ for (const depth of [0, 1]) {
     if (movement.rig !== 'body') continue;
     const r3 = makeBody(movement.rigOptions);
     const r2 = makeBody2d(movement.rigOptions);
-    const lying = /bridge|thrust|walkout|benchPress|floorPress|closeGrip/i.test(key);
+    const lying = /bridge|thrust|walkout|benchPress|floorPress|closeGrip|dbFly/i.test(key);
     const hanging = /pullUp|chinUp|deadHang/i.test(key);
     // Presses and pulls hold the body still and move the hands.
-    const handsMove = /Press|closeGrip|Ohp|Pulldown|dbRow|barbellRow|seatedCableRow|bandRow/.test(key);
+    const handsMove = /Press|closeGrip|Ohp|Pulldown|dbRow|barbellRow|seatedCableRow|bandRow|kbRow|machineRow|Raise|Fly|PullApart|facePull|Curl/.test(key);
     // Long but not lying down: framed by length, shoulders up off the floor.
-    const reclined = ['dbRow', 'invertedRow'].includes(key);
+    const reclined = ['dbRow', 'invertedRow', 'proneYRaise'].includes(key);
     const reps = [0, 0.25, 0.5, 0.75, 1].map(depth => ({ depth, rep: {} }));
     if (movement.jump) reps.push({ depth: 0, rep: { air: 1 } });
     const firstAnkle = r3.pose(0, {}).ankles[0];
@@ -198,7 +202,7 @@ for (const depth of [0, 1]) {
       // floor unless the move walks or jumps.
       const a2 = p.flat.legs[0].ankle;
       assert(Math.abs(p.ankles[0].y - a2[1]) < 0.01 && Math.abs(p.ankles[0].z - a2[0]) < 0.01, `${key}: ankle off its spot`);
-      if (!movement.jump && !hanging && !['hamstringWalkout', 'walkingLunge'].includes(key)) assert(p.ankles[0].distanceTo(firstAnkle) < 0.01, `${key}: the planted foot slides at ${depth}`);
+      if (!movement.jump && !hanging && !['hamstringWalkout', 'walkingLunge', 'farmerCarry', 'dips'].includes(key)) assert(p.ankles[0].distanceTo(firstAnkle) < 0.01, `${key}: the planted foot slides at ${depth}`);
       if (lying) assert(p.flat.shoulder[1] < 0.6, `${key}: shoulders should be down`);
       // 2D: every joint above the floor and inside the frame.
       const [vx, vy, vw, vh] = r2.view;
@@ -215,9 +219,10 @@ for (const depth of [0, 1]) {
     }
     if (!movement.hold) {
       // Standing moves move the shoulders; lying ones the hips (or the feet).
-      const part = p => (handsMove ? p.sides[0].wrist : lying || reclined ? (key === 'hamstringWalkout' ? p.ankles[0] : p.hips[0]) : p.sides[0].shoulder);
+      const part = p => (handsMove ? p.sides[0].wrist : key === 'farmerCarry' ? p.ankles[1] : lying || reclined ? (key === 'hamstringWalkout' ? p.ankles[0] : p.hips[0]) : p.sides[0].shoulder);
       const moved = part(r3.pose(0, {})).distanceTo(part(r3.pose(1, {})));
-      assert(moved > 0.1, `${key}: barely moves (${moved.toFixed(3)} m)`);
+      // A shrug is a short lift: the shoulders rise about 5 cm.
+      assert(moved > (/Shrug/.test(key) ? 0.04 : 0.1), `${key}: barely moves (${moved.toFixed(3)} m)`);
     }
     assert(r3.upright === !(lying || reclined), `${key}: camera framing`);
     // Hanging: the hands stay on the bar and the feet off the floor.
@@ -247,6 +252,57 @@ for (const depth of [0, 1]) {
     const lats = MOVEMENTS.dbRow.muscles.find(m => m.id === 'lats');
     assert(lats.match.test('left latissimus dorsi') && !lats.match.test('right latissimus dorsi'), 'one-arm row: rowing side only');
     assert(MOVEMENTS.barbellRow.muscles.find(m => m.id === 'lowerBack').peak > MOVEMENTS.seatedCableRow.muscles.find(m => m.id === 'lowerBack').peak, 'bent over beats seated for the lower back');
+  }
+  // Batches 10-13. Shrugs lift the shoulders (arms with them) but not the
+  // hips; one-arm moves redden only the working side.
+  for (const key of ['dbShrug', 'barbellShrug']) {
+    const r3 = makeBody(MOVEMENTS[key].rigOptions);
+    const [lo, hi] = [r3.pose(0, {}), r3.pose(1, {})];
+    assert(hi.sides[0].shoulder.y > lo.sides[0].shoulder.y + 0.04, `${key}: shoulders should rise`);
+    assert(Math.abs(hi.hips[0].y - lo.hips[0].y) < 1e-6, `${key}: hips stay put`);
+    assert(hi.lift.length() > 0.04 && lo.lift.length() < 1e-6, `${key}: the 3D skin should lift with the shrug`);
+  }
+  {
+    const side = (key, id, part) => MOVEMENTS[key].muscles.find(m => m.id === id).match.test(part);
+    assert(side('kbRow', 'lats', 'left latissimus dorsi') && !side('kbRow', 'lats', 'right latissimus dorsi'), 'kettlebell row: rowing side only');
+    assert(side('cableLateralRaise', 'sideDelt', 'acromial part of left deltoid') && !side('cableLateralRaise', 'sideDelt', 'acromial part of right deltoid'), 'cable raise: raising side only');
+  }
+  // The carry walks: legs take turns, and the view travels.
+  {
+    const fc = MOVEMENTS.farmerCarry;
+    assert.equal(repFor(fc, fc.cycleMs * 0.3).stride, 0);
+    assert.equal(repFor(fc, fc.cycleMs * 1.3).stride, 1);
+    const f3 = makeBody(fc.rigOptions);
+    assert(f3.walks, 'farmer carry: walks');
+    for (const stride of [0, 1]) {
+      const p = f3.pose(0, { at: 0.5, stride, depth: 0 });
+      assert(p.ankles[stride].y > p.ankles[1 - stride].y + 0.04, `farmer carry: leg ${stride} swings on stride ${stride}`);
+    }
+    // One step ends where the next begins, with the legs swapped.
+    const end = f3.pose(0, { at: 0.999, stride: 0 });
+    const next = f3.pose(0, { at: 0, stride: 1 });
+    assert(end.ankles[0].distanceTo(next.ankles[0]) < 0.02 && end.ankles[1].distanceTo(next.ankles[1]) < 0.02, 'farmer carry: steps join up');
+  }
+  // Raises lift the hands to about shoulder height; curls keep the elbow still.
+  for (const key of ['lateralRaise', 'bandLateralRaise', 'cableLateralRaise']) {
+    const p = makeBody(MOVEMENTS[key].rigOptions).pose(1, {});
+    assert(Math.abs(p.sides[0].wrist.y - p.sides[0].shoulder.y) < 0.12, `${key}: hand near shoulder height at the top`);
+  }
+  for (const key of ['dbCurl', 'hammerCurl', 'barbellCurl', 'bandCurl', 'cableCurl']) {
+    const r3 = makeBody(MOVEMENTS[key].rigOptions);
+    const [lo, hi] = [r3.pose(0, {}), r3.pose(1, {})];
+    assert(lo.sides[0].elbow.distanceTo(hi.sides[0].elbow) < 0.06, `${key}: the elbow should stay by the side`);
+    assert(hi.sides[0].wrist.y > lo.sides[0].wrist.y + 0.3, `${key}: the hands curl up`);
+  }
+  // Dips: hands stay on the bars while the shoulders drop; flys open wide.
+  {
+    const d3 = makeBody({ pose: 'dips' });
+    const [lo, hi] = [d3.pose(0, {}), d3.pose(1, {})];
+    assert(lo.sides[0].wrist.distanceTo(hi.sides[0].wrist) < 0.01, 'dips: hands on the bars');
+    assert(hi.sides[0].shoulder.y < lo.sides[0].shoulder.y - 0.25, 'dips: shoulders lower');
+    const f = makeBody({ pose: 'dbFly' });
+    const gap = d => f.pose(d, {}).sides[0].wrist.distanceTo(f.pose(d, {}).sides[1].wrist);
+    assert(gap(1) > gap(0) + 0.6, 'fly: arms open wide');
   }
   // The walking lunge alternates legs and walks: the leading leg swaps each
   // rep, and the back foot ends up beside the front one.

@@ -1,0 +1,216 @@
+import { useMemo, useState } from "react";
+import { Play, Search, Volume2, X } from "lucide-react";
+
+import { nouns, LEVELS, TOPICS, GENDER_NAME } from "../data/nouns";
+import { CASES, GENDER_RULES, MEANING_RULES, determiner, genderClue, nounForm } from "../model/grammar";
+import { fold, speak } from "../model/speech";
+import { KNOWN } from "../model/progress";
+
+const COLUMNS = [
+  { id: "m", art: "der", name: "der · masculine" },
+  { id: "f", art: "die", name: "die · feminine" },
+  { id: "n", art: "das", name: "das · neuter" },
+];
+const ART = { m: "der", f: "die", n: "das", pl: "die" };
+
+function Strength({ s }) {
+  return (
+    <span className="df-dots" title={`Known: ${s}/5`} aria-label={`Strength ${s} of 5`}>
+      {[1, 2, 3, 4, 5].map(i => (
+        <i key={i} className={i <= s ? "is-on" : ""} />
+      ))}
+    </span>
+  );
+}
+
+function WordCard({ noun, stat, onClose }) {
+  const clue = genderClue(noun);
+  const hasPlural = noun.gender === "pl" || noun.plural;
+  return (
+    <div className={`df-wordcard is-${noun.gender}`} role="dialog" aria-label={noun.de}>
+      <button type="button" className="df-icon-btn df-wordcard-x" onClick={onClose} aria-label="Close">
+        <X size={18} />
+      </button>
+      <p className="df-eyebrow">
+        {noun.level} · {GENDER_NAME[noun.gender]}
+        {noun.weak ? " · weak noun (n-Deklination)" : ""}
+      </p>
+      <h3>
+        <span className={`df-art is-${ART[noun.gender]}`}>{ART[noun.gender]}</span> {noun.de}
+        <button type="button" className="df-say" onClick={() => speak(`${ART[noun.gender]} ${noun.de}`)} aria-label="Listen">
+          <Volume2 size={16} />
+        </button>
+      </h3>
+      <p className="df-muted">
+        {noun.en}
+        {noun.gender !== "pl" && (noun.plural ? ` · plural: die ${noun.plural}` : " · no everyday plural")}
+      </p>
+      {clue && (
+        <p className={`df-clue ${clue.follows ? "" : "is-exception"}`}>
+          {clue.follows ? `Clue: ${clue.rule.label} → ${ART[clue.rule.gender]} (${clue.rule.share}).` : `Exception: ${clue.rule.label} is usually ${ART[clue.rule.gender]}.`}
+        </p>
+      )}
+      <table className="df-table is-compact">
+        <thead>
+          <tr>
+            <th />
+            {noun.gender !== "pl" && <th>the</th>}
+            {noun.gender !== "pl" && noun.plural && <th>a</th>}
+            {hasPlural && <th>plural</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {CASES.map(c => (
+            <tr key={c.id}>
+              <th>{c.short}</th>
+              {noun.gender !== "pl" && (
+                <td>
+                  {determiner("def", c.id, noun.gender)} {nounForm(noun, c.id)}
+                </td>
+              )}
+              {noun.gender !== "pl" && noun.plural && (
+                <td>
+                  {determiner("ein", c.id, noun.gender)} {nounForm(noun, c.id)}
+                </td>
+              )}
+              {hasPlural && (
+                <td>
+                  {determiner("def", c.id, "pl")} {nounForm(noun, c.id, true)}
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <Strength s={stat?.s ?? 0} />
+    </div>
+  );
+}
+
+export default function WordsTab({ data, onPractice }) {
+  const [query, setQuery] = useState("");
+  const [level, setLevel] = useState("all");
+  const [topic, setTopic] = useState("all");
+  const [show, setShow] = useState("all");
+  const [open, setOpen] = useState(null);
+  const [rules, setRules] = useState(false);
+
+  const list = useMemo(() => {
+    const q = fold(query.trim().replace(/^(der|die|das)\s+/i, ""));
+    return nouns
+      .filter(n => level === "all" || n.level === level)
+      .filter(n => topic === "all" || n.topic === topic)
+      .filter(n => !q || fold(n.de).includes(q) || fold(n.en).includes(q) || (n.plural && fold(n.plural).includes(q)))
+      .sort((a, b) => {
+        if (q) {
+          const ae = fold(a.de).startsWith(q) ? 0 : 1;
+          const be = fold(b.de).startsWith(q) ? 0 : 1;
+          if (ae !== be) return ae - be;
+        }
+        return a.de.localeCompare(b.de, "de");
+      });
+  }, [query, level, topic]);
+
+  const byGender = g => list.filter(n => n.gender === g || (g === "f" && n.gender === "pl"));
+  const known = list.filter(n => (data.words[n.id]?.s ?? 0) >= KNOWN).length;
+  const openNoun = open ? nouns.find(n => n.id === open) : null;
+  const filterLabel = [level !== "all" ? level : null, topic !== "all" ? TOPICS.find(t => t.id === topic)?.name : null].filter(Boolean).join(", ");
+
+  return (
+    <div className="df-words">
+      <section className="df-card df-words-bar">
+        <label className="df-search">
+          <Search size={18} aria-hidden="true" />
+          <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a word: Tisch, table, Mädchen…" aria-label="Search nouns in German or English" />
+        </label>
+        <div className="df-filters">
+          <select value={level} onChange={e => setLevel(e.target.value)} aria-label="Level">
+            <option value="all">All levels</option>
+            {LEVELS.map(l => (
+              <option key={l} value={l}>{l}</option>
+            ))}
+          </select>
+          <select value={topic} onChange={e => setTopic(e.target.value)} aria-label="Topic">
+            <option value="all">All topics</option>
+            {TOPICS.map(t => (
+              <option key={t.id} value={t.id}>{t.name}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="df-btn is-primary"
+            onClick={() => onPractice({ kind: "gender", ids: list.filter(n => n.gender !== "pl").map(n => n.id) }, `Gender sprint${filterLabel ? `: ${filterLabel}` : ""}`)}
+            disabled={!list.some(n => n.gender !== "pl")}
+          >
+            <Play size={16} aria-hidden="true" /> Drill these {list.length}
+          </button>
+        </div>
+        <p className="df-muted">
+          {list.length} nouns · {known} known ·{" "}
+          <button type="button" className="df-link" onClick={() => setRules(r => !r)}>
+            {rules ? "Hide" : "Show"} the gender rules
+          </button>
+        </p>
+        <div className="df-gender-switch" role="tablist" aria-label="Show gender">
+          {[{ id: "all", name: "All" }, ...COLUMNS.map(c => ({ id: c.id, name: c.art }))].map(o => (
+            <button key={o.id} type="button" role="tab" aria-selected={show === o.id} className={o.id !== "all" ? `is-${ART[o.id]}` : ""} onClick={() => setShow(o.id)}>
+              {o.name} {o.id !== "all" && <small>{byGender(o.id).length}</small>}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {rules && (
+        <section className="df-card df-rules">
+          <h2>Guessing gender</h2>
+          <div className="df-rule-grid">
+            {GENDER_RULES.map(r => (
+              <div key={r.id} className={`df-rule is-${ART[r.gender]}`}>
+                <b>
+                  {r.label} → {ART[r.gender]}
+                </b>
+                <small>{r.share}</small>
+                <p>{r.tip}</p>
+              </div>
+            ))}
+          </div>
+          <h3>By meaning</h3>
+          <ul className="df-cols">
+            {MEANING_RULES.map(r => (
+              <li key={r.label}>
+                <b className={r.gender === "*" ? "" : `is-${ART[r.gender]}`}>{r.gender === "*" ? "Any" : ART[r.gender]}</b> {r.label}: <i>{r.ex}</i>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {openNoun && <WordCard noun={openNoun} stat={data.words[openNoun.id]} onClose={() => setOpen(null)} />}
+
+      <section className={`df-gender-cols ${show !== "all" ? "is-single" : ""}`}>
+        {COLUMNS.filter(c => show === "all" || show === c.id).map(c => {
+          const words = byGender(c.id);
+          return (
+            <div key={c.id} className={`df-gcol is-${c.art}`}>
+              <h2>
+                <span>{c.art}</span> <small>{c.name.split(" · ")[1]} · {words.length}</small>
+              </h2>
+              {words.length === 0 && <p className="df-muted">None here.</p>}
+              <ul>
+                {words.map(n => (
+                  <li key={n.id}>
+                    <button type="button" onClick={() => setOpen(n.id)} aria-pressed={open === n.id}>
+                      <b>{n.de}</b>
+                      <small>{n.gender === "pl" ? `${n.en} (plural only)` : n.en}</small>
+                      <Strength s={data.words[n.id]?.s ?? 0} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </section>
+    </div>
+  );
+}

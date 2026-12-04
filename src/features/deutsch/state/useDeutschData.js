@@ -1,0 +1,41 @@
+import { useCallback, useEffect, useState } from "react";
+
+import { useAccountSync } from "../../../lib/useAccountSync";
+import { PASS_SCORE } from "../data/path.js";
+import { emptyData, loadData, normalizeData, recordAnswer, recordUnit, saveData, setTrack, setTrackDone, STORAGE_KEY } from "./deutschStore";
+
+const stamp = d => ({ ...d, updatedAt: new Date().toISOString() });
+
+export function useDeutschData() {
+  const [data, setData] = useState(loadData);
+
+  useEffect(() => saveData(data), [data]);
+
+  // Keep two open tabs in step.
+  useEffect(() => {
+    const onStorage = e => {
+      if (e.key !== STORAGE_KEY || e.newValue === null) return;
+      try {
+        setData(normalizeData(JSON.parse(e.newValue)));
+      } catch {
+        /* ignore */
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  const change = useCallback(fn => setData(d => stamp(fn(d))), []);
+
+  const answer = useCallback((q, correct, today) => change(d => recordAnswer(d, q, correct, today)), [change]);
+  const finishUnit = useCallback((unitId, score, total, today) =>
+    change(d => recordUnit(d, unitId, score, total, today, Math.ceil(total * (PASS_SCORE / 10)))), [change]);
+  const markTrack = useCallback((track, isDone, today) => change(d => setTrackDone(d, track, isDone, today)), [change]);
+  const goToTrack = useCallback(track => change(d => setTrack(d, track)), [change]);
+  const setPrefs = useCallback(p => change(d => ({ ...d, prefs: { ...d.prefs, ...p } })), [change]);
+  const resetAll = useCallback(() => change(() => emptyData()), [change]);
+
+  const syncStatus = useAccountSync("deutsch_user_data", data, doc => setData(normalizeData(doc)), emptyData());
+
+  return { data, syncStatus, answer, finishUnit, markTrack, goToTrack, setPrefs, resetAll };
+}

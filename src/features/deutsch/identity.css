@@ -1,0 +1,48 @@
+/* DeutschFox identity: a late-night study desk in Berlin. Ink black,
+   the gold of the flag for what's next, a thin red for mistakes, and the
+   three gender colors (der blue, die rose, das green) used everywhere a
+   noun appears, so a word's color becomes its gender. Bricolage Grotesque
+   for display, Figtree to read. */
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap");
+
+.appbar[data-app="deutschfox"] {
+  --ab-bg: rgba(14, 14, 18, 0.9);
+  --ab-fg: #f5f1e8;
+  --ab-muted: #a19c92;
+  --ab-line: rgba(255, 204, 51, 0.14);
+  --ab-accent: #ffcc33;
+  --ab-accent-ink: #1a1400;
+  --ab-font: "Bricolage Grotesque", "Space Grotesk", sans-serif;
+  --ab-name-size: 1.3rem;
+  --ab-name-weight: 800;
+  --ab-name-spacing: -0.01em;
+  --ab-name-case: none;
+  --ab-radius: 12px;
+  --ab-menu-bg: #19191f;
+}
+
+.df {
+  --df-bg: #0e0e12;
+  --df-surface: #17171d;
+  --df-surface-2: #202028;
+  --df-line: rgba(255, 255, 255, 0.08);
+  --df-text: #f5f1e8;
+  --df-muted: #a19c92;
+  --df-gold: #ffcc33;
+  --df-gold-ink: #1a1400;
+  --df-red: #ff5a4e;
+  --df-ok: #3ee0a0;
+  --df-der: #5ab0ff;
+  --df-die: #ff6f91;
+  --df-das: #3ee0a0;
+  --df-display: "Bricolage Grotesque", "Space Grotesk", sans-serif;
+  --df-body: "Figtree", "DM Sans", system-ui, sans-serif;
+
+  min-height: 100vh;
+  color: var(--df-text);
+  font-family: var(--df-body);
+  background:
+    radial-gradient(900px 420px at 100% -180px, rgba(255, 204, 51, 0.12), transparent 70%),
+    radial-gradient(700px 360px at -10% -140px, rgba(255, 90, 78, 0.1), transparent 70%),
+    var(--df-bg);
+}

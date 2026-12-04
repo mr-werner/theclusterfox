@@ -50,6 +50,7 @@
   --beaconfox: #ffb020;
   --pacefox: #ff4d8d;
   --leapfox: #d4ff3a;
+  --deutschfox: #ffcc33;
   --readyfox: #c8b26a;
   --medicfox: #5b9dff;
   --fluids: #5cc8ff;
@@ -544,6 +545,18 @@ select {
       145deg,
       #d4e5ff,
       #3d7fe6
+    );
+}
+
+.app-icon--deutschfox {
+  color: #1a1400;
+
+  background:
+    linear-gradient(
+      145deg,
+      #ffe07a,
+      #ffb300 60%,
+      #ff5a4e
     );
 }
 

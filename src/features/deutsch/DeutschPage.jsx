@@ -1,0 +1,158 @@
+import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { AudioLines, BookA, Cloud, CloudOff, HardDrive, Headphones, House, Languages, LoaderCircle, Route, Shapes, Volume2, VolumeX } from "lucide-react";
+
+import AppBar from "../../components/AppBar";
+import { useAuth } from "../../context/AuthContext";
+import { withNext } from "../../lib/redirect";
+import { useDeutschData } from "./state/useDeutschData";
+import { unitsById, LEVELS } from "./data/path";
+import { currentLevel, levelProgress } from "./model/progress";
+import { toIsoDay } from "./model/speech";
+import { streak } from "./state/deutschStore";
+import TodayTab from "./components/TodayTab";
+import PathTab from "./components/PathTab";
+import PracticeTab from "./components/PracticeTab";
+import WordsTab from "./components/WordsTab";
+import SoundsTab from "./components/SoundsTab";
+import AudioTab from "./components/AudioTab";
+import "./deutsch.css";
+import "./identity.css";
+
+const TABS = [
+  { id: "today", name: "Heute", en: "Today", icon: House },
+  { id: "path", name: "Pfad", en: "Path", icon: Route },
+  { id: "cases", name: "Fälle", en: "Cases", icon: Shapes },
+  { id: "words", name: "Wörter", en: "Words", icon: BookA },
+  { id: "sounds", name: "Laute", en: "Sounds", icon: AudioLines },
+  { id: "audio", name: "Audio", en: "Language Transfer", icon: Headphones },
+];
+
+function SyncNote({ status, signedIn }) {
+  if (!signedIn) {
+    return (
+      <p className="df-sync">
+        <HardDrive size={14} aria-hidden="true" /> Saved on this device. <Link to={withNext("/login", "/deutsch")}>Log in</Link> to keep your progress everywhere.
+      </p>
+    );
+  }
+  const states = {
+    syncing: [<LoaderCircle key="i" size={14} className="spin" />, "Syncing…"],
+    synced: [<Cloud key="i" size={14} />, "Synced to your account"],
+    unavailable: [<HardDrive key="i" size={14} />, "Saved on this device. Account sync isn't switched on yet."],
+    error: [<CloudOff key="i" size={14} />, "Couldn't sync right now. Saved on this device."],
+    local: [<HardDrive key="i" size={14} />, "Saved on this device"],
+  };
+  const [icon, text] = states[status] ?? states.local;
+  return (
+    <p className="df-sync" aria-live="polite">
+      {icon} {text}
+    </p>
+  );
+}
+
+export default function DeutschPage() {
+  const store = useDeutschData();
+  const { data, syncStatus } = store;
+  const { isAuthenticated } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const today = toIsoDay(new Date());
+
+  const requested = params.get("tab");
+  const unitId = params.get("unit");
+  const tab = TABS.some(t => t.id === requested) ? requested : unitId ? "path" : "today";
+  const progress = levelProgress(data);
+  const levelParam = params.get("level");
+  const level = LEVELS.some(l => l.id === levelParam) ? levelParam : unitsById.get(unitId)?.level ?? currentLevel(progress).id;
+
+  const go = (next, replace = false) => {
+    setParams(next, { replace });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  // Practice started from Today, Words or Sounds runs in the Cases tab.
+  const [preset, setPreset] = useState(null);
+  const openTab = id => {
+    setPreset(null);
+    go(id === "today" ? {} : { tab: id });
+  };
+  const openUnit = id => go({ tab: "path", unit: id });
+  const openLevel = id => go({ tab: "path", level: id });
+  const practice = (drill, title) => {
+    setPreset({ drill, title, n: Date.now() });
+    go({ tab: "cases" });
+  };
+
+  const days = streak(data.days, today);
+  const linked = unitId ? unitsById.get(unitId) : null;
+  const planTitle = linked ? `German: ${linked.title}` : "German practice";
+  const planHref = linked ? `/deutsch?tab=path&unit=${encodeURIComponent(linked.id)}` : "/deutsch";
+
+  return (
+    <main className="df">
+      <AppBar appId="deutschfox" planTitle={planTitle} planHref={planHref} />
+      <div className="df-shell">
+        <header className={`df-hero ${tab === "today" ? "" : "is-compact"}`}>
+          <div className="df-flag" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
+          <div className="df-logo" aria-hidden="true">
+            <Languages size={28} />
+          </div>
+          <div className="df-hero-text">
+            <p className="df-eyebrow">DeutschFox</p>
+            <h1>
+              Deutsch, <em>von Grund auf.</em>
+            </h1>
+            <p className="df-lede">German from the ground up: A1 to C1, cases until they're automatic, every noun with its gender.</p>
+            <SyncNote status={syncStatus} signedIn={isAuthenticated} />
+          </div>
+          <div className="df-hero-stats">
+            <span>
+              <b>{currentLevel(progress).id}</b>
+              <small>level</small>
+            </span>
+            <span>
+              <b>{days}</b>
+              <small>day streak</small>
+            </span>
+            <span>
+              <b>{data.lt.track}</b>
+              <small>LT track</small>
+            </span>
+            <button
+              type="button"
+              className="df-icon-btn"
+              onClick={() => store.setPrefs({ speak: !data.prefs.speak })}
+              aria-pressed={data.prefs.speak}
+              title={data.prefs.speak ? "Reading answers aloud. Click to mute." : "Muted. Click to read answers aloud."}
+            >
+              {data.prefs.speak ? <Volume2 size={18} /> : <VolumeX size={18} />}
+            </button>
+          </div>
+        </header>
+
+        <nav className="df-tabs" aria-label="DeutschFox">
+          {TABS.map(t => (
+            <button key={t.id} type="button" aria-current={tab === t.id ? "page" : undefined} onClick={() => openTab(t.id)} title={t.en}>
+              <t.icon size={17} aria-hidden="true" />
+              <span>{t.name}</span>
+            </button>
+          ))}
+        </nav>
+
+        {tab === "today" && <TodayTab data={data} today={today} onOpenUnit={openUnit} onOpenLevel={openLevel} onPractice={practice} onGo={openTab} />}
+        {tab === "path" && <PathTab store={store} today={today} level={level} unitId={unitId} onOpenLevel={openLevel} onOpenUnit={openUnit} />}
+        {tab === "cases" && <PracticeTab key={preset?.n ?? "free"} store={store} today={today} preset={preset} onClearPreset={() => setPreset(null)} />}
+        {tab === "words" && <WordsTab data={data} onPractice={practice} />}
+        {tab === "sounds" && <SoundsTab onPractice={practice} />}
+        {tab === "audio" && <AudioTab data={data} today={today} markTrack={store.markTrack} goToTrack={store.goToTrack} />}
+
+        <p className="df-credit">
+          Audio: <a href="https://www.languagetransfer.org/courses#german" target="_blank" rel="noreferrer">Language Transfer</a>, played from its official channels. Lessons, word list and drills are DeutschFox's own. Pronunciation uses your device's German voice.
+        </p>
+      </div>
+    </main>
+  );
+}

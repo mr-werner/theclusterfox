@@ -1008,6 +1008,71 @@ export const MOVEMENTS = {
     phases: ["Curling", "Bar at the chest", "Lowering", "Arms straight"],
     muscles: musclesOf({ biceps: 0.82, forearms: 0.4, frontDelt: 0.15 }, { abs: 0.12 }),
   },
+
+  // ---- More curls, then triceps extensions. No surface EMG study covers
+  // these five closely, so the peaks are estimates from the curls above and
+  // from general elbow-extension EMG: the biceps or triceps lead, the
+  // forearms grip, and whatever holds the upper arm still braces.
+
+  // Both hands on the horns: a hard squeeze, so the forearms work more
+  // than in a dumbbell curl. Estimates.
+  kbCurl: {
+    name: "Kettlebell curl",
+    rig: "body",
+    rigOptions: { pose: "kbCurl" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Curling", "Bell at the chest", "Lowering", "Arms straight"],
+    muscles: musclesOf({ biceps: 0.82, forearms: 0.5, frontDelt: 0.15 }, { abs: 0.12 }),
+  },
+  // The leg sets the weight: the foot pushes down into the towel (hip and
+  // knee extension against it), so the glutes and hamstrings of that leg
+  // brace. Only the towel side shows red in 3D. Estimates.
+  towelCurl: {
+    name: "Towel curl",
+    rig: "body",
+    rigOptions: { pose: "towelCurl", oneLeg: true },
+    cycleMs: 3400,
+    liftFirst: true,
+    phases: ["Curling", "Top", "Lowering", "Arms low"],
+    muscles: oneSide(
+      musclesOf({ biceps: 0.75, forearms: 0.55 }, { hamstrings: 0.3, glutes: 0.25, abs: 0.15 }),
+      ["hamstrings", "glutes"],
+    ),
+  },
+  // Arms overhead stretch the triceps' long head, so it works hard at the
+  // bottom; the shoulders and upper traps hold the arms up and the abs stop
+  // the back arching. Estimates.
+  overheadDbExtension: {
+    name: "Overhead triceps extension",
+    rig: "body",
+    rigOptions: { pose: "overheadDbExtension" },
+    cycleMs: 3200,
+    liftFirst: true,
+    phases: ["Straightening", "Arms straight", "Lowering", "Behind the head"],
+    muscles: musclesOf({ triceps: 0.85 }, { frontDelt: 0.25, traps: 0.22, abs: 0.25, forearms: 0.25 }),
+  },
+  // Lying down, the upper arms point up and a little back; the lats and
+  // the front shoulder keep them there. Estimates.
+  skullCrusher: {
+    name: "Skull crusher",
+    rig: "body",
+    rigOptions: { pose: "skullCrusher" },
+    cycleMs: 3200,
+    liftFirst: true,
+    phases: ["Straightening", "Arms straight", "Lowering", "Beside the head"],
+    muscles: musclesOf({ triceps: 0.88 }, { lats: 0.2, frontDelt: 0.15, forearms: 0.3, abs: 0.1 }),
+  },
+  // Elbows pinned to the sides: the lats hold them there. Estimates.
+  cablePushdown: {
+    name: "Triceps pushdown",
+    rig: "body",
+    rigOptions: { pose: "cablePushdown" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Pushing down", "Arms straight", "Letting it rise", "Forearms level"],
+    muscles: musclesOf({ triceps: 0.85 }, { lats: 0.22, abs: 0.2, forearms: 0.3 }),
+  },
 };
 
 // Which exercises have muscle data so far. New ones are added five a day,
@@ -1079,6 +1144,11 @@ export const BY_EXERCISE = {
   "barbell-curl": "barbellCurl",
   "band-curl": "bandCurl",
   "cable-curl": "cableCurl",
+  "kb-curl": "kbCurl",
+  "towel-curl": "towelCurl",
+  "overhead-db-extension": "overheadDbExtension",
+  "skull-crusher": "skullCrusher",
+  "cable-pushdown": "cablePushdown",
 };
 export const movementFor = exercise => MOVEMENTS[BY_EXERCISE[exercise?.id]] ?? null;
 

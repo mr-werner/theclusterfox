@@ -1755,6 +1755,12 @@
   stroke-linecap: round;
 }
 
+.lp-2d .lp-gear-towel line {
+  stroke: #d9d2c8;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
 .lp-2d .lp-gear-curlbar circle {
   fill: #5a504d;
 }

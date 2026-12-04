@@ -15,7 +15,7 @@ import { makeBody, bindBody } from '../anatomy3d/bodyRig.js';
 
 const pushup = MOVEMENTS.pushup;
 assert.equal(movementFor(exercisesById.get('push-up')), pushup);
-assert.equal(movementFor(exercisesById.get('kb-curl')), null, 'later batches wait for their own data');
+assert.equal(movementFor(exercisesById.get('band-pushdown')), null, 'later batches wait for their own data');
 
 // Every muscle belongs to a real LiftFox group and matches parts in the 3D model.
 const index = JSON.parse(fs.readFileSync(new URL('../../../../public/anatomy/index.json', import.meta.url)));
@@ -50,6 +50,8 @@ const rig = makePushup();
 const joints = restJoints();
 const upperLen = joints[0].shoulder.distanceTo(joints[0].elbow);
 const foreLen = joints[0].elbow.distanceTo(joints[0].wrist);
+// Shoulder to wrist with the elbow all but straight.
+const REACH_STRAIGHT = (upperLen + foreLen) * 0.95;
 let lastShoulderY = Infinity;
 for (const depth of [0, 0.5, 1]) {
   const pose = rig.pose(depth);
@@ -154,6 +156,7 @@ for (const depth of [0, 1]) {
     'lateral-raise': 'sideDelt', 'band-lateral-raise': 'sideDelt', 'cable-lateral-raise': 'sideDelt', 'rear-delt-fly': 'rearDelt', 'prone-y-raise': 'traps',
     'band-pull-apart': 'rearDelt', 'face-pull': 'rearDelt', 'db-fly': 'pecMajor', 'cable-fly': 'pecMajor', dips: 'pecMajor',
     'db-curl': 'biceps', 'hammer-curl': 'biceps', 'barbell-curl': 'biceps', 'band-curl': 'biceps', 'cable-curl': 'biceps',
+    'kb-curl': 'biceps', 'towel-curl': 'biceps', 'overhead-db-extension': 'triceps', 'skull-crusher': 'triceps', 'cable-pushdown': 'triceps',
   };
   for (const [id, leader] of Object.entries(batch)) {
     const movement = movementFor(exercisesById.get(id));
@@ -177,10 +180,10 @@ for (const depth of [0, 1]) {
     if (movement.rig !== 'body') continue;
     const r3 = makeBody(movement.rigOptions);
     const r2 = makeBody2d(movement.rigOptions);
-    const lying = /bridge|thrust|walkout|benchPress|floorPress|closeGrip|dbFly/i.test(key);
+    const lying = /bridge|thrust|walkout|benchPress|floorPress|closeGrip|dbFly|skullCrusher/i.test(key);
     const hanging = /pullUp|chinUp|deadHang/i.test(key);
     // Presses and pulls hold the body still and move the hands.
-    const handsMove = /Press|closeGrip|Ohp|Pulldown|dbRow|barbellRow|seatedCableRow|bandRow|kbRow|machineRow|Raise|Fly|PullApart|facePull|Curl/.test(key);
+    const handsMove = /Press|closeGrip|Ohp|Pulldown|dbRow|barbellRow|seatedCableRow|bandRow|kbRow|machineRow|Raise|Fly|PullApart|facePull|Curl|Extension|skullCrusher|Pushdown/.test(key);
     // Long but not lying down: framed by length, shoulders up off the floor.
     const reclined = ['dbRow', 'invertedRow', 'proneYRaise'].includes(key);
     const reps = [0, 0.25, 0.5, 0.75, 1].map(depth => ({ depth, rep: {} }));
@@ -202,7 +205,7 @@ for (const depth of [0, 1]) {
       // floor unless the move walks or jumps.
       const a2 = p.flat.legs[0].ankle;
       assert(Math.abs(p.ankles[0].y - a2[1]) < 0.01 && Math.abs(p.ankles[0].z - a2[0]) < 0.01, `${key}: ankle off its spot`);
-      if (!movement.jump && !hanging && !['hamstringWalkout', 'walkingLunge', 'farmerCarry', 'dips'].includes(key)) assert(p.ankles[0].distanceTo(firstAnkle) < 0.01, `${key}: the planted foot slides at ${depth}`);
+      if (!movement.jump && !hanging && !['hamstringWalkout', 'walkingLunge', 'farmerCarry', 'dips', 'towelCurl'].includes(key)) assert(p.ankles[0].distanceTo(firstAnkle) < 0.01, `${key}: the planted foot slides at ${depth}`);
       if (lying) assert(p.flat.shoulder[1] < 0.6, `${key}: shoulders should be down`);
       // 2D: every joint above the floor and inside the frame.
       const [vx, vy, vw, vh] = r2.view;
@@ -294,6 +297,45 @@ for (const depth of [0, 1]) {
     assert(lo.sides[0].elbow.distanceTo(hi.sides[0].elbow) < 0.06, `${key}: the elbow should stay by the side`);
     assert(hi.sides[0].wrist.y > lo.sides[0].wrist.y + 0.3, `${key}: the hands curl up`);
   }
+  // Batch 14. The kettlebell and towel curls keep the elbow still too; the
+  // towel's foot rises with the hands and only that leg braces; extensions
+  // hold the upper arm still while the forearm straightens.
+  for (const key of ['kbCurl', 'towelCurl']) {
+    const r3 = makeBody(MOVEMENTS[key].rigOptions);
+    const [lo, hi] = [r3.pose(0, {}), r3.pose(1, {})];
+    assert(lo.sides[0].elbow.distanceTo(hi.sides[0].elbow) < 0.06, `${key}: the elbow should stay by the side`);
+    assert(hi.sides[0].wrist.y > lo.sides[0].wrist.y + 0.25, `${key}: the hands curl up`);
+  }
+  {
+    const t3 = makeBody({ pose: 'towelCurl' });
+    const [lo, hi] = [t3.pose(0, {}), t3.pose(1, {})];
+    assert(hi.ankles[0].y > lo.ankles[0].y + 0.2, 'towel curl: the foot rises with the towel');
+    assert(lo.ankles[1].distanceTo(hi.ankles[1]) < 0.01, 'towel curl: the other foot stays down');
+    const ham = MOVEMENTS.towelCurl.muscles.find(m => m.id === 'hamstrings');
+    assert(ham.match.test('left biceps femoris') && !ham.match.test('right biceps femoris'), 'towel curl: towel leg only');
+    // Both towel ends run from the foot's loop to a hand.
+    for (const g of t3.pose(0.5, {}).gear) assert(g.kind === 'towel' && g.length > 0.2, 'towel curl: towel from foot to hand');
+  }
+  for (const key of ['overheadDbExtension', 'skullCrusher', 'cablePushdown']) {
+    const r3 = makeBody(MOVEMENTS[key].rigOptions);
+    const [lo, hi] = [r3.pose(0, {}), r3.pose(1, {})];
+    assert(lo.sides[0].elbow.distanceTo(hi.sides[0].elbow) < 0.07, `${key}: the upper arm should hold still`);
+    const bend = p => p.sides[0].shoulder.distanceTo(p.sides[0].wrist);
+    assert(bend(hi) > REACH_STRAIGHT && bend(lo) < bend(hi) - 0.12, `${key}: the arm straightens`);
+    assert(repFor(MOVEMENTS[key], MOVEMENTS[key].cycleMs * 0.2).pressing, `${key}: works as the arm straightens`);
+  }
+  {
+    // Overhead, the hands go behind the head and finish over it.
+    const o = makeBody({ pose: 'overheadDbExtension' });
+    const [lo, hi] = [o.pose(0, {}), o.pose(1, {})];
+    assert(hi.sides[0].wrist.y > hi.sides[0].shoulder.y + 0.4, 'overhead extension: arms straight up at the top');
+    assert(lo.sides[0].wrist.z < lo.sides[0].shoulder.z, 'overhead extension: hands behind at the bottom');
+    // The pushdown ends with the hands by the thighs; the skull crusher lowers toward the head.
+    const pd = makeBody({ pose: 'cablePushdown' }).pose(1, {});
+    assert(pd.sides[0].wrist.y < pd.hips[0].y + 0.05, 'pushdown: arms straight down at the bottom');
+    const sc = makeBody({ pose: 'skullCrusher' });
+    assert(sc.pose(0, {}).sides[0].wrist.y < sc.pose(1, {}).sides[0].wrist.y - 0.15, 'skull crusher: weights come down by the head');
+  }
   // Dips: hands stay on the bars while the shoulders drop; flys open wide.
   {
     const d3 = makeBody({ pose: 'dips' });
@@ -322,12 +364,13 @@ for (const depth of [0, 1]) {
   // Gripping hands hold the weight: dumbbells sit in the fists, a bar runs
   // from fist to fist, and the 2D elbow never crosses the arm's line.
   // Every exercise that holds a bar, weight or handle grips it, both hands
-  // (one-arm moves: the working hand). The goblet squat cups the bell instead.
+  // (one-arm moves: the working hand). The goblet squat and the overhead
+  // extension cup the dumbbell instead.
   for (const [key, m] of Object.entries(MOVEMENTS)) {
     if (m.rig !== 'body') continue;
     const flat = solveBodyFor(m.rigOptions.pose, 0.5, {});
     const holds = flat.gear.length > 0 || flat.props.some(p => p.size[0] < 0.05 && p.size[1] < 0.05);
-    if (!holds || key === 'gobletSquat') continue;
+    if (!holds || key === 'gobletSquat' || key === 'overheadDbExtension') continue;
     const hands = m.rigOptions.oneArm ? [0] : [0, 1];
     for (const side of hands) assert(flat.arms[side].thumb, `${key}: hand ${side} should grip`);
   }

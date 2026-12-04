@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Play, Search, Volume2, X } from "lucide-react";
 
-import { nouns, LEVELS, TOPICS, GENDER_NAME } from "../data/nouns";
+import { nouns, LEVELS, GENDER_NAME } from "../data/nouns";
+import { themes, themesOf } from "../model/themes";
 import { CASES, GENDER_RULES, MEANING_RULES, determiner, genderClue, nounForm } from "../model/grammar";
 import { fold, speak } from "../model/speech";
 import { KNOWN } from "../model/progress";
@@ -23,7 +24,7 @@ function Strength({ s }) {
   );
 }
 
-function WordCard({ noun, stat, onClose }) {
+function WordCard({ noun, stat, onClose, onTheme }) {
   const clue = genderClue(noun);
   const hasPlural = noun.gender === "pl" || noun.plural;
   return (
@@ -83,11 +84,23 @@ function WordCard({ noun, stat, onClose }) {
         </tbody>
       </table>
       <Strength s={stat?.s ?? 0} />
+      {onTheme && (
+        <p className="df-tw-also">
+          <span>Topics:</span>
+          {themesOf(noun.id).map(t => (
+            <button key={t.id} type="button" onClick={() => onTheme(t.id)}>
+              {t.icon} {t.en}
+            </button>
+          ))}
+        </p>
+      )}
     </div>
   );
 }
 
-export default function WordsTab({ data, onPractice }) {
+const inTheme = new Map(themes.map(t => [t.id, new Set(t.groups.flatMap(g => g.nounIds))]));
+
+export default function WordsTab({ data, onPractice, onTheme }) {
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState("all");
   const [topic, setTopic] = useState("all");
@@ -99,7 +112,7 @@ export default function WordsTab({ data, onPractice }) {
     const q = fold(query.trim().replace(/^(der|die|das)\s+/i, ""));
     return nouns
       .filter(n => level === "all" || n.level === level)
-      .filter(n => topic === "all" || n.topic === topic)
+      .filter(n => topic === "all" || inTheme.get(topic)?.has(n.id))
       .filter(n => !q || fold(n.de).includes(q) || fold(n.en).includes(q) || (n.plural && fold(n.plural).includes(q)))
       .sort((a, b) => {
         if (q) {
@@ -114,7 +127,7 @@ export default function WordsTab({ data, onPractice }) {
   const byGender = g => list.filter(n => n.gender === g || (g === "f" && n.gender === "pl"));
   const known = list.filter(n => (data.words[n.id]?.s ?? 0) >= KNOWN).length;
   const openNoun = open ? nouns.find(n => n.id === open) : null;
-  const filterLabel = [level !== "all" ? level : null, topic !== "all" ? TOPICS.find(t => t.id === topic)?.name : null].filter(Boolean).join(", ");
+  const filterLabel = [level !== "all" ? level : null, topic !== "all" ? themes.find(t => t.id === topic)?.en : null].filter(Boolean).join(", ");
 
   return (
     <div className="df-words">
@@ -132,8 +145,8 @@ export default function WordsTab({ data, onPractice }) {
           </select>
           <select value={topic} onChange={e => setTopic(e.target.value)} aria-label="Topic">
             <option value="all">All topics</option>
-            {TOPICS.map(t => (
-              <option key={t.id} value={t.id}>{t.name}</option>
+            {themes.map(t => (
+              <option key={t.id} value={t.id}>{t.en}</option>
             ))}
           </select>
           <button
@@ -185,7 +198,7 @@ export default function WordsTab({ data, onPractice }) {
         </section>
       )}
 
-      {openNoun && <WordCard noun={openNoun} stat={data.words[openNoun.id]} onClose={() => setOpen(null)} />}
+      {openNoun && <WordCard noun={openNoun} stat={data.words[openNoun.id]} onClose={() => setOpen(null)} onTheme={onTheme} />}
 
       <section className={`df-gender-cols ${show !== "all" ? "is-single" : ""}`}>
         {COLUMNS.filter(c => show === "all" || show === c.id).map(c => {

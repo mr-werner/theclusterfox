@@ -18,6 +18,7 @@ const RAW = `
 Mann|m|Männer|man|A1|p|people
 Frau|f|Frauen|woman; wife; Mrs.|A1|p|people
 Kind|n|Kinder|child|A1|p|family
+Familie|f|Familien|family|A1|p|family
 Junge|mw|Jungen|boy|A1|p|people|Jungen
 Mädchen|n|Mädchen|girl|A1|p|people
 Vater|m|Väter|father|A1|p|family
@@ -573,6 +574,358 @@ Grundlage|f|Grundlagen|basis|C1|x|society
 Bewusstsein|n|-|awareness; consciousness|C1|x|society
 Erkenntnis|f|Erkenntnisse|insight; finding|C1|x|society
 Verzicht|m|Verzichte|doing without|C1|x|society
+
+Viertel|n|Viertel|quarter|A1|x|time
+Mitternacht|f|-|midnight|A2|e|time
+Wecker|m|Wecker|alarm clock|A2|t|time
+Armbanduhr|f|Armbanduhren|wristwatch|A2|t|time
+Dienstag|m|Dienstage|Tuesday|A1|x|time
+Mittwoch|m|Mittwoche|Wednesday|A1|x|time
+Donnerstag|m|Donnerstage|Thursday|A1|x|time
+Freitag|m|Freitage|Friday|A1|x|time
+Samstag|m|Samstage|Saturday|A1|x|time
+Sonntag|m|Sonntage|Sunday|A1|x|time
+Werktag|m|Werktage|working day|B1|x|time
+Feiertag|m|Feiertage|public holiday|A2|e|time
+Februar|m|Februare|February|A1|x|time
+März|m|Märze|March|A1|x|time
+April|m|Aprile|April|A1|x|time
+Mai|m|Maie|May|A1|x|time
+Juni|m|Junis|June|A1|x|time
+Juli|m|Julis|July|A1|x|time
+August|m|Auguste|August|A1|x|time
+September|m|September|September|A1|x|time
+Oktober|m|Oktober|October|A1|x|time
+November|m|November|November|A1|x|time
+Dezember|m|Dezember|December|A1|x|time
+Kalender|m|Kalender|calendar|A1|t|time
+Jahreszeit|f|Jahreszeiten|season|A1|x|time
+Jahrzehnt|n|Jahrzehnte|decade|B1|x|time
+Ostern|n|-|Easter|A1|e|time
+Silvester|n|-|New Year's Eve|A2|e|time
+Ofen|m|Öfen|oven|A2|t|home
+Spüle|f|Spülen|kitchen sink|B1|t|home
+Spülmaschine|f|Spülmaschinen|dishwasher|A2|t|home
+Mikrowelle|f|Mikrowellen|microwave|A2|t|home
+Wasserkocher|m|Wasserkocher|kettle|B1|t|home
+Topf|m|Töpfe|pot; saucepan|A2|t|home
+Pfanne|f|Pfannen|frying pan|A2|t|home
+Schüssel|f|Schüsseln|bowl|A2|t|home
+Toaster|m|Toaster|toaster|A2|t|home
+Kaffeemaschine|f|Kaffeemaschinen|coffee machine|A2|t|home
+Schublade|f|Schubladen|drawer|B1|t|home
+Mülleimer|m|Mülleimer|trash can|A2|t|home
+Sessel|m|Sessel|armchair|A2|t|home
+Vorhang|m|Vorhänge|curtain|B1|t|home
+Pflanze|f|Pflanzen|plant|A2|t|nature
+Kamin|m|Kamine|fireplace|B1|t|home
+Kiste|f|Kisten|box; crate|A2|t|things
+Fernbedienung|f|Fernbedienungen|remote control|B1|t|home
+Kommode|f|Kommoden|chest of drawers|B1|t|home
+Nachttisch|m|Nachttische|bedside table|B1|t|home
+Kleiderschrank|m|Kleiderschränke|wardrobe|A2|t|home
+Kleiderbügel|m|Kleiderbügel|coat hanger|B1|t|home
+Bettdecke|f|Bettdecken|duvet; comforter|A2|t|home
+Matratze|f|Matratzen|mattress|B1|t|home
+Badewanne|f|Badewannen|bathtub|A2|t|home
+Toilette|f|Toiletten|toilet|A1|t|home
+Waschbecken|n|Waschbecken|washbasin; sink|A2|t|home
+Seife|f|Seifen|soap|A2|t|home
+Zahnbürste|f|Zahnbürsten|toothbrush|A2|t|home
+Zahnpasta|f|Zahnpasten|toothpaste|A2|t|home
+Shampoo|n|Shampoos|shampoo|A2|t|home
+Kamm|m|Kämme|comb|A2|t|home
+Toilettenpapier|n|-|toilet paper|A2|t|home
+Wasserhahn|m|Wasserhähne|tap; faucet|B1|t|home
+Föhn|m|Föhne|hair dryer|B1|t|home
+Garage|f|Garagen|garage|A2|l|home
+Flur|m|Flure|hallway|A2|l|home
+Klingel|f|Klingeln|doorbell|B1|t|home
+Briefkasten|m|Briefkästen|mailbox|A2|t|home
+Zaun|m|Zäune|fence|B1|t|home
+Schornstein|m|Schornsteine|chimney|B1|t|home
+Stockwerk|n|Stockwerke|floor; story|A2|l|home
+Lippe|f|Lippen|lip|A2|b|body
+Zunge|f|Zungen|tongue|B1|b|body
+Stirn|f|Stirnen|forehead|B1|b|body
+Wange|f|Wangen|cheek|B1|b|body
+Kinn|n|Kinne|chin|B1|b|body
+Augenbraue|f|Augenbrauen|eyebrow|B1|b|body
+Bart|m|Bärte|beard|A2|b|body
+Ellbogen|m|Ellbogen|elbow|B1|b|body
+Daumen|m|Daumen|thumb|B1|b|body
+Brust|f|Brüste|chest; breast|B1|b|body
+Hüfte|f|Hüften|hip|B1|b|body
+Fingernagel|m|Fingernägel|fingernail|B1|b|body
+Herz|n|Herzen|heart|A2|b|body
+Gehirn|n|Gehirne|brain|B1|b|body
+Knochen|m|Knochen|bone|B1|b|body
+Muskel|m|Muskeln|muscle|B1|b|body
+Leber|f|Lebern|liver|B2|b|body
+Niere|f|Nieren|kidney|B2|b|body
+Darm|m|Därme|intestine; gut|B2|b|body
+Pflaster|n|Pflaster|sticking plaster; band-aid|A2|t|health
+Husten|m|-|cough|A2|x|health
+Schnupfen|m|-|runny nose; head cold|A2|x|health
+Rezept|n|Rezepte|prescription; recipe|B1|t|health
+Krankenwagen|m|Krankenwagen|ambulance|A2|t|health
+Spritze|f|Spritzen|injection; syringe|B1|t|health
+Thermometer|n|Thermometer|thermometer|B1|t|health
+Klassenzimmer|n|Klassenzimmer|classroom|A2|l|school
+Schülerin|f|Schülerinnen|pupil (female)|A1|p|school
+Radiergummi|m|Radiergummis|eraser|A1|t|school
+Lineal|n|Lineale|ruler|A2|t|school
+Spitzer|m|Spitzer|pencil sharpener|A2|t|school
+Kleber|m|Kleber|glue|A2|t|school
+Schultasche|f|Schultaschen|school bag|A1|t|school
+Taschenrechner|m|Taschenrechner|calculator|A2|t|school
+Kreide|f|Kreiden|chalk|A2|t|school
+Landkarte|f|Landkarten|map|A2|t|school
+Buntstift|m|Buntstifte|colored pencil|A1|t|school
+Mathe|f|-|math (school subject)|A1|x|school
+Erdkunde|f|-|geography (school subject)|A2|x|school
+Biologie|f|-|biology|A2|x|school
+Physik|f|-|physics|A2|x|school
+Chemie|f|-|chemistry|A2|x|school
+Stundenplan|m|Stundenpläne|timetable|A2|t|school
+Schreibtisch|m|Schreibtische|desk|A2|t|work
+Ordner|m|Ordner|binder; folder|B1|t|work
+Büroklammer|f|Büroklammern|paper clip|B1|t|work
+Locher|m|Locher|hole punch|B1|t|work
+Ingenieur|m|Ingenieure|engineer|A2|p|work
+Ingenieurin|f|Ingenieurinnen|engineer (female)|A2|p|work
+Pilot|mw|Piloten|pilot|A2|p|flying|Piloten
+Pilotin|f|Pilotinnen|pilot (female)|A2|p|flying
+Mechaniker|m|Mechaniker|mechanic|B1|p|work
+Krankenpfleger|m|Krankenpfleger|nurse (male)|B1|p|health
+Koch|m|Köche|cook; chef|A2|p|work
+Köchin|f|Köchinnen|cook; chef (female)|A2|p|work
+Friseur|m|Friseure|hairdresser|A2|p|work
+Feuerwehrmann|m|Feuerwehrleute|firefighter|A2|p|work
+Programmierer|m|Programmierer|programmer|B1|p|work
+Elektriker|m|Elektriker|electrician|B1|p|work
+Handwerker|m|Handwerker|tradesperson|B1|p|work
+Anwalt|m|Anwälte|lawyer|B1|p|work
+Bauarbeiter|m|Bauarbeiter|construction worker|A2|p|work
+Vorstellungsgespräch|n|Vorstellungsgespräche|job interview|B1|e|work
+Feierabend|m|Feierabende|end of the workday|A2|e|work
+Überstunde|f|Überstunden|hour of overtime|B1|x|work
+Werkstatt|f|Werkstätten|workshop|B1|l|engineering
+Hammer|m|Hämmer|hammer|A2|t|engineering
+Schraubenzieher|m|Schraubenzieher|screwdriver|B1|t|engineering
+Schraube|f|Schrauben|screw; bolt|B1|t|engineering
+Schraubenmutter|f|Schraubenmuttern|nut (for a bolt)|B2|t|engineering
+Nagel|m|Nägel|nail|B1|t|engineering
+Zange|f|Zangen|pliers|B1|t|engineering
+Säge|f|Sägen|saw|B1|t|engineering
+Bohrmaschine|f|Bohrmaschinen|power drill|B1|t|engineering
+Schraubenschlüssel|m|Schraubenschlüssel|wrench; spanner|B1|t|engineering
+Maßband|n|Maßbänder|tape measure|B1|t|engineering
+Wasserwaage|f|Wasserwaagen|spirit level|B2|t|engineering
+Feile|f|Feilen|file (tool)|B2|t|engineering
+Schraubstock|m|Schraubstöcke|vise|B2|t|engineering
+Leiter|f|Leitern|ladder|A2|t|engineering
+Werkzeugkasten|m|Werkzeugkästen|toolbox|B1|t|engineering
+Geodreieck|n|Geodreiecke|set square (protractor triangle)|B1|t|school
+Magnet|m|Magnete|magnet|B1|t|engineering
+Haken|m|Haken|hook|B1|t|engineering
+Kette|f|Ketten|chain; necklace|B1|t|engineering
+Batterie|f|Batterien|battery|A2|t|engineering
+Stecker|m|Stecker|plug|B1|t|engineering
+Maschine|f|Maschinen|machine|A2|t|engineering
+Motor|m|Motoren|engine; motor|A2|t|engineering
+Zahnrad|n|Zahnräder|gear; cog|B2|t|engineering
+Welle|f|Wellen|shaft; wave|B2|t|engineering
+Lager|n|Lager|bearing; warehouse|B2|t|engineering
+Feder|f|Federn|spring; feather|B2|t|engineering
+Ventil|n|Ventile|valve|B2|t|engineering
+Pumpe|f|Pumpen|pump|B1|t|engineering
+Kolben|m|Kolben|piston|C1|t|engineering
+Getriebe|n|Getriebe|gearbox; transmission|B2|t|engineering
+Rohr|n|Rohre|pipe; tube|B1|t|engineering
+Kabel|n|Kabel|cable|B1|t|engineering
+Schalter|m|Schalter|switch; counter|B1|t|engineering
+Sensor|m|Sensoren|sensor|B2|t|engineering
+Gehäuse|n|Gehäuse|housing; casing|B2|t|engineering
+Dichtung|f|Dichtungen|seal; gasket|C1|t|engineering
+Bauteil|n|Bauteile|component; part|B2|t|engineering
+Achse|f|Achsen|axle; axis|B2|t|engineering
+Stahl|m|Stähle|steel|B1|t|engineering
+Eisen|n|-|iron|B1|t|engineering
+Aluminium|n|-|aluminum|B1|t|engineering
+Kupfer|n|-|copper|B1|t|engineering
+Holz|n|Hölzer|wood|A2|t|engineering
+Kunststoff|m|Kunststoffe|plastic|B1|t|engineering
+Beton|m|-|concrete|B1|t|engineering
+Gummi|m|Gummis|rubber; elastic band|B1|t|engineering
+Metall|n|Metalle|metal|A2|t|engineering
+Gewicht|n|Gewichte|weight|A2|x|engineering
+Länge|f|Längen|length|A2|x|engineering
+Breite|f|Breiten|width|A2|x|engineering
+Höhe|f|Höhen|height; altitude|A2|x|engineering
+Durchmesser|m|Durchmesser|diameter|B2|x|engineering
+Druck|m|Drücke|pressure; print|B1|x|engineering
+Kraft|f|Kräfte|force; strength|B1|x|engineering
+Spannung|f|Spannungen|voltage; stress; tension|B2|x|engineering
+Strom|m|Ströme|electricity; current; stream|A2|x|engineering
+Temperatur|f|Temperaturen|temperature|A2|x|nature
+Geschwindigkeit|f|Geschwindigkeiten|speed|B1|x|engineering
+Messung|f|Messungen|measurement|B2|x|engineering
+Toleranz|f|Toleranzen|tolerance|C1|x|engineering
+Maß|n|Maße|dimension; measure|B1|x|engineering
+Zeichnung|f|Zeichnungen|drawing|B1|t|engineering
+Entwurf|m|Entwürfe|design; draft|B2|x|engineering
+Berechnung|f|Berechnungen|calculation|B2|x|engineering
+Prototyp|mw|Prototypen|prototype|B2|t|engineering|Prototypen
+Qualität|f|Qualitäten|quality|B1|x|engineering
+Fertigung|f|Fertigungen|manufacturing; production|C1|x|engineering
+Norm|f|Normen|standard (norm)|C1|x|engineering
+Festigkeit|f|Festigkeiten|strength (of a material)|C1|x|engineering
+Ladekabel|n|Ladekabel|charging cable|B1|t|tech
+App|f|Apps|app|A1|t|tech
+Webseite|f|Webseiten|website|A2|t|tech
+Rumpf|m|Rümpfe|fuselage; torso|C1|t|flying
+Tragfläche|f|Tragflächen|wing (of a plane)|B2|t|flying
+Flügel|m|Flügel|wing|B1|t|flying
+Triebwerk|n|Triebwerke|jet engine|B2|t|flying
+Propeller|m|Propeller|propeller|B2|t|flying
+Cockpit|n|Cockpits|cockpit|B1|l|flying
+Fahrwerk|n|Fahrwerke|landing gear; undercarriage|C1|t|flying
+Leitwerk|n|Leitwerke|tail (of a plane)|C1|t|flying
+Seitenruder|n|Seitenruder|rudder|C1|t|flying
+Höhenruder|n|Höhenruder|elevator (control surface)|C1|t|flying
+Querruder|n|Querruder|aileron|C1|t|flying
+Landeklappe|f|Landeklappen|flap|C1|t|flying
+Bug|m|Buge|nose (of a plane); bow (of a ship)|C1|t|flying
+Heck|n|Hecks|tail; rear|B2|t|flying
+Tank|m|Tanks|tank|B1|t|flying
+Kopilot|mw|Kopiloten|co-pilot|B2|p|flying|Kopiloten
+Steuerhorn|n|Steuerhörner|control yoke|C1|t|flying
+Schubhebel|m|Schubhebel|throttle (lever)|C1|t|flying
+Pedal|n|Pedale|pedal|B1|t|flying
+Instrument|n|Instrumente|instrument|B1|t|flying
+Höhenmesser|m|Höhenmesser|altimeter|C1|t|flying
+Fahrtmesser|m|Fahrtmesser|airspeed indicator|C1|t|flying
+Kompass|m|Kompasse|compass|B1|t|flying
+Horizont|m|Horizonte|horizon|B1|x|flying
+Variometer|n|Variometer|vertical speed indicator|C1|t|flying
+Funkgerät|n|Funkgeräte|radio (set)|B2|t|flying
+Kopfhörer|m|Kopfhörer|headphones; headset|A2|t|flying
+Checkliste|f|Checklisten|checklist|B1|t|flying
+Gurt|m|Gurte|seat belt; strap|B1|t|flying
+Startbahn|f|Startbahnen|runway (for takeoff)|B2|l|flying
+Landebahn|f|Landebahnen|runway (for landing)|B2|l|flying
+Rollbahn|f|Rollbahnen|taxiway|C1|l|flying
+Tower|m|Tower|control tower|B2|l|flying
+Fluglotse|mw|Fluglotsen|air traffic controller|C1|p|flying|Fluglotsen
+Hangar|m|Hangars|hangar|B2|l|flying
+Windsack|m|Windsäcke|windsock|C1|t|flying
+Gate|n|Gates|gate (at the airport)|A2|l|flying
+Abflug|m|Abflüge|departure (flight)|A2|e|flying
+Ankunft|f|Ankünfte|arrival|A2|e|flying
+Flug|m|Flüge|flight|A1|e|flying
+Start|m|Starts|takeoff; start|A2|e|flying
+Landung|f|Landungen|landing|B1|e|flying
+Sicht|f|-|visibility; view|B2|x|flying
+Funk|m|-|radio (communication)|B2|x|flying
+Treibstoff|m|Treibstoffe|fuel|B2|t|flying
+Passagier|m|Passagiere|passenger|A2|p|flying
+Flugbegleiter|m|Flugbegleiter|flight attendant|B1|p|flying
+Bordkarte|f|Bordkarten|boarding pass|A2|t|flying
+Sitz|m|Sitze|seat|A2|t|flying
+Kohle|f|-|money (slang); coal|B1|x|slang
+Kumpel|m|Kumpel|buddy; mate|A2|p|slang
+Klamotten|pl|Klamotten|clothes (casual)|A2|t|slang
+Glotze|f|Glotzen|TV, the box (slang)|B2|t|slang
+Karre|f|Karren|car, old banger (slang); cart|B2|t|slang
+Bulle|mw|Bullen|cop (rude slang); bull|B2|p|slang|Bullen
+Quatsch|m|-|nonsense|A2|x|slang
+Kater|m|Kater|hangover; tomcat|B1|x|slang
+Zoff|m|-|trouble; a row|B2|x|slang
+Bude|f|Buden|pad, place (your flat); stall|B2|l|slang
+Kippe|f|Kippen|cigarette; butt (slang)|B2|t|slang
+Hügel|m|Hügel|hill|A2|l|nature
+Tal|n|Täler|valley|B1|l|nature
+Bach|m|Bäche|stream; brook|B1|l|nature
+Küste|f|Küsten|coast|B1|l|nature
+Wüste|f|Wüsten|desert|B1|l|nature
+Höhle|f|Höhlen|cave|B1|l|nature
+Wasserfall|m|Wasserfälle|waterfall|B1|l|nature
+Blatt|n|Blätter|leaf; sheet (of paper)|A2|t|nature
+Ast|m|Äste|branch|B1|t|nature
+Wurzel|f|Wurzeln|root|B1|t|nature
+Busch|m|Büsche|bush|B1|t|nature
+Pilz|m|Pilze|mushroom|A2|f|nature
+Rose|f|Rosen|rose|A2|t|nature
+Tanne|f|Tannen|fir tree|B1|t|nature
+Sonnenblume|f|Sonnenblumen|sunflower|A2|t|nature
+Sand|m|-|sand|A2|t|nature
+Planet|mw|Planeten|planet|B1|l|nature|Planeten
+Vulkan|m|Vulkane|volcano|B1|l|nature
+Blitz|m|Blitze|lightning; flash|B1|x|nature
+Donner|m|-|thunder|B1|x|nature
+Nebel|m|Nebel|fog|A2|x|nature
+Regenbogen|m|Regenbögen|rainbow|A2|x|nature
+Sturm|m|Stürme|storm|A2|x|nature
+Hagel|m|-|hail|B1|x|nature
+Glatteis|n|-|black ice|B2|x|nature
+Frost|m|Fröste|frost|B1|x|nature
+Hitze|f|-|heat|A2|x|nature
+Kälte|f|-|cold (the cold)|A2|x|nature
+Grad|n|Grad|degree|A2|x|nature
+Wetterbericht|m|Wetterberichte|weather forecast|A2|x|nature
+Regenschirm|m|Regenschirme|umbrella|A2|t|nature
+Hahn|m|Hähne|rooster; tap|A2|a|animals
+Ziege|f|Ziegen|goat|A2|a|animals
+Gans|f|Gänse|goose|A2|a|animals
+Esel|m|Esel|donkey|B1|a|animals
+Kaninchen|n|Kaninchen|rabbit|A2|a|animals
+Hamster|m|Hamster|hamster|A2|a|animals
+Meerschweinchen|n|Meerschweinchen|guinea pig|B1|a|animals
+Haustier|n|Haustiere|pet|A2|a|animals
+Stall|m|Ställe|stable; barn|B1|l|animals
+Bauernhof|m|Bauernhöfe|farm|A2|l|animals
+Tiger|m|Tiger|tiger|A2|a|animals
+Giraffe|f|Giraffen|giraffe|A2|a|animals
+Zebra|n|Zebras|zebra|A2|a|animals
+Krokodil|n|Krokodile|crocodile|A2|a|animals
+Reh|n|Rehe|roe deer|B1|a|animals
+Hirsch|m|Hirsche|stag; deer|B1|a|animals
+Eichhörnchen|n|Eichhörnchen|squirrel|B1|a|animals
+Igel|m|Igel|hedgehog|B1|a|animals
+Eule|f|Eulen|owl|B1|a|animals
+Adler|m|Adler|eagle|B1|a|animals
+Wal|m|Wale|whale|A2|a|animals
+Delfin|m|Delfine|dolphin|A2|a|animals
+Hai|m|Haie|shark|A2|a|animals
+Pinguin|m|Pinguine|penguin|A2|a|animals
+Ameise|f|Ameisen|ant|B1|a|animals
+Fliege|f|Fliegen|fly|A2|a|animals
+Mücke|f|Mücken|mosquito|B1|a|animals
+Schmetterling|m|Schmetterlinge|butterfly|A2|a|animals
+Käfer|m|Käfer|beetle; bug|B1|a|animals
+Schnecke|f|Schnecken|snail|B1|a|animals
+Wurm|m|Würmer|worm|B1|a|animals
+Marienkäfer|m|Marienkäfer|ladybug|B1|a|animals
+Gurke|f|Gurken|cucumber|A2|f|food
+Karotte|f|Karotten|carrot|A2|f|food
+Paprika|f|Paprikas|bell pepper|A2|f|food
+Birne|f|Birnen|pear; light bulb|A2|f|food
+Traube|f|Trauben|grape|A2|f|food
+Kirsche|f|Kirschen|cherry|A2|f|food
+Ananas|f|Ananas|pineapple|A2|f|food
+Brezel|f|Brezeln|pretzel|A2|f|food
+Joghurt|m|Joghurts|yogurt|A1|f|food
+Müsli|n|Müslis|muesli; cereal|A1|f|food
+Pommes|pl|Pommes|fries|A1|f|food
+Speisekarte|f|Speisekarten|menu|A2|t|food
+Trinkgeld|n|Trinkgelder|tip (for service)|B1|x|food
+Stiefel|m|Stiefel|boot|A2|t|clothes
+Bluse|f|Blusen|blouse|A2|t|clothes
+Krawatte|f|Krawatten|tie|B1|t|clothes
+Turnschuh|m|Turnschuhe|sneaker|A2|t|clothes
+Schlafanzug|m|Schlafanzüge|pajamas|A2|t|clothes
+Ring|m|Ringe|ring|A2|t|clothes
 `;
 
 export const GENDERS = ["m", "f", "n", "pl"];
@@ -600,10 +953,13 @@ export const TOPICS = [
   { id: "time", name: "Time" },
   { id: "feelings", name: "Feelings & life" },
   { id: "society", name: "Society & ideas" },
+  { id: "engineering", name: "Engineering" },
+  { id: "flying", name: "Flying" },
+  { id: "slang", name: "Slang" },
 ];
 
 // Genitives that don't follow -s / -es.
-export const GEN_OVERRIDES = { Bus: "Busses" };
+export const GEN_OVERRIDES = { Bus: "Busses", Herz: "Herzens" };
 
 function parse(line) {
   const [de, g, pl, en, level, kind, topic, oblique, gen] = line.split("|").map(s => s.trim());

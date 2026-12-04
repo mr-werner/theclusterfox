@@ -1,4 +1,4 @@
-// DeutschFox's word list: German nouns with their gender, plural and
+// DeutschFuchs's word list: German nouns with their gender, plural and
 // meaning, sorted into CEFR levels and topics.
 //
 // One line per noun: German | gender | plural | English | level | kind | topic

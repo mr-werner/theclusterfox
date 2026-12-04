@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { ArrowLeft, Check, ClipboardCheck, Dumbbell, Volume2 } from "lucide-react";
 
 import { LEVELS, unitsById, unitsByLevel, PASS_SCORE, CHECK_LENGTH } from "../data/path";
-import { drillQuestion, pick, unitCheck } from "../model/drills";
+import { unitCheck, unitPractice } from "../model/drills";
 import { speak } from "../model/speech";
 import Quiz from "./Quiz";
 
@@ -22,8 +22,10 @@ function UnitView({ unit, store, today, onBack }) {
   const index = unitsByLevel[unit.level].indexOf(unit) + 1;
 
   const makePractice = useMemo(() => {
-    const drills = unit.drills.map(d => ({ maxLevel: unit.level, ...d }));
-    return () => drillQuestion(pick(drills), Math.random, data.words);
+    return () => {
+      const q = unitPractice(unit, Math.random, data.words);
+      return q && { ...q, tool: `unit:${unit.id}` };
+    };
     // A new practice set per unit; words weights are read once per start.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unit.id, mode]);
@@ -33,8 +35,9 @@ function UnitView({ unit, store, today, onBack }) {
       <Quiz
         items={checkItems}
         title={`${unit.level} · Unit check`}
+        level={unit.level}
         subtitle={unit.title}
-        prefs={data.prefs}
+       
         passScore={Math.ceil(checkItems.length * (PASS_SCORE / CHECK_LENGTH))}
         onAnswer={(q, ok) => store.answer(q, ok, today)}
         onDone={(score, total) => store.finishUnit(unit.id, score, total, today)}
@@ -43,7 +46,7 @@ function UnitView({ unit, store, today, onBack }) {
     );
   }
   if (mode === "practice") {
-    return <Quiz make={makePractice} title={`${unit.level} · Practice`} subtitle={unit.title} prefs={data.prefs} onAnswer={(q, ok) => store.answer(q, ok, today)} onExit={() => setMode(null)} />;
+    return <Quiz make={makePractice} level={unit.level} title={`${unit.level} · Practice`} subtitle={unit.title} onAnswer={(q, ok) => store.answer(q, ok, today)} onExit={() => setMode(null)} />;
   }
 
   return (
@@ -73,11 +76,9 @@ function UnitView({ unit, store, today, onBack }) {
           >
             <ClipboardCheck size={16} aria-hidden="true" /> Take the check ({CHECK_LENGTH} questions)
           </button>
-          {unit.drills.length > 0 && (
-            <button type="button" className="df-btn" onClick={() => setMode("practice")}>
-              <Dumbbell size={16} aria-hidden="true" /> Endless practice
-            </button>
-          )}
+          <button type="button" className="df-btn" onClick={() => setMode("practice")}>
+            <Dumbbell size={16} aria-hidden="true" /> Endless practice
+          </button>
         </div>
       </header>
 

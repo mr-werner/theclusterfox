@@ -67,7 +67,7 @@ const StudyPage = lazy(() => import("./features/study/StudyPage"));
 const FishbowlPage = lazy(() => import("./features/fishbowl/FishbowlPage"));
 // CribFox is the two-phone baby monitor; it loads on demand too.
 const CribPage = lazy(() => import("./features/crib/CribPage"));
-// DeutschFox carries its word list, path and drills, so it loads on demand too.
+// DeutschFuchs carries its word list, path and drills, so it loads on demand too.
 const DeutschPage = lazy(() => import("./features/deutsch/DeutschPage"));
 
 // PilotFox used to be FlyFox at /fly; old links (and saved planner items)

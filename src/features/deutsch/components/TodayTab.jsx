@@ -1,4 +1,4 @@
-import { ArrowRight, Flame, Headphones, Shapes, Sparkles, Target } from "lucide-react";
+import { ArrowRight, Flame, Headphones, Mic, PenLine, Puzzle, Shapes, Sparkles, Target } from "lucide-react";
 
 import { CASES } from "../model/grammar";
 import { accuracy, streak } from "../state/deutschStore";
@@ -55,7 +55,7 @@ function lastDays(days, today, n = 21) {
   return out;
 }
 
-export default function TodayTab({ data, today, onOpenUnit, onOpenLevel, onPractice, onGo }) {
+export default function TodayTab({ data, today, onOpenUnit, onOpenLevel, onPractice, onGo, onTool }) {
   const progress = levelProgress(data);
   const level = currentLevel(progress);
   const unit = nextUnit(data);
@@ -150,7 +150,33 @@ export default function TodayTab({ data, today, onOpenUnit, onOpenLevel, onPract
             <small>der, die or das? Missed words come back</small>
           </span>
         </button>
+        <button type="button" className="df-quick-btn" onClick={() => onTool("order", level.id)}>
+          <Puzzle size={20} aria-hidden="true" />
+          <span>
+            <b>Satzbau</b>
+            <small>Build {level.id} sentences: word order</small>
+          </span>
+        </button>
+        <button type="button" className="df-quick-btn" onClick={() => onTool("speak-say", level.id)}>
+          <Mic size={20} aria-hidden="true" />
+          <span>
+            <b>Say it in German</b>
+            <small>English in, spoken German out</small>
+          </span>
+        </button>
+        <button type="button" className="df-quick-btn" onClick={() => onTool("write", level.id)}>
+          <PenLine size={20} aria-hidden="true" />
+          <span>
+            <b>Write it</b>
+            <small>Type the German, checked word by word</small>
+          </span>
+        </button>
       </section>
+      <p className="df-more-tools">
+        <button type="button" className="df-link" onClick={() => onGo("ueben")}>
+          See all exercises →
+        </button>
+      </p>
 
       <section className="df-card">
         <div className="df-section-head">

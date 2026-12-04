@@ -1,4 +1,4 @@
-// Everything DeutschFox remembers: which Language Transfer track you're on,
+// Everything DeutschFuchs remembers: which Language Transfer track you're on,
 // unit check results, daily practice counts, accuracy per skill and how
 // well you know each noun. Saved in this browser and, when signed in, to
 // the ClusterFox account (table deutsch_user_data).
@@ -8,8 +8,10 @@ import { unitsById } from "../data/path.js";
 import { nounsById } from "../data/nouns.js";
 
 export const STORAGE_KEY = "deutschfox-data-v1";
-export const SKILLS = ["nom", "akk", "dat", "gen", "gender", "adj", "rel", "prep", "verb", "sound", "phrase", "quiz"];
+export const SKILLS = ["nom", "akk", "dat", "gen", "gender", "adj", "rel", "prep", "verb", "sound", "phrase", "quiz", "order", "write", "listen", "speak", "read"];
 const MAX_DAYS = 400;
+const MAX_TOOLS = 300;
+const TOOL_ID = /^[a-z0-9:_-]{1,80}$/;
 
 export function emptyData() {
   return {
@@ -19,7 +21,8 @@ export function emptyData() {
     days: {},
     skills: {},
     words: {},
-    prefs: { goal: 30, speak: true, autoNext: true },
+    tools: {},
+    prefs: { goal: 30, speak: true, rapid: false },
     updatedAt: null,
   };
 }
@@ -62,6 +65,13 @@ export function normalizeData(raw) {
     }
   }
 
+  const tools = {};
+  if (isObject(raw.tools)) {
+    const entries = Object.entries(raw.tools).filter(([id, t]) => TOOL_ID.test(id) && isObject(t));
+    entries.sort((a, b) => String(b[1].d ?? "").localeCompare(String(a[1].d ?? "")));
+    for (const [id, t] of entries.slice(0, MAX_TOOLS)) tools[id] = { n: count(t.n), ok: count(t.ok), d: isDay(t.d) ? t.d : null };
+  }
+
   const prefs = isObject(raw.prefs) ? raw.prefs : {};
   return {
     ...base,
@@ -70,10 +80,11 @@ export function normalizeData(raw) {
     days,
     skills,
     words,
+    tools,
     prefs: {
       goal: [10, 20, 30, 50, 80].includes(prefs.goal) ? prefs.goal : 30,
       speak: prefs.speak !== false,
-      autoNext: prefs.autoNext !== false,
+      rapid: prefs.rapid === true,
     },
     updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : null,
   };
@@ -90,6 +101,10 @@ export function recordAnswer(data, q, correct, today) {
     days: { ...data.days, [today]: { n: day.n + 1, ok: day.ok + (correct ? 1 : 0) } },
     skills: SKILLS.includes(q.skill) ? { ...data.skills, [q.skill]: { n: skill.n + 1, ok: skill.ok + (correct ? 1 : 0) } } : data.skills,
   };
+  if (q.tool && TOOL_ID.test(q.tool)) {
+    const t = data.tools?.[q.tool] ?? { n: 0, ok: 0, d: null };
+    next.tools = { ...data.tools, [q.tool]: { n: t.n + 1, ok: t.ok + (correct ? 1 : 0), d: today } };
+  }
   if (q.nounId && nounsById.has(q.nounId) && (q.kind === "gender" || q.kind === "case")) {
     const w = data.words[q.nounId] ?? { s: 0, miss: 0, d: null };
     // Gender answers move a word fastest; case answers nudge it.

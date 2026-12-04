@@ -399,7 +399,7 @@ export const apps = [
   {
     id: "deutschfox",
     name: "Deutsch",
-    subtitle: "DeutschFox",
+    subtitle: "DeutschFuchs",
     description: "German A1–C1 • Cases • der/die/das",
     path: "/deutsch",
     icon: Languages,

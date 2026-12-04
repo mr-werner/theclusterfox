@@ -1,4 +1,4 @@
-// DeutschFox checks: node src/features/deutsch/tests/validate.mjs
+// DeutschFuchs checks: node src/features/deutsch/tests/validate.mjs
 import assert from "node:assert/strict";
 
 import { nouns, LEVELS, TOPICS, KINDS } from "../data/nouns.js";
@@ -11,6 +11,10 @@ import { present, prateritum, perfekt } from "../model/conjugate.js";
 import { CASE_TEMPLATES, GENERATORS, drillQuestion, unitCheck } from "../model/drills.js";
 import { emptyData, normalizeData, recordAnswer, recordUnit, setTrackDone, streak, nextOpenTrack } from "../state/deutschStore.js";
 import { levelProgress, nextUnit } from "../model/progress.js";
+import { SENTENCES, RULES } from "../data/sentences.js";
+import { TEXTS } from "../data/reading.js";
+import { grade, wordMatch, numberWords, yearWords, loose } from "../model/answers.js";
+import { TOOLS, GROUPS, LEVEL_IDS, quizMaker, toolCovers, orderPool, textPool, conjItem, numberItem, dealer } from "../model/tools.js";
 
 let passed = 0;
 const test = (name, fn) => {
@@ -243,4 +247,109 @@ test("sound shifts and guides are complete", () => {
   assert.ok(FALSE_FRIENDS.length >= 15 && PRONUNCIATION.length >= 15);
 });
 
-console.log(`DeutschFox: ${passed} checks passed.`);
+
+test("word-order sentences are well formed", () => {
+  assert.ok(SENTENCES.length >= 80);
+  for (const lvl of LEVEL_IDS) assert.ok(orderPool(lvl).length >= 12, `${lvl} has sentences`);
+  const sorted = list => list.map(t => t.toLowerCase()).sort().join("|");
+  for (const s of SENTENCES) {
+    assert.ok(LEVEL_IDS.includes(s.level), `${s.id} level`);
+    assert.ok(RULES[s.rule], `${s.id} rule ${s.rule}`);
+    assert.ok(s.tiles.length >= 3 && s.en, `${s.id} tiles`);
+    assert.ok(/^[A-ZÄÖÜ0-9]/.test(s.de), `${s.id} starts with a capital`);
+    assert.ok(!/_/.test(s.de), `${s.id} has no underscores left`);
+    for (const a of s.alts) {
+      // Alternatives use the same words.
+      assert.equal(sorted(loose(a).split(" ")), sorted(loose(s.de).split(" ")), `${s.id} alt "${a}" uses the same words`);
+      assert.notEqual(loose(a), loose(s.de), `${s.id} alt differs`);
+    }
+  }
+});
+
+test("reading texts have valid questions", () => {
+  assert.ok(TEXTS.length >= 10);
+  for (const lvl of LEVEL_IDS) assert.ok(TEXTS.some(t => t.level === lvl), `${lvl} has a text`);
+  for (const t of TEXTS) {
+    assert.ok(t.text.length >= 2 && t.questions.length >= 3, `${t.id} size`);
+    for (const [q, choices, a, why] of t.questions) assert.ok(q && choices.length >= 3 && choices[a] && why, `${t.id}: ${q}`);
+    for (const k of Object.keys(t.gloss)) assert.equal(k, k.toLowerCase(), `${t.id} gloss key ${k} is lower case`);
+  }
+});
+
+test("typed answers are graded fairly", () => {
+  assert.equal(grade("ich wohne in berlin", "Ich wohne in Berlin.").grade, "right");
+  assert.equal(grade("Ich heisse Anna", "Ich heiße Anna.").grade, "right");
+  assert.equal(grade("Mir gehts gut, danke", "Mir geht's gut, danke.").grade, "right");
+  assert.equal(grade("Das ist schoen", "Das ist schön.").grade, "right");
+  assert.equal(grade("Das ist schon", "Das ist schön.").grade, "close");
+  assert.equal(grade("Ich bin muede", "Ich bin müde.").grade, "right");
+  assert.equal(grade("Ich habe einen hund", "Ich habe einen Hund.").note.includes("Hund"), true);
+  assert.equal(grade("Der Hund ist groß", "Ich wohne in Berlin.").grade, "wrong");
+  assert.equal(grade("", "Ja.").grade, "wrong");
+  assert.equal(grade("Heute lernen wir Deutsch", "Wir lernen heute Deutsch.", ["Heute lernen wir Deutsch."]).grade, "right");
+  const m = wordMatch("ich wohne Berlin", "Ich wohne in Berlin.");
+  assert.deepEqual(m.map(w => w.ok), [true, true, false, true]);
+});
+
+test("numbers are spelled the German way", () => {
+  const cases = { 0: "null", 1: "eins", 16: "sechzehn", 17: "siebzehn", 21: "einundzwanzig", 30: "dreißig", 47: "siebenundvierzig", 101: "einhunderteins", 999: "neunhundertneunundneunzig", 1000: "eintausend", 2025: "zweitausendfünfundzwanzig", 7461: "siebentausendvierhunderteinundsechzig" };
+  for (const [n, w] of Object.entries(cases)) assert.equal(numberWords(+n), w, n);
+  assert.equal(yearWords(1984), "neunzehnhundertvierundachtzig");
+  assert.equal(yearWords(2010), "zweitausendzehn");
+  const rng = seeded(5);
+  for (let i = 0; i < 200; i++) {
+    const it = numberItem(rng);
+    assert.ok(it.answer && it.words && it.say, "number item");
+  }
+});
+
+test("every exercise tool works at every level it covers", () => {
+  assert.equal(new Set(TOOLS.map(t => t.id)).size, TOOLS.length, "unique ids");
+  assert.ok(TOOLS.length >= 70);
+  const groups = new Set(GROUPS.map(g => g.id));
+  for (const t of TOOLS) {
+    assert.ok(groups.has(t.group), `${t.id} group`);
+    assert.ok(LEVEL_IDS.includes(t.min) && LEVEL_IDS.includes(t.max), `${t.id} levels`);
+    assert.ok(/^[a-z0-9:_-]{1,80}$/.test(t.id), `${t.id} id shape`);
+  }
+  for (const g of GROUPS) assert.ok(TOOLS.some(t => t.group === g.id), `${g.id} has tools`);
+  const rng = seeded(11);
+  for (const t of TOOLS.filter(x => x.type === "quiz" || x.type === "unit")) {
+    for (const lvl of [null, ...LEVEL_IDS.filter(l => toolCovers(t, l))]) {
+      const make = quizMaker(t, lvl, {}, rng);
+      for (let i = 0; i < 25; i++) {
+        const q = make();
+        assert.ok(q, `${t.id} at ${lvl ?? "all"} gives a question`);
+        assert.ok(q.choices.includes(q.answer), `${t.id} answer among choices`);
+        assert.equal(q.tool, t.id);
+        if (t.type === "unit") assert.equal(q.level, t.min, `${t.id} question shows its level`);
+      }
+    }
+  }
+  for (const lvl of LEVEL_IDS) {
+    assert.ok(textPool(lvl).length >= 25, `${lvl} has writing items`);
+    for (let i = 0; i < 60; i++) {
+      const c = conjItem(lvl, rng);
+      assert.ok(c.answer && c.person && c.table, `conj at ${lvl}`);
+      assert.ok(LEVEL_IDS.indexOf(c.level) <= LEVEL_IDS.indexOf(lvl), "conj verb within level");
+      if (lvl === "A1") assert.equal(c.tense.id, "pres");
+    }
+  }
+  for (const item of textPool(null)) assert.ok(!/[_…]/.test(item.de), `${item.id} is typeable`);
+  const deal = dealer([1, 2, 3], rng);
+  const seen = new Set([deal(), deal(), deal()]);
+  assert.equal(seen.size, 3, "dealer gives every item once per round");
+});
+
+test("tool stats and the Rapid setting are saved", () => {
+  let d = recordAnswer(emptyData(), { skill: "order", tool: "order", key: "x" }, true, "2026-12-04");
+  d = recordAnswer(d, { skill: "order", tool: "order", key: "y" }, false, "2026-12-04");
+  assert.deepEqual(d.tools.order, { n: 2, ok: 1, d: "2026-12-04" });
+  assert.deepEqual(d.skills.order, { n: 2, ok: 1 });
+  const back = normalizeData(JSON.parse(JSON.stringify({ ...d, prefs: { rapid: true }, tools: { ...d.tools, "BAD ID": { n: 1 } } })));
+  assert.equal(back.prefs.rapid, true);
+  assert.equal(back.tools["BAD ID"], undefined);
+  assert.equal(normalizeData({ prefs: { autoNext: true } }).prefs.rapid, false, "Rapid is off unless chosen");
+});
+
+console.log(`DeutschFuchs: ${passed} checks passed.`);

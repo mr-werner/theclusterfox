@@ -18,6 +18,9 @@ import { themes, entryById, groupEntries, groupsOf, sentencesFor } from "../mode
 import { SCENES, sceneSpots } from "../data/scenes.js";
 import { PICTURES } from "../data/pictures.js";
 import { groupPictures } from "../model/themePictures.js";
+import { toolItems, unitItems, drillItems, entryItems } from "../model/items.js";
+import { setItemsOff, forgetMissed, CLEAR_AFTER } from "../state/deutschStore.js";
+import { unitPractice } from "../model/drills.js";
 import { TOOLS, GROUPS, LEVEL_IDS, quizMaker, toolCovers, orderPool, textPool, conjItem, numberItem, dealer } from "../model/tools.js";
 
 let passed = 0;
@@ -406,6 +409,83 @@ test("tool stats and the Rapid setting are saved", () => {
   assert.equal(back.prefs.rapid, true);
   assert.equal(back.tools["BAD ID"], undefined);
   assert.equal(normalizeData({ prefs: { autoNext: true } }).prefs.rapid, false, "Rapid is off unless chosen");
+});
+
+test("every practice lists its full set, and turned-off items never come up", () => {
+  const rng = seeded(77);
+  for (const tool of TOOLS) {
+    if (tool.type === "read" || tool.type === "numbers") continue;
+    const items = toolItems(tool);
+    assert.ok(items.length > 0, `${tool.id} has a list`);
+    assert.equal(new Set(items.map(i => i.id)).size, items.length, `${tool.id} list ids are unique`);
+    for (const i of items) assert.ok(i.label, `${tool.id} ${i.id} has a label`);
+    if (tool.type !== "quiz" && tool.type !== "unit") continue;
+    const ids = new Set(items.map(i => i.id));
+    // Generated questions all come from listed items.
+    const make = quizMaker(tool, null, {}, rng);
+    for (let n = 0; n < 40; n++) {
+      const q = make();
+      assert.ok(q, `${tool.id} asks something`);
+      assert.ok(q.item && ids.has(q.item), `${tool.id}: ${q.key} item ${q.item} is in the list`);
+    }
+    // Turn off half the list: none of it comes back.
+    const off = Object.fromEntries(items.filter((_, k) => k % 2 === 0).map(i => [i.id, "2026-12-05"]));
+    const makeOff = quizMaker(tool, null, {}, rng, off);
+    for (let n = 0; n < 40; n++) {
+      const q = makeOff();
+      if (q) assert.ok(!off[q.item], `${tool.id}: ${q.item} was turned off`);
+    }
+    // All off: nothing to ask (units still fall back to nothing too).
+    const allOff = Object.fromEntries(items.map(i => [i.id, "2026-12-05"]));
+    assert.equal(quizMaker(tool, null, {}, rng, allOff)(), null, `${tool.id} asks nothing when all is off`);
+  }
+  for (const lvl of LEVEL_IDS) {
+    const off = Object.fromEntries(textPool(lvl).slice(0, 5).map(i => [i.item, "2026-12-05"]));
+    assert.equal(textPool(lvl, off).length, textPool(lvl).length - 5, "typed pools skip turned-off items");
+    const conjOff = Object.fromEntries(drillItems({ kind: "verb", maxLevel: lvl }).slice(1).map(i => [i.id, "2026-12-05"]));
+    for (let n = 0; n < 10; n++) {
+      const c = conjItem(lvl, rng, conjOff);
+      assert.ok(c && !conjOff[c.item], "conj skips turned-off verbs");
+    }
+  }
+  assert.ok(unitItems(UNITS[0].id).some(i => i.group === "Phrases"), "unit lists include phrases");
+  const unit = UNITS.find(u => u.drills.length);
+  const off = Object.fromEntries(unitItems(unit).filter(i => !i.id.startsWith("ph:")).map(i => [i.id, "2026-12-05"]));
+  for (let n = 0; n < 20; n++) assert.ok(unitPractice(unit, rng, {}, off).item.startsWith("ph:"), "a unit falls back to what's still on");
+  const entries = groupEntries(themes[0].groups[0]);
+  assert.equal(entryItems(entries).length, entries.length, "topic words list");
+  assert.ok(entryItems(entries).every(i => /^w:/.test(i.id) && !/^w:w:/.test(i.id)), "topic word ids");
+});
+
+test("switched-off items and missed questions are saved and cleared", () => {
+  const day = "2026-12-05";
+  let d = setItemsOff(emptyData(), ["t:a1", "w:hund"], true, day);
+  assert.deepEqual(Object.keys(d.off).sort(), ["t:a1", "w:hund"]);
+  d = setItemsOff(d, ["w:hund"], false, day);
+  assert.deepEqual(Object.keys(d.off), ["t:a1"]);
+  const q = { key: "case:a1:def:hund:sg", item: "t:a1", tool: "case-akk", kind: "case", skill: "akk", before: "Ich sehe ", after: " Hund.", choices: ["der", "den", "dem", "des"], answer: "den", why: "Akkusativ", picked: "der" };
+  d = recordAnswer(d, q, false, day);
+  d = recordAnswer(d, q, false, day);
+  assert.equal(d.missed[q.key].n, 2);
+  assert.equal(d.missed[q.key].q.picked, "der");
+  assert.deepEqual(d.missed[q.key].q.choices, q.choices);
+  const back = normalizeData(JSON.parse(JSON.stringify(d)));
+  assert.deepEqual(back.missed, d.missed, "missed list survives a save");
+  assert.deepEqual(back.off, d.off, "off list survives a save");
+  for (let k = 0; k < CLEAR_AFTER - 1; k++) d = recordAnswer(d, q, true, day);
+  assert.ok(d.missed[q.key], "one right answer doesn't clear it yet");
+  d = recordAnswer(d, q, true, day);
+  assert.equal(d.missed[q.key], undefined, `${CLEAR_AFTER} right in a row clear it`);
+  const typed = { key: "write:s1", item: "x:s1", kind: "write", skill: "write", tool: "write", show: { prompt: "I am tired.", answer: "Ich bin müde.", picked: "Ich bin mude" } };
+  d = recordAnswer(d, typed, false, day);
+  assert.equal(d.missed["write:s1"].q.answer, "Ich bin müde.");
+  assert.deepEqual(forgetMissed(d, ["write:s1"]).missed, {});
+  for (let k = 0; k < 400; k++) d = recordAnswer(d, { ...q, key: `k${k}` }, false, day);
+  assert.ok(Object.keys(d.missed).length <= 150, "the missed list stays small");
+  const bad = normalizeData({ off: { "t:a1": "nope", ok: day }, missed: { x: { n: 1, d: "bad" }, y: { n: 1, d: day, q: { answer: 5, prompt: "hi" } } } });
+  assert.deepEqual(bad.off, { ok: day });
+  assert.deepEqual(Object.keys(bad.missed), ["y"]);
+  assert.equal(bad.missed.y.q.answer, undefined);
 });
 
 console.log(`DeutschFuchs: ${passed} checks passed.`);

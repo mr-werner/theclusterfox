@@ -6,7 +6,8 @@ import { loose } from "../model/answers";
 import { shuffle } from "../model/drills";
 import { dealer, orderPool } from "../model/tools";
 import { speak } from "../model/speech";
-import { usePrefs } from "../state/exercise";
+import { usePrefs, useItems } from "../state/exercise";
+import { toolItems } from "../model/items";
 import { LevelBadge, Shell, Verdict } from "./ExerciseKit";
 import { levelsBetween, useAdvance, useRun } from "../state/exercise";
 
@@ -27,7 +28,9 @@ function deal(s) {
 export default function SentenceBuilder({ tool, initialLevel, onAnswer, onExit }) {
   const { prefs } = usePrefs();
   const [level, setLevel] = useState(initialLevel ?? null);
-  const next = useMemo(() => dealer(orderPool(level)), [level]);
+  const { off } = useItems();
+  const next = useMemo(() => dealer(orderPool(level, off)), [level, off]);
+  const items = useMemo(() => toolItems(tool, level), [tool, level]);
   const [item, setItem] = useState(() => next());
   const [bank, setBank] = useState(() => (item ? deal(item) : []));
   const [placed, setPlaced] = useState([]);
@@ -48,12 +51,19 @@ export default function SentenceBuilder({ tool, initialLevel, onAnswer, onExit }
   const advance = useCallback(() => load(next()), [load, next]);
   const changeLevel = l => {
     setLevel(l);
-    load(dealer(orderPool(l))());
+    load(dealer(orderPool(l, off))());
   };
 
   useAdvance(advance, { answered: Boolean(result), ok: result?.ok, delay: 650 });
 
-  if (!item) return null;
+  if (!item) {
+    return (
+      <Shell title={tool.name} level={level} levels={levelsBetween(tool.min, tool.max)} onLevel={changeLevel} stats={stats} onExit={onExit} items={items} itemsTitle={`Everything in ${tool.name}`}>
+        <p className="df-muted">Every sentence here is turned off. Tick some in the full list below, then press Next.</p>
+        <button type="button" className="df-btn is-primary" onClick={advance}>Next</button>
+      </Shell>
+    );
+  }
   const rule = RULES[item.rule];
   const built = placed.map(i => item.tiles[i]);
   const full = placed.length === item.tiles.length;
@@ -64,7 +74,7 @@ export default function SentenceBuilder({ tool, initialLevel, onAnswer, onExit }
     const options = [item.tiles.map(show).join(" "), ...item.alts];
     const ok = options.some(o => loose(o) === mine);
     setResult({ ok });
-    record({ key: `order:${item.id}`, skill: "order", tool: tool.id, level: item.level }, ok);
+    record({ key: `order:${item.id}`, item: `x:${item.id}`, kind: "order", skill: "order", tool: tool.id, level: item.level, show: { prompt: item.en, answer: item.de + item.end, say: item.de + item.end, picked: built.map(show).join(" "), why: rule ? `${rule.name}. ${rule.tip}` : undefined } }, ok);
     if (prefs.speak) speak(item.de + item.end);
   };
 
@@ -78,7 +88,7 @@ export default function SentenceBuilder({ tool, initialLevel, onAnswer, onExit }
   };
 
   return (
-    <Shell title={tool.name} subtitle="Tap the tiles in order. Tap a placed tile to send it back." level={level} levels={levelsBetween(tool.min, tool.max)} onLevel={changeLevel} stats={stats} onExit={onExit}>
+    <Shell title={tool.name} subtitle="Tap the tiles in order. Tap a placed tile to send it back." level={level} levels={levelsBetween(tool.min, tool.max)} onLevel={changeLevel} stats={stats} onExit={onExit} items={items} itemsTitle={`Everything in ${tool.name}`}>
       <div className={`df-card df-q df-builder ${result ? (result.ok ? "is-right" : "is-wrong") : ""}`} key={item.id}>
         <div className="df-q-tags">
           <LevelBadge level={item.level} />

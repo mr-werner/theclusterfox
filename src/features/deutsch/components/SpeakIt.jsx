@@ -5,7 +5,8 @@ import { wordMatch } from "../model/answers";
 import { canListen, canSpeak, listen, speak } from "../model/speech";
 import { dealer, textPool } from "../model/tools";
 import { LevelBadge, Shell, Verdict, WordDiff } from "./ExerciseKit";
-import { levelsBetween, useAdvance, useRun } from "../state/exercise";
+import { levelsBetween, useAdvance, useItems, useRun } from "../state/exercise";
+import { toolItems } from "../model/items";
 
 const PASS = 0.8;
 
@@ -30,7 +31,9 @@ function bestMatch(transcripts, item) {
  */
 export default function SpeakIt({ tool, mode, initialLevel, onAnswer, onExit }) {
   const [level, setLevel] = useState(initialLevel ?? null);
-  const source = useMemo(() => dealer(textPool(level)), [level]);
+  const { off } = useItems();
+  const source = useMemo(() => dealer(textPool(level, off)), [level, off]);
+  const items = useMemo(() => toolItems(tool, level), [tool, level]);
   const [item, setItem] = useState(() => source());
   const [heard, setHeard] = useState("");
   const [state, setState] = useState("idle"); // idle | listening
@@ -56,17 +59,24 @@ export default function SpeakIt({ tool, mode, initialLevel, onAnswer, onExit }) 
   const advance = useCallback(() => load(source()), [load, source]);
   const changeLevel = l => {
     setLevel(l);
-    load(dealer(textPool(l))());
+    load(dealer(textPool(l, off))());
   };
   useEffect(() => () => stop.current?.(), []);
 
   useAdvance(advance, { answered: Boolean(result), ok: result?.ok, delay: 700 });
 
-  if (!item) return null;
+  if (!item) {
+    return (
+      <Shell title={tool.name} level={level} levels={levelsBetween(tool.min, tool.max)} onLevel={changeLevel} stats={stats} onExit={onExit} items={items} itemsTitle={`Everything in ${tool.name}`}>
+        <p className="df-muted">Everything here is turned off. Tick some items in the full list below, then press Next.</p>
+        <button type="button" className="df-btn is-primary" onClick={advance}>Next</button>
+      </Shell>
+    );
+  }
 
   const finish = (ok, match) => {
     setResult({ ok, match });
-    record({ key: `speak:${mode}:${item.id}`, skill: "speak", tool: tool.id, level: item.level }, ok);
+    record({ key: `speak:${mode}:${item.id}`, item: item.item, kind: "speak", skill: "speak", tool: tool.id, level: item.level, show: { prompt: mode === "say" ? item.en : `Read aloud: ${item.de}`, answer: item.de, say: item.de, picked: match?.heard ?? undefined } }, ok);
   };
 
   const start = () => {
@@ -103,7 +113,7 @@ export default function SpeakIt({ tool, mode, initialLevel, onAnswer, onExit }) 
   const showGerman = mode === "read" || reveal || result;
 
   return (
-    <Shell title={tool.name} subtitle={tool.blurb} level={level} levels={levelsBetween(tool.min, tool.max)} onLevel={changeLevel} stats={stats} onExit={onExit}>
+    <Shell title={tool.name} subtitle={tool.blurb} level={level} levels={levelsBetween(tool.min, tool.max)} onLevel={changeLevel} stats={stats} onExit={onExit} items={items} itemsTitle={`Everything in ${tool.name}`}>
       <div className={`df-card df-q df-speak ${result ? (result.ok ? "is-right" : "is-wrong") : ""}`} key={item.id + stats.n}>
         <div className="df-q-tags">
           <LevelBadge level={item.level} />

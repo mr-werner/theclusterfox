@@ -1,6 +1,7 @@
 // Everything DeutschFuchs remembers: which Language Transfer track you're on,
-// unit check results, daily practice counts, accuracy per skill and how
-// well you know each noun. Saved in this browser and, when signed in, to
+// unit check results, daily practice counts, accuracy per skill, how
+// well you know each noun, the questions you switched off because you
+// know them (off) and the questions you got wrong (missed). Saved in this browser and, when signed in, to
 // the ClusterFox account (table deutsch_user_data).
 
 import { LT_TRACKS } from "../data/languageTransfer.js";
@@ -12,6 +13,11 @@ export const SKILLS = ["nom", "akk", "dat", "gen", "gender", "adj", "rel", "prep
 const MAX_DAYS = 400;
 const MAX_TOOLS = 300;
 const TOOL_ID = /^[a-z0-9:_-]{1,80}$/;
+const MAX_OFF = 5000;
+const MAX_MISSED = 150;
+/** Right answers in a row that take a question off the missed list. */
+export const CLEAR_AFTER = 2;
+const isKey = v => typeof v === "string" && v.length > 0 && v.length <= 200 && [...v].every(c => c.charCodeAt(0) >= 32);
 
 export function emptyData() {
   return {
@@ -22,6 +28,8 @@ export function emptyData() {
     skills: {},
     words: {},
     tools: {},
+    off: {},
+    missed: {},
     prefs: { goal: 30, speak: true, rapid: false },
     updatedAt: null,
   };
@@ -72,6 +80,27 @@ export function normalizeData(raw) {
     for (const [id, t] of entries.slice(0, MAX_TOOLS)) tools[id] = { n: count(t.n), ok: count(t.ok), d: isDay(t.d) ? t.d : null };
   }
 
+  const off = {};
+  if (isObject(raw.off)) {
+    for (const [id, d] of Object.entries(raw.off).slice(0, MAX_OFF)) if (isKey(id) && isDay(d)) off[id] = d;
+  }
+
+  const missed = {};
+  if (isObject(raw.missed)) {
+    const entries = Object.entries(raw.missed).filter(([k, m]) => isKey(k) && isObject(m) && isDay(m.d));
+    entries.sort((a, b) => b[1].d.localeCompare(a[1].d));
+    for (const [k, m] of entries.slice(0, MAX_MISSED)) {
+      missed[k] = {
+        n: Math.max(1, count(m.n)),
+        ok: Math.min(CLEAR_AFTER - 1, count(m.ok)),
+        d: m.d,
+        tool: typeof m.tool === "string" && TOOL_ID.test(m.tool) ? m.tool : null,
+        item: isKey(m.item) ? m.item : null,
+        q: snapshot(m.q),
+      };
+    }
+  }
+
   const prefs = isObject(raw.prefs) ? raw.prefs : {};
   return {
     ...base,
@@ -81,6 +110,8 @@ export function normalizeData(raw) {
     skills,
     words,
     tools,
+    off,
+    missed,
     prefs: {
       goal: [10, 20, 30, 50, 80].includes(prefs.goal) ? prefs.goal : 30,
       speak: prefs.speak !== false,
@@ -91,6 +122,21 @@ export function normalizeData(raw) {
 }
 
 // ── pure updates ─────────────────────────────────────────────────────
+
+const text = (v, max = 400) => (typeof v === "string" ? v.slice(0, max) : undefined);
+
+/** What the missed list keeps of a question: enough to show it and ask it again. */
+export function snapshot(q) {
+  if (!isObject(q)) return {};
+  const out = {};
+  for (const f of ["kind", "skill", "prompt", "before", "after", "cue", "gloss", "answer", "why", "say", "level", "picked", "nounId", "item"]) {
+    const v = text(q[f]);
+    if (v !== undefined) out[f] = v;
+  }
+  if (Array.isArray(q.choices)) out.choices = q.choices.filter(c => typeof c === "string").slice(0, 10).map(c => c.slice(0, 200));
+  if (q.sayPrompt === true) out.sayPrompt = true;
+  return out;
+}
 
 /** One answered question. */
 export function recordAnswer(data, q, correct, today) {
@@ -105,6 +151,21 @@ export function recordAnswer(data, q, correct, today) {
     const t = data.tools?.[q.tool] ?? { n: 0, ok: 0, d: null };
     next.tools = { ...data.tools, [q.tool]: { n: t.n + 1, ok: t.ok + (correct ? 1 : 0), d: today } };
   }
+  if (isKey(q.key)) {
+    const m = data.missed?.[q.key];
+    if (!correct) {
+      const rest = { ...data.missed };
+      delete rest[q.key];
+      // Newest first, so the oldest drop off when the list is full.
+      const entries = [[q.key, { n: (m?.n ?? 0) + 1, ok: 0, d: today, tool: q.tool && TOOL_ID.test(q.tool) ? q.tool : m?.tool ?? null, item: isKey(q.item) ? q.item : m?.item ?? null, q: snapshot({ ...q, ...(q.show ?? {}) }) }], ...Object.entries(rest)];
+      next.missed = Object.fromEntries(entries.slice(0, MAX_MISSED));
+    } else if (m) {
+      const rest = { ...data.missed };
+      if (m.ok + 1 >= CLEAR_AFTER) delete rest[q.key];
+      else rest[q.key] = { ...m, ok: m.ok + 1 };
+      next.missed = rest;
+    }
+  }
   if (q.nounId && nounsById.has(q.nounId) && (q.kind === "gender" || q.kind === "case" || q.kind === "card")) {
     const w = data.words[q.nounId] ?? { s: 0, miss: 0, d: null };
     // Gender answers and flashcards move a word fastest; case answers nudge it.
@@ -113,6 +174,25 @@ export function recordAnswer(data, q, correct, today) {
     next.words = { ...data.words, [q.nounId]: { s, miss: w.miss + (correct ? 0 : 1), d: today } };
   }
   return next;
+}
+
+/** Switch items off (I know these) or back on. */
+export function setItemsOff(data, ids, isOff, today) {
+  const off = { ...data.off };
+  for (const id of ids) {
+    if (!isKey(id)) continue;
+    if (isOff) off[id] = today;
+    else delete off[id];
+  }
+  return { ...data, off };
+}
+
+/** Take questions off the missed list (no keys: all of them). */
+export function forgetMissed(data, keys = null) {
+  if (!keys) return { ...data, missed: {} };
+  const missed = { ...data.missed };
+  for (const k of keys) delete missed[k];
+  return { ...data, missed };
 }
 
 /** A finished unit check. */

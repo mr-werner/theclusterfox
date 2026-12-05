@@ -6,6 +6,9 @@ import { themes, themesOf } from "../model/themes";
 import { CASES, GENDER_RULES, MEANING_RULES, determiner, genderClue, nounForm } from "../model/grammar";
 import { fold, speak } from "../model/speech";
 import { KNOWN } from "../model/progress";
+import { isOn, nounItems } from "../model/items";
+import { useItems } from "../state/exercise";
+import ItemPicker from "./ItemPicker";
 
 const COLUMNS = [
   { id: "m", art: "der", name: "der · masculine" },
@@ -107,6 +110,7 @@ export default function WordsTab({ data, onPractice, onTheme }) {
   const [show, setShow] = useState("all");
   const [open, setOpen] = useState(null);
   const [rules, setRules] = useState(false);
+  const { off } = useItems();
 
   const list = useMemo(() => {
     const q = fold(query.trim().replace(/^(der|die|das)\s+/i, ""));
@@ -125,6 +129,8 @@ export default function WordsTab({ data, onPractice, onTheme }) {
   }, [query, level, topic]);
 
   const byGender = g => list.filter(n => n.gender === g || (g === "f" && n.gender === "pl"));
+  const drillable = list.filter(n => n.gender !== "pl" && isOn(off, `w:${n.id}`));
+  const items = useMemo(() => nounItems(list), [list]);
   const known = list.filter(n => (data.words[n.id]?.s ?? 0) >= KNOWN).length;
   const openNoun = open ? nouns.find(n => n.id === open) : null;
   const filterLabel = [level !== "all" ? level : null, topic !== "all" ? themes.find(t => t.id === topic)?.en : null].filter(Boolean).join(", ");
@@ -152,10 +158,10 @@ export default function WordsTab({ data, onPractice, onTheme }) {
           <button
             type="button"
             className="df-btn is-primary"
-            onClick={() => onPractice({ kind: "gender", ids: list.filter(n => n.gender !== "pl").map(n => n.id) }, `Gender sprint${filterLabel ? `: ${filterLabel}` : ""}`)}
-            disabled={!list.some(n => n.gender !== "pl")}
+            onClick={() => onPractice({ kind: "gender", ids: drillable.map(n => n.id) }, `Gender sprint${filterLabel ? `: ${filterLabel}` : ""}`)}
+            disabled={!drillable.length}
           >
-            <Play size={16} aria-hidden="true" /> Drill these {list.length}
+            <Play size={16} aria-hidden="true" /> Drill these {drillable.length}
           </button>
         </div>
         <p className="df-muted">
@@ -164,6 +170,7 @@ export default function WordsTab({ data, onPractice, onTheme }) {
             {rules ? "Hide" : "Show"} the gender rules
           </button>
         </p>
+        <ItemPicker items={items} title={filterLabel || query.trim() ? "These words" : "Every word"} noun="words" />
         <div className="df-gender-switch" role="tablist" aria-label="Show gender">
           {[{ id: "all", name: "All" }, ...COLUMNS.map(c => ({ id: c.id, name: c.art }))].map(o => (
             <button key={o.id} type="button" role="tab" aria-selected={show === o.id} className={o.id !== "all" ? `is-${ART[o.id]}` : ""} onClick={() => setShow(o.id)}>
@@ -211,7 +218,7 @@ export default function WordsTab({ data, onPractice, onTheme }) {
               {words.length === 0 && <p className="df-muted">None here.</p>}
               <ul>
                 {words.map(n => (
-                  <li key={n.id}>
+                  <li key={n.id} className={isOn(off, `w:${n.id}`) ? "" : "is-off"} title={isOn(off, `w:${n.id}`) ? undefined : "Turned off: practice skips it"}>
                     <button type="button" onClick={() => setOpen(n.id)} aria-pressed={open === n.id}>
                       <b>{n.de}</b>
                       <small>{n.gender === "pl" ? `${n.en} (plural only)` : n.en}</small>

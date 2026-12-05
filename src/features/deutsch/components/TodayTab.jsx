@@ -1,4 +1,4 @@
-import { ArrowRight, Flame, Headphones, Mic, PenLine, Puzzle, Shapes, Sparkles, Target } from "lucide-react";
+import { ArrowRight, CircleX, Flame, Headphones, Mic, PenLine, Puzzle, Shapes, Sparkles, Target } from "lucide-react";
 
 import { CASES } from "../model/grammar";
 import { accuracy, streak } from "../state/deutschStore";
@@ -55,7 +55,8 @@ function lastDays(days, today, n = 21) {
   return out;
 }
 
-export default function TodayTab({ data, today, onOpenUnit, onOpenLevel, onPractice, onGo, onTool }) {
+export default function TodayTab({ data, today, onOpenUnit, onOpenLevel, onPractice, onGo, onTool, onMissed }) {
+  const missedCount = Object.keys(data.missed ?? {}).length;
   const progress = levelProgress(data);
   const level = currentLevel(progress);
   const unit = nextUnit(data);
@@ -125,6 +126,15 @@ export default function TodayTab({ data, today, onOpenUnit, onOpenLevel, onPract
       </section>
 
       <section className="df-quick">
+        {missedCount > 0 && (
+          <button type="button" className="df-quick-btn is-missed" onClick={onMissed}>
+            <CircleX size={20} aria-hidden="true" />
+            <span>
+              <b>Fehler: {missedCount} to fix</b>
+              <small>The questions you got wrong, ready to practice</small>
+            </span>
+          </button>
+        )}
         <button type="button" className="df-quick-btn is-case" onClick={() => onPractice({ kind: "case", maxLevel: level.id, dets: level.id === "A1" ? ["def", "ein", "kein"] : ["def", "ein", "kein", "mein", "dein", "unser"] }, "Case sprint")}>
           <Shapes size={20} aria-hidden="true" />
           <span>

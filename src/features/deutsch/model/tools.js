@@ -7,7 +7,7 @@ import { SENTENCES, RULES } from "../data/sentences.js";
 import { TEXTS } from "../data/reading.js";
 import { nounsById } from "../data/nouns.js";
 import { verbs, PERSONS } from "../data/verbs.js";
-import { drillQuestion, pick, shuffle, unitPractice } from "./drills.js";
+import { drillQuestion, isOn, pick, shuffle, unitPractice } from "./drills.js";
 import { tenseById } from "./conjugate.js";
 import { numberWords, yearWords } from "./answers.js";
 
@@ -90,27 +90,27 @@ export const toolsById = new Map(TOOLS.map(t => [t.id, t]));
 export const toolCovers = (tool, level) => !level || (levelIndex(tool.min) <= levelIndex(level) && levelIndex(level) <= levelIndex(tool.max));
 
 /** The questions of a multiple-choice tool at a level (null: every level). */
-export function quizMaker(tool, level, words, rng = Math.random) {
+export function quizMaker(tool, level, words, rng = Math.random, off = null) {
   const tag = q => (q ? { ...q, tool: tool.id, level: q.level ?? nounsById.get(q.nounId)?.level ?? level ?? undefined } : null);
   if (tool.type === "unit") {
     const unit = UNITS.find(u => u.id === tool.unitId);
-    return () => tag(unitPractice(unit, rng, words));
+    return () => tag(unitPractice(unit, rng, words, off));
   }
-  const drill = level ? { ...tool.drill, maxLevel: level } : tool.drill;
+  const drill = { ...tool.drill, ...(level ? { maxLevel: level } : {}), off };
   return () => tag(drillQuestion(drill, rng, words));
 }
 
 // ── item pools for word order, writing, listening and speaking ───────
 const phraseItems = UNITS.flatMap(u =>
-  u.phrases.filter(([de]) => !/…/.test(de)).map(([de, en], i) => ({ id: `p:${u.id}:${i}`, level: u.level, de, en, alts: [], source: u.title })),
+  u.phrases.map(([de, en], i) => ({ id: `p:${u.id}:${i}`, item: `ph:${u.id}:${i}`, level: u.level, de, en, alts: [], source: u.title })).filter(p => !/…/.test(p.de)),
 );
-const sentenceItems = SENTENCES.map(s => ({ id: s.id, level: s.level, de: s.de + s.end, en: s.en, alts: s.alts.map(a => a + s.end), source: RULES[s.rule]?.name }));
+const sentenceItems = SENTENCES.map(s => ({ id: s.id, item: `x:${s.id}`, level: s.level, de: s.de + s.end, en: s.en, alts: s.alts.map(a => a + s.end), source: RULES[s.rule]?.name }));
 
-/** Sentences for word order at a level (null: all). */
-export const orderPool = level => SENTENCES.filter(s => !level || s.level === level);
+/** Sentences for word order at a level (null: all), minus any turned off. */
+export const orderPool = (level, off = null) => SENTENCES.filter(s => (!level || s.level === level) && isOn(off, `x:${s.id}`));
 
-/** German with English for writing, dictation and speaking. */
-export const textPool = level => [...sentenceItems, ...phraseItems].filter(i => !level || i.level === level);
+/** German with English for writing, dictation and speaking, minus any turned off. */
+export const textPool = (level, off = null) => [...sentenceItems, ...phraseItems].filter(i => (!level || i.level === level) && isOn(off, i.item));
 
 /** Deals items in a shuffled order, reshuffling when the deck runs out. */
 export function dealer(list, rng = Math.random) {
@@ -130,11 +130,16 @@ export function dealer(list, rng = Math.random) {
 // ── typed conjugation ────────────────────────────────────────────────
 const TENSES_BY_LEVEL = { A1: ["pres"], A2: ["pres", "perf"], B1: ["pres", "perf", "prat"], B2: ["pres", "perf", "prat"], C1: ["pres", "perf", "prat"] };
 
-export function conjItem(level, rng = Math.random) {
+export function conjItem(level, rng = Math.random, off = null) {
   const tenses = TENSES_BY_LEVEL[level ?? "C1"];
-  const tenseId = pick(tenses, rng);
-  let pool = verbs.filter(upTo(level));
-  if (tenseId !== "perf") pool = pool.filter(v => !v.sep);
+  const open = verbs.filter(v => upTo(level)(v) && isOn(off, `v:${v.inf}`));
+  if (!open.length) return null;
+  let tenseId = pick(tenses, rng);
+  let pool = tenseId === "perf" ? open : open.filter(v => !v.sep);
+  if (!pool.length) {
+    tenseId = "perf";
+    pool = open;
+  }
   const verb = pick(pool, rng);
   const tense = tenseById[tenseId];
   const forms = tense.fn(verb);
@@ -142,6 +147,7 @@ export function conjItem(level, rng = Math.random) {
   const person = PERSONS[p].id === "er" ? pick(["er", "sie", "es"], rng) : PERSONS[p].id === "sie" ? pick(["sie (they)", "Sie"], rng) : PERSONS[p].label;
   return {
     id: `c:${verb.inf}:${tenseId}:${p}`,
+    item: `v:${verb.inf}`,
     level: verb.level,
     person,
     verb,

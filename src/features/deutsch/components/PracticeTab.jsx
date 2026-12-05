@@ -9,6 +9,9 @@ import { drillQuestion } from "../model/drills";
 import { TENSES } from "../model/conjugate";
 import { accuracy } from "../state/deutschStore";
 import Quiz from "./Quiz";
+import ItemPicker from "./ItemPicker";
+import { drillItems } from "../model/items";
+import { useItems } from "../state/exercise";
 
 const MODES = [
   { id: "case", name: "Articles in sentences", blurb: "Fill in der, den, dem, des, einen, meinem…", skill: null },
@@ -160,16 +163,27 @@ export default function PracticeTab({ store, today, preset, onClearPreset }) {
   const [tenses, setTenses] = useState(["pres", "prat", "perf"]);
   const [running, setRunning] = useState(null);
 
+  const { off } = useItems();
   const active = preset ?? running;
   const make = useMemo(() => {
     if (!active) return null;
-    return () => drillQuestion(active.drill, Math.random, data.words);
+    return () => drillQuestion({ ...active.drill, off }, Math.random, data.words);
     // data.words is read when the run starts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active]);
+  }, [active, off]);
+
+  const drill =
+    mode === "case" ? { kind: "case", cases, dets, templates: set === "all" ? undefined : set }
+      : mode === "adj" ? { kind: "adj", patterns, cases }
+        : mode === "pron" ? { kind: "pron", cases: cases.filter(c => c === "akk" || c === "dat").length ? cases.filter(c => c === "akk" || c === "dat") : ["akk", "dat"] }
+          : mode === "verb" ? { kind: "verb", tenses }
+            : { kind: mode };
+  const drillKey = JSON.stringify(active ? active.drill : drill);
+  const items = useMemo(() => drillItems(JSON.parse(drillKey)), [drillKey]);
 
   if (active) {
     return (
+      <>
       <Quiz
         key={active.title + (active.n ?? "")}
         make={make}
@@ -180,17 +194,13 @@ export default function PracticeTab({ store, today, preset, onClearPreset }) {
           onClearPreset?.();
         }}
       />
+      <ItemPicker items={items} title={`Everything in ${active.title}`} noun={active.drill.kind === "gender" ? "words" : "items"} />
+      </>
     );
   }
 
   const start = () => {
     const m = MODES.find(x => x.id === mode);
-    const drill =
-      mode === "case" ? { kind: "case", cases, dets, templates: set === "all" ? undefined : set }
-        : mode === "adj" ? { kind: "adj", patterns, cases }
-          : mode === "pron" ? { kind: "pron", cases: cases.filter(c => c === "akk" || c === "dat").length ? cases.filter(c => c === "akk" || c === "dat") : ["akk", "dat"] }
-            : mode === "verb" ? { kind: "verb", tenses }
-              : { kind: mode };
     setRunning({ drill, title: m.name, n: Date.now() });
   };
 
@@ -243,6 +253,7 @@ export default function PracticeTab({ store, today, preset, onClearPreset }) {
         <button type="button" className="df-btn is-primary is-big" onClick={start}>
           <Play size={18} aria-hidden="true" /> Start
         </button>
+        <ItemPicker items={items} title={`Everything in ${MODES.find(x => x.id === mode).name}`} noun="items" />
       </section>
 
       <section className="df-card df-case-cards">

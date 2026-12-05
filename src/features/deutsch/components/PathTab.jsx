@@ -1,8 +1,11 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, Check, ClipboardCheck, Dumbbell, Volume2 } from "lucide-react";
+import { ArrowLeft, Check, CircleX, ClipboardCheck, Dumbbell, Volume2 } from "lucide-react";
 
 import { LEVELS, unitsById, unitsByLevel, PASS_SCORE, CHECK_LENGTH } from "../data/path";
 import { unitCheck, unitPractice } from "../model/drills";
+import { unitItems } from "../model/items";
+import { useItems } from "../state/exercise";
+import ItemPicker from "./ItemPicker";
 import { speak } from "../model/speech";
 import Quiz from "./Quiz";
 
@@ -14,8 +17,16 @@ function Say({ text }) {
   );
 }
 
-function UnitView({ unit, store, today, onBack }) {
+function UnitView({ unit, store, today, onBack, onMissed }) {
   const { data } = store;
+  const { off, missed } = useItems();
+  const items = useMemo(() => unitItems(unit), [unit]);
+  const missedHere = useMemo(() => {
+    const ids = new Set(items.map(i => i.id));
+    const tool = `unit:${unit.id}`;
+    return Object.values(missed).filter(m => m.tool === tool || (m.item && ids.has(m.item))).length;
+  }, [items, missed, unit.id]);
+
   const [mode, setMode] = useState(null);
   const [checkItems, setCheckItems] = useState(null);
   const result = data.units[unit.id];
@@ -23,12 +34,13 @@ function UnitView({ unit, store, today, onBack }) {
 
   const makePractice = useMemo(() => {
     return () => {
-      const q = unitPractice(unit, Math.random, data.words);
+      const q = unitPractice(unit, Math.random, data.words, off);
       return q && { ...q, tool: `unit:${unit.id}` };
     };
     // A new practice set per unit; words weights are read once per start.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [unit.id, mode]);
+  }, [unit.id, mode, off]);
+  const picker = <ItemPicker items={items} title="Everything this unit practices" />;
 
   if (mode === "check" && checkItems) {
     return (
@@ -46,7 +58,12 @@ function UnitView({ unit, store, today, onBack }) {
     );
   }
   if (mode === "practice") {
-    return <Quiz make={makePractice} level={unit.level} title={`${unit.level} · Practice`} subtitle={unit.title} onAnswer={(q, ok) => store.answer(q, ok, today)} onExit={() => setMode(null)} />;
+    return (
+      <>
+        <Quiz make={makePractice} level={unit.level} title={`${unit.level} · Practice`} subtitle={unit.title} onAnswer={(q, ok) => store.answer(q, ok, today)} onExit={() => setMode(null)} />
+        {picker}
+      </>
+    );
   }
 
   return (
@@ -79,7 +96,13 @@ function UnitView({ unit, store, today, onBack }) {
           <button type="button" className="df-btn" onClick={() => setMode("practice")}>
             <Dumbbell size={16} aria-hidden="true" /> Endless practice
           </button>
+          {missedHere > 0 && (
+            <button type="button" className="df-btn is-ghost" onClick={onMissed}>
+              <CircleX size={16} aria-hidden="true" /> {missedHere} missed here
+            </button>
+          )}
         </div>
+        {picker}
       </header>
 
       <section className="df-notes">
@@ -122,10 +145,10 @@ function UnitView({ unit, store, today, onBack }) {
   );
 }
 
-export default function PathTab({ store, today, level, unitId, onOpenLevel, onOpenUnit }) {
+export default function PathTab({ store, today, level, unitId, onOpenLevel, onOpenUnit, onMissed }) {
   const { data } = store;
   const unit = unitId ? unitsById.get(unitId) : null;
-  if (unit) return <UnitView key={unit.id} unit={unit} store={store} today={today} onBack={() => onOpenLevel(unit.level)} />;
+  if (unit) return <UnitView key={unit.id} unit={unit} store={store} today={today} onBack={() => onOpenLevel(unit.level)} onMissed={onMissed} />;
 
   const units = unitsByLevel[level];
   const info = LEVELS.find(l => l.id === level);

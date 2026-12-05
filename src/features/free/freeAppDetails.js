@@ -541,6 +541,11 @@ export const freeAppDetails = {
   "NTA": { note: "Free public TV livestreams and news." },
   "Radio Nigeria": { note: "Live public radio, available worldwide." },
   "Voice of Nigeria": { note: "Live public radio and podcasts, available worldwide." },
+  "KBC": { note: "Free public TV livestreams and news." },
+  "KBC Radio": { note: "Live public radio, available worldwide." },
+  "Kenya Education Cloud": { note: "Free public platform from the Kenya Institute of Curriculum Development." },
+  "Kenya Law": { note: "Free public service from the National Council for Law Reporting." },
+  "Ushahidi": { ...OS, limits: ["freeTier"], note: "Free to self-host; the hosted service has paid plans." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -922,4 +927,9 @@ export const freeAppCountries = {
   "NTA": "Nigeria",
   "Radio Nigeria": "Nigeria",
   "Voice of Nigeria": "Nigeria",
+  "KBC": "Kenya",
+  "KBC Radio": "Kenya",
+  "Kenya Education Cloud": "Kenya",
+  "Kenya Law": "Kenya",
+  "Ushahidi": "Kenya",
 };

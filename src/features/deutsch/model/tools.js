@@ -46,7 +46,7 @@ const GENERAL = [
   drillTool("verb-pres", "verbs", "Verbs: present tense", "Pick the right form: du fährst, er nimmt", { kind: "verb", tenses: ["pres"] }),
   drillTool("verb-perf", "verbs", "Verbs: perfect", "haben or sein, and the participle", { kind: "verb", tenses: ["perf"] }, "A2"),
   drillTool("verb-prat", "verbs", "Verbs: simple past", "fuhr, nahm, brachte, wusste", { kind: "verb", tenses: ["prat"] }, "A2"),
-  drillTool("gender", "words", "der, die or das?", "Gender sprint over the word list. Missed words come back.", { kind: "gender" }),
+  drillTool("gender", "words", "der, die or das?", "Gender sprint over the word list: every word once before any repeats, weak and starred words first.", { kind: "gender" }),
   drillTool("sound", "words", "Sound shifts", "Wasser = water, Pfeffer = pepper: guess from English", { kind: "sound" }),
 ];
 
@@ -90,13 +90,14 @@ export const toolsById = new Map(TOOLS.map(t => [t.id, t]));
 export const toolCovers = (tool, level) => !level || (levelIndex(tool.min) <= levelIndex(level) && levelIndex(level) <= levelIndex(tool.max));
 
 /** The questions of a multiple-choice tool at a level (null: every level). */
-export function quizMaker(tool, level, words, rng = Math.random, off = null) {
+/** run: { cycle, star } so word drills go through every word before repeating. */
+export function quizMaker(tool, level, words, rng = Math.random, off = null, run = {}) {
   const tag = q => (q ? { ...q, tool: tool.id, level: q.level ?? nounsById.get(q.nounId)?.level ?? level ?? undefined } : null);
   if (tool.type === "unit") {
     const unit = UNITS.find(u => u.id === tool.unitId);
-    return () => tag(unitPractice(unit, rng, words, off));
+    return () => tag(unitPractice(unit, rng, words, off, run));
   }
-  const drill = { ...tool.drill, ...(level ? { maxLevel: level } : {}), off };
+  const drill = { ...tool.drill, ...(level ? { maxLevel: level } : {}), off, ...run };
   return () => tag(drillQuestion(drill, rng, words));
 }
 

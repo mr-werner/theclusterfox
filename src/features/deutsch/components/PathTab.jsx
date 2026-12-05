@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { ArrowLeft, Check, CircleX, ClipboardCheck, Dumbbell, Volume2 } from "lucide-react";
 
 import { LEVELS, unitsById, unitsByLevel, PASS_SCORE, CHECK_LENGTH } from "../data/path";
-import { unitCheck, unitPractice } from "../model/drills";
+import { newCycle, unitCheck, unitPractice } from "../model/drills";
 import { unitItems } from "../model/items";
 import { useItems } from "../state/exercise";
 import ItemPicker from "./ItemPicker";
@@ -19,7 +19,7 @@ function Say({ text }) {
 
 function UnitView({ unit, store, today, onBack, onMissed }) {
   const { data } = store;
-  const { off, missed } = useItems();
+  const { off, missed, star } = useItems();
   const items = useMemo(() => unitItems(unit), [unit]);
   const missedHere = useMemo(() => {
     const ids = new Set(items.map(i => i.id));
@@ -32,14 +32,15 @@ function UnitView({ unit, store, today, onBack, onMissed }) {
   const result = data.units[unit.id];
   const index = unitsByLevel[unit.level].indexOf(unit) + 1;
 
+  const cycle = useMemo(() => newCycle(), [unit.id, mode]); // eslint-disable-line react-hooks/exhaustive-deps
   const makePractice = useMemo(() => {
     return () => {
-      const q = unitPractice(unit, Math.random, data.words, off);
+      const q = unitPractice(unit, Math.random, data.words, off, { cycle, star });
       return q && { ...q, tool: `unit:${unit.id}` };
     };
     // A new practice set per unit; words weights are read once per start.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [unit.id, mode, off]);
+  }, [unit.id, mode, off, star, cycle]);
   const picker = <ItemPicker items={items} title="Everything this unit practices" />;
 
   if (mode === "check" && checkItems) {

@@ -167,7 +167,7 @@ export default function TodayTab({ data, today, onOpenUnit, onOpenLevel, onPract
           </span>
           <span>
             <b>Gender sprint</b>
-            <small>der, die or das? Missed words come back</small>
+            <small>der, die or das? Every word before any repeats</small>
           </span>
         </button>
         <button type="button" className="df-quick-btn" onClick={() => onTool("order", level.id)}>

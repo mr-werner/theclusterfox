@@ -462,6 +462,7 @@ const categories = [
       { name: "VTVgo", alt: "Netflix", url: "https://vtvgo.vn/", mark: "VT", color: "#d71920", description: "Vietnam Television's free streaming, with live VTV channels, dramas and catch-up." },
       { name: "Maspero", alt: "Netflix", url: "https://www.maspero.eg/", mark: "Ma", color: "#9b1c1f", description: "Egypt's public broadcaster, with live state TV and radio channels and classic archives." },
       { name: "NTA", alt: "cable news", url: "https://www.nta.ng/", mark: "NT", color: "#008751", description: "Nigerian Television Authority, the public broadcaster, with live TV and news online." },
+      { name: "KBC", alt: "cable news", url: "https://www.kbc.co.ke/", mark: "KB", color: "#b5121b", description: "Kenya Broadcasting Corporation, the public broadcaster, with live TV and news online." },
     ],
   },
   {
@@ -571,6 +572,7 @@ const categories = [
       { name: "VOV", alt: "SiriusXM", url: "https://vov.vn/", mark: "VO", color: "#c8102e", description: "Voice of Vietnam, the national public radio, with live channels and podcasts." },
       { name: "Radio Nigeria", alt: "SiriusXM", url: "https://radionigeria.gov.ng/", mark: "RN", color: "#008751", description: "Nigeria's public radio network, with national and regional stations live online." },
       { name: "Voice of Nigeria", alt: "SiriusXM", url: "https://von.gov.ng/", mark: "VN", color: "#0a5c36", description: "Nigeria's international public radio, with news and programs in eight languages." },
+      { name: "KBC Radio", alt: "SiriusXM", url: "https://www.kbc.co.ke/radio", mark: "KB", color: "#b5121b", description: "Kenya's public radio, including Radio Taifa and the English Service, live online." },
     ],
   },
   {
@@ -758,6 +760,7 @@ const categories = [
       { name: "Pi-hole", alt: "paid network ad blockers", url: "https://pi-hole.net/", logo: siPihole, description: "Block ads for every device on your network." },
       { name: "Proxmox VE", alt: "VMware vSphere", url: "https://www.proxmox.com/", logo: siProxmox, description: "Virtualization platform for your home lab." },
       { name: "TrueNAS", alt: "commercial NAS software", url: "https://www.truenas.com/", logo: siTruenas, description: "Turn any PC into a storage server." },
+      { name: "Ushahidi", alt: "paid survey and mapping tools", url: "https://www.ushahidi.com/", mark: "Us", color: "#2d6ca2", description: "Open-source Kenyan platform for crowdsourced reports and crisis maps." },
     ],
   },
   {
@@ -830,6 +833,8 @@ const categories = [
       { name: "Diia.Education", alt: "LinkedIn Learning", url: "https://osvita.diia.gov.ua/", mark: "Ді", color: "#000000", description: "Ukraine's free government platform for digital skills courses and short video series." },
       { name: "Prometheus", alt: "Coursera", url: "https://prometheus.org.ua/", mark: "Pr", color: "#ff6a00", description: "Ukrainian online course platform with many free university and professional courses." },
       { name: "Egyptian Knowledge Bank", alt: "paid journals", url: "https://www.ekb.eg/", mark: "EK", color: "#0b6e4f", description: "Egypt's national digital library of journals, e-books and learning resources." },
+      { name: "Kenya Education Cloud", alt: "paid tutoring", url: "https://kec.ac.ke/", mark: "KE", color: "#006600", description: "Kenya's free national library of approved digital lessons and textbooks." },
+      { name: "Kenya Law", alt: "paid legal databases", url: "https://new.kenyalaw.org/", mark: "KL", color: "#1f4e79", description: "Free official database of Kenyan laws, court judgments and the Kenya Gazette." },
     ],
   },
   {

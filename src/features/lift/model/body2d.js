@@ -91,8 +91,10 @@ export function makeBody2d({ pose: poseName } = {}) {
     const near = { ...legBones(b.legs[0]), ...armBones(b.arms[0]), torso: { from: hip, to: shoulder, front } };
     const far = { ...legBones(b.legs[1]), ...armBones(b.arms[1]) };
     const gear = b.gear.map(g => {
+      // Hanging straight down from the hands, or out past the fist.
+      if (g.drop) return { kind: g.kind, at: add(near.grip, [0, g.drop * 100 + (g.kind === "kettlebell" ? 6 : 0)]) };
       if (g.kind === "kettlebell") return { kind: g.kind, at: add(near.grip, mul(near.dir, 11)) };
-      if (g.kind === "cable" || g.kind === "bandline") {
+      if (g.kind === "cable" || g.kind === "bandline" || g.kind === "towel") {
         // To one hand or both; from an anchor, or (a band held between the
         // hands) from the far hand. A far-hand cable is drawn with the far side.
         if (g.at === "far") return { kind: g.kind, far: far.grip, fromFar: m2cm(g.from) };
@@ -169,5 +171,5 @@ export function makeBody2d({ pose: poseName } = {}) {
 
 /** How big each weight is drawn, side on (cm). */
 export function gearRadius(kind) {
-  return kind === "barbell" ? 22.5 : kind === "kettlebell" ? 9 : kind === "bar" || kind === "cable" || kind === "curlbar" ? 1.8 : kind === "bandline" ? 0 : kind === "band" || kind === "lever" ? 2.2 : 5.5;
+  return kind === "barbell" ? 22.5 : kind === "kettlebell" ? 9 : kind === "bar" || kind === "cable" || kind === "curlbar" ? 1.8 : kind === "bandline" || kind === "towel" ? 0 : kind === "band" || kind === "lever" ? 2.2 : 5.5;
 }

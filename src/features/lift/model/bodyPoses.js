@@ -714,21 +714,83 @@ function proneY() {
 
 // Curls: the upper arm hangs by the side and stays there; the forearm turns
 // up about the elbow from nearly straight (depth 0) to the top (depth 1).
-// grip: "under" (palms up, thumbs out) or "hammer" (thumbs ahead of the fist).
+// grip: "under" (palms up, thumbs out), "hammer" (thumbs ahead of the fist)
+// or "over" (thumbs in, as on a pushdown bar).
 function curl(o) {
   return d => {
     const leg = { thigh: 0, shin: 0, foot: 0, width: 0.06, kneeOut: 0.05, toes: deg(6) };
     const hip = hipFromAnkle([0, LEN.ankle], leg);
-    const lean = deg(2);
+    const lean = o.lean ?? deg(2);
     const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
     const th = lerp(o.from ?? deg(10), o.to ?? deg(138), ease(d));
     const elbowFwd = o.elbowFwd ?? 0.03;
     const elbowUp = -Math.sqrt(LEN.upper ** 2 - elbowFwd ** 2);
     const fwd = elbowFwd + LEN.fore * Math.sin(th);
     const up = elbowUp - LEN.fore * Math.cos(th);
-    const thumb = o.grip === "hammer" ? [Math.cos(th), Math.sin(th), 0] : [0, 0, 1];
+    const thumb = o.grip === "hammer" ? [Math.cos(th), Math.sin(th), 0] : o.grip === "over" ? [0, 0, -1] : [0, 0, 1];
     const a = { wrist: trunkPoint(shoulder, lean, fwd, up), side: o.side ?? 0.07, pole: [-1, -1, 0.05], poleIn: "trunk", thumb };
-    return { lean, hip, legs: [leg, leg], arms: [a, a], gear: o.gear(), props: [] };
+    return { lean, hip, legs: [leg, leg], arms: [a, a], gear: o.gear(), props: o.props ?? [] };
+  };
+}
+
+// Towel curl: sitting on a chair, a towel looped under the near foot and
+// an end in each hand. The hands curl up and the foot comes with them,
+// pushing down against the towel all the way.
+function towelCurl() {
+  const base = BASES.seat();
+  const lean = deg(6);
+  const shoulder = add(base.hip, mul(trunkUp(lean), LEN.trunk));
+  const stance = { width: 0.07, kneeOut: 0.1, toes: deg(6) };
+  return d => {
+    const k = ease(d);
+    const th = lerp(deg(40), deg(128), k);
+    const elbowFwd = 0.04;
+    const elbowUp = -Math.sqrt(LEN.upper ** 2 - elbowFwd ** 2);
+    const a = {
+      wrist: trunkPoint(shoulder, lean, elbowFwd + LEN.fore * Math.sin(th), elbowUp - LEN.fore * Math.cos(th)),
+      side: 0.02, pole: [-1, -1, 0.1], poleIn: "trunk", thumb: [Math.cos(th), Math.sin(th), 0],
+    };
+    // The foot rises off the floor and draws in toward the chair.
+    const foot = lerp(0, deg(-12), k);
+    const near = legTo(base.hip, [lerp(0.43, 0.33, k), lerp(LEN.ankle, 0.34, k)], foot, stance);
+    const sole = legFrom(base.hip, near);
+    // The loop sits under the middle of the foot.
+    const loop = add(mul(add(sole.heel, sole.toe), 0.5), [0, -0.01]);
+    const x = 0.085 + stance.width;
+    return {
+      lean, hip: base.hip, legs: [near, base.legs[1]], arms: [a, a], props: base.props,
+      gear: [{ kind: "towel", at: "near", from: loop, x }, { kind: "towel", at: "far", from: loop, x }],
+    };
+  };
+}
+
+// Triceps extensions: the upper arm holds still, pointing along `upper`
+// (trunk frame: fwd, up, side), while the forearm swings about the elbow
+// from bent (`from`, the angle off the upper arm's line, at depth 0) to
+// nearly straight (`to`, depth 1). It bends toward `bend`. `side` keeps the
+// hands that far out from the shoulders (below 0 is in toward the middle).
+function extension(o) {
+  return d => {
+    const base = BASES[o.base](o.baseOptions);
+    const lean = base.lean + (o.leanBy ?? 0);
+    const shoulder = add(base.hip, mul(trunkUp(lean), LEN.trunk));
+    const e = unit(o.upper);
+    const b0 = o.bend;
+    const k = b0[0] * e[0] + b0[1] * e[1] + b0[2] * e[2];
+    const b = unit(b0.map((c, i) => c - e[i] * k));
+    const th = lerp(o.from, o.to, ease(d));
+    const f = e.map((c, i) => c * Math.cos(th) + b[i] * Math.sin(th));
+    const w = e.map((c, i) => c * LEN.upper + f[i] * LEN.fore);
+    // Both hands on one weight: they stay `side` out (in) all the way.
+    if (o.side != null) w[2] = o.side;
+    // Point the elbow at where the upper arm puts it: its offset from the
+    // shoulder→wrist line.
+    const wl = unit(w);
+    const along = e[0] * wl[0] + e[1] * wl[1] + e[2] * wl[2];
+    const arm = { wrist: trunkPoint(shoulder, lean, w[0], w[1]), side: w[2], pole: e.map((c, i) => c - wl[i] * along), poleIn: "trunk" };
+    // A gripped handle: the thumb points the way the forearm turns as it bends.
+    if (o.grip) arm.thumb = b.map((c, i) => c * Math.cos(th) - e[i] * Math.sin(th));
+    return { lean, hip: base.hip, legs: base.legs, arms: [arm, arm], gear: o.gear(), props: [...base.props, ...(o.props ?? [])] };
   };
 }
 
@@ -999,6 +1061,28 @@ export const POSES = {
   barbellCurl: curl({ side: 0.04, from: deg(16), to: deg(132), elbowFwd: 0.05, gear: () => [{ kind: "barbell", at: "hands" }] }),
   bandCurl: curl({ gear: bandsUnderFeet }),
   cableCurl: curl({ side: 0.04, from: deg(14), to: deg(132), elbowFwd: 0.05, gear: () => [{ kind: "cable", at: "hands", from: [0.42, 0.14] }, { kind: "curlbar", at: "hands" }] }),
+
+  // Both hands round the horns, the bell hanging below them.
+  kbCurl: curl({ side: -0.1, from: deg(14), to: deg(128), elbowFwd: 0.06, grip: "hammer", gear: () => [{ kind: "kettlebell", at: "hands", drop: 0.03 }] }),
+  towelCurl: towelCurl(),
+  // One dumbbell overhead, both hands cupping its top end; it lowers
+  // behind the head with the elbows pointing up.
+  overheadDbExtension: extension({
+    base: "stand", upper: [0.12, 1, -0.22], bend: [-1, 0, 0], side: -0.115, from: deg(132), to: deg(6),
+    gear: () => [{ kind: "dumbbell", at: "hands", along: "trunk", drop: 0.08 }],
+  }),
+  // Lying on the bench, dumbbells from over the shoulders down beside the head.
+  skullCrusher: extension({
+    base: "bench", upper: [1, 0.22, 0.03], bend: [0, 1, 0], from: deg(112), to: deg(6), grip: true,
+    gear: () => [{ kind: "dumbbells", at: "hands" }],
+  }),
+  // A bar on a high pulley pushed down, elbows at the sides; the forearms
+  // start about level.
+  cablePushdown: curl({
+    side: 0.02, from: deg(98), to: deg(6), elbowFwd: 0.04, grip: "over", lean: deg(10),
+    gear: () => [{ kind: "cable", at: "hands", from: [0.64, 2.05] }, { kind: "curlbar", at: "hands" }],
+    props: [{ center: [0.8, 1.05], size: [0.22, 2.1], width: 0.5 }],
+  }),
 };
 
 /**

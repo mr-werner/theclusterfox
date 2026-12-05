@@ -274,7 +274,7 @@ export default class MuscleStage {
           c.position.copy(g.positions[k]);
           if (g.quaternions) c.quaternion.copy(g.quaternions[k]);
         });
-      } else if (g.kind === "cable" || g.kind === "bandline") {
+      } else if (g.kind === "cable" || g.kind === "bandline" || g.kind === "towel") {
         const [line, handle] = mesh.children;
         line.position.copy(g.position);
         line.quaternion.copy(g.quaternion);
@@ -434,6 +434,11 @@ function gearMesh(kind) {
   } else if (kind === "bandline") {
     // A stretched band: a flat yellow strip, nothing at the hand but the fist.
     const line = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 1, 8), new THREE.MeshStandardMaterial({ color: 0xe0a21b, roughness: 0.6, metalness: 0 }));
+    const end = new THREE.Object3D();
+    group.add(line, end);
+  } else if (kind === "towel") {
+    // A rolled towel: a thick, soft, pale strip from the foot to the fist.
+    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1, 10), new THREE.MeshStandardMaterial({ color: 0xd9d2c8, roughness: 0.95, metalness: 0 }));
     const end = new THREE.Object3D();
     group.add(line, end);
   } else if (kind === "cable") {

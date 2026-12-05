@@ -378,6 +378,9 @@ function gearFor(flat, sides, trunkQ) {
     else if (g.at === "near") position = sides[0].grip.clone();
     else position = world(g.at);
     if (g.kind === "kettlebell") position = (g.at === "near" ? sides[0].grip : mid).clone().add(sides[0].armDir.clone().multiplyScalar(0.12));
+    // A weight that hangs straight down from the hands (held by the horns,
+    // or cupped by its top end) whichever way the forearms point.
+    if (g.drop) position = (g.at === "near" ? sides[0].grip : mid).clone().add(new Vector3(0, -g.drop, 0));
     if (g.along === "trunk") quaternion = trunkQ.clone().multiply(new Quaternion().setFromAxisAngle(Z, Math.PI / 2));
     // A bar held in both hands runs from fist to fist.
     if (gripping && g.at === "hands" && (g.kind === "barbell" || g.kind === "bar" || g.kind === "curlbar")) quaternion = along(sides[0].grip.clone().sub(sides[1].grip));
@@ -386,8 +389,8 @@ function gearFor(flat, sides, trunkQ) {
     if (g.along === "forward") quaternion = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2);
     if (g.at === "near" && sides[0].handle && (g.kind === "dumbbell" || g.kind === "barbell")) quaternion = along(sides[0].handle);
     const out = { kind: g.kind, position, quaternion };
-    if (g.kind === "cable" || g.kind === "bandline") {
-      // A cable or band from its anchor (out to the side by x, or the far
+    if (g.kind === "cable" || g.kind === "bandline" || g.kind === "towel") {
+      // A cable, band or towel from its anchor (out to the side by x, or the far
       // hand) to the handle in one hand or both: the mesh is a unit-long
       // line along y, stretched and turned to fit.
       const end = g.at === "near" ? sides[0].grip : g.at === "far" ? sides[1].grip : mid;

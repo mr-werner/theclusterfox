@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, RotateCcw, Volume2, X } from "lucide-react";
+import { Check, RotateCcw, Star, Volume2, X } from "lucide-react";
 
 import { speak } from "../model/speech";
 import { RapidToggle } from "./Prefs";
-import { usePrefs } from "../state/exercise";
+import { useItems, usePrefs } from "../state/exercise";
 
 const GENDER_CLASS = { der: "is-der", die: "is-die", das: "is-das" };
 
@@ -15,6 +15,7 @@ const GENDER_CLASS = { der: "is-der", die: "is-die", das: "is-das" };
  */
 export default function Quiz({ items, make, title, subtitle, onAnswer, onDone, onExit, passScore, level, emptyText }) {
   const { prefs } = usePrefs();
+  const { star, setStar } = useItems();
   const fixed = Array.isArray(items);
   const [index, setIndex] = useState(0);
   const [current, setCurrent] = useState(() => (fixed ? items[0] : make()));
@@ -211,6 +212,17 @@ export default function Quiz({ items, make, title, subtitle, onAnswer, onDone, o
         <div className="df-q-tags">
           {(current.level || level) && <span className="df-level-badge">{current.level || level}</span>}
           {current.cue && <span className="df-cue">{current.cue}</span>}
+          {current.kind === "gender" && current.nounId && (
+            <button
+              type="button"
+              className={`df-btn is-small is-ghost df-q-star ${star[current.nounId] ? "is-on" : ""}`}
+              onClick={() => setStar([current.nounId], !star[current.nounId])}
+              aria-pressed={Boolean(star[current.nounId])}
+              title="Words on your extra practice list are in Wörter → Extra practice"
+            >
+              <Star size={14} aria-hidden="true" fill={star[current.nounId] ? "currentColor" : "none"} /> {star[current.nounId] ? "On extra practice" : "Extra practice"}
+            </button>
+          )}
         </div>
         {sentence ? (
           <p className="df-sentence">

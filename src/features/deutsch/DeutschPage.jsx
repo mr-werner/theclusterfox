@@ -91,8 +91,11 @@ export default function DeutschPage() {
   const openTool = (id, lvl = exLevel) => go(exParams(id, lvl));
   const setExLevel = lvl => go(exParams(null, lvl), true);
   const prefsValue = useMemo(() => ({ prefs: data.prefs, setPrefs: store.setPrefs }), [data.prefs, store.setPrefs]);
-  const { setOff } = store;
-  const itemsValue = useMemo(() => ({ off: data.off, missed: data.missed, setOff: (ids, isOff) => setOff(ids, isOff, today) }), [data.off, data.missed, setOff, today]);
+  const { setOff, setStar } = store;
+  const itemsValue = useMemo(
+    () => ({ off: data.off, missed: data.missed, star: data.star, setOff: (ids, isOff) => setOff(ids, isOff, today), setStar: (ids, on) => setStar(ids, on, today) }),
+    [data.off, data.missed, data.star, setOff, setStar, today],
+  );
   const missedCount = Object.keys(data.missed).length;
   const openLevel = id => go({ tab: "path", level: id });
   const openTheme = ({ theme, group, view }) =>

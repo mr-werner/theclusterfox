@@ -19,7 +19,7 @@ import { SCENES, sceneSpots } from "../data/scenes.js";
 import { PICTURES } from "../data/pictures.js";
 import { groupPictures } from "../model/themePictures.js";
 import { toolItems, unitItems, drillItems, entryItems } from "../model/items.js";
-import { setItemsOff, forgetMissed, CLEAR_AFTER } from "../state/deutschStore.js";
+import { setItemsOff, setStarred, forgetMissed, CLEAR_AFTER } from "../state/deutschStore.js";
 import { unitPractice } from "../model/drills.js";
 import { TOOLS, GROUPS, LEVEL_IDS, quizMaker, toolCovers, orderPool, textPool, conjItem, numberItem, dealer } from "../model/tools.js";
 
@@ -486,6 +486,16 @@ test("switched-off items and missed questions are saved and cleared", () => {
   assert.deepEqual(bad.off, { ok: day });
   assert.deepEqual(Object.keys(bad.missed), ["y"]);
   assert.equal(bad.missed.y.q.answer, undefined);
+});
+
+test("words marked for extra practice are saved", () => {
+  const id = nouns.find(n => n.gender === "m").id;
+  let d = setStarred(emptyData(), [id, "not-a-word"], true, "2026-12-05");
+  assert.deepEqual(Object.keys(d.star), [id]);
+  assert.deepEqual(normalizeData(JSON.parse(JSON.stringify(d))).star, d.star);
+  d = setStarred(d, [id], false, "2026-12-05");
+  assert.deepEqual(d.star, {});
+  assert.deepEqual(normalizeData({ star: { [id]: "bad", nope: "2026-12-05" } }).star, {});
 });
 
 console.log(`DeutschFuchs: ${passed} checks passed.`);

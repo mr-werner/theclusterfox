@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Eye, EyeOff, Play, Search, Volume2, X } from "lucide-react";
+import { Eye, EyeOff, Play, Search, Star, Volume2, X } from "lucide-react";
 
 import { nouns, LEVELS, GENDER_NAME } from "../data/nouns";
 import { themes, themesOf } from "../model/themes";
@@ -110,14 +110,17 @@ export default function WordsTab({ data, onPractice, onTheme }) {
   const [show, setShow] = useState("all");
   const [open, setOpen] = useState(null);
   const [rules, setRules] = useState(false);
-  const { off, setOff } = useItems();
+  const { off, setOff, star, setStar } = useItems();
   const [showHidden, setShowHidden] = useState(false);
+  const [onlyStar, setOnlyStar] = useState(false);
+  const starCount = Object.keys(star).length;
 
   const list = useMemo(() => {
     const q = fold(query.trim().replace(/^(der|die|das)\s+/i, ""));
     return nouns
       .filter(n => level === "all" || n.level === level)
       .filter(n => topic === "all" || inTheme.get(topic)?.has(n.id))
+      .filter(n => !onlyStar || star[n.id])
       .filter(n => !q || fold(n.de).includes(q) || fold(n.en).includes(q) || (n.plural && fold(n.plural).includes(q)))
       .sort((a, b) => {
         if (q) {
@@ -127,7 +130,7 @@ export default function WordsTab({ data, onPractice, onTheme }) {
         }
         return a.de.localeCompare(b.de, "de");
       });
-  }, [query, level, topic]);
+  }, [query, level, topic, onlyStar, onlyStar ? star : null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const isHidden = n => !isOn(off, `w:${n.id}`);
   const hiddenCount = list.filter(isHidden).length;
@@ -137,7 +140,7 @@ export default function WordsTab({ data, onPractice, onTheme }) {
   const items = useMemo(() => nounItems(list), [list]);
   const known = list.filter(n => (data.words[n.id]?.s ?? 0) >= KNOWN).length;
   const openNoun = open ? nouns.find(n => n.id === open) : null;
-  const filterLabel = [level !== "all" ? level : null, topic !== "all" ? themes.find(t => t.id === topic)?.en : null].filter(Boolean).join(", ");
+  const filterLabel = [onlyStar ? "extra practice" : null, level !== "all" ? level : null, topic !== "all" ? themes.find(t => t.id === topic)?.en : null].filter(Boolean).join(", ");
 
   return (
     <div className="df-words">
@@ -161,11 +164,20 @@ export default function WordsTab({ data, onPractice, onTheme }) {
           </select>
           <button
             type="button"
+            className={`df-btn df-star-filter ${onlyStar ? "is-on" : ""}`}
+            aria-pressed={onlyStar}
+            onClick={() => setOnlyStar(v => !v)}
+            title="Show only the words you marked for extra practice"
+          >
+            <Star size={16} aria-hidden="true" fill={onlyStar ? "currentColor" : "none"} /> Extra practice {starCount}
+          </button>
+          <button
+            type="button"
             className="df-btn is-primary"
             onClick={() => onPractice({ kind: "gender", ids: drillable.map(n => n.id) }, `Gender sprint${filterLabel ? `: ${filterLabel}` : ""}`)}
             disabled={!drillable.length}
           >
-            <Play size={16} aria-hidden="true" /> Drill these {drillable.length}
+            <Play size={16} aria-hidden="true" /> {onlyStar ? "Drill extra practice" : "Drill these"} {drillable.length}
           </button>
         </div>
         <p className="df-muted">
@@ -184,8 +196,10 @@ export default function WordsTab({ data, onPractice, onTheme }) {
           </button>
         </p>
         <p className="df-muted df-small">
-          <EyeOff size={13} aria-hidden="true" /> Tap the eye next to a word you know to hide it. Hidden words drop out of this list and every drill until you show them again.
+          <Star size={13} aria-hidden="true" /> Tap the star on a word that trips you up to add it to your extra practice list; open that list with the Extra practice button and drill just those.{" "}
+          <EyeOff size={13} aria-hidden="true" /> Tap the eye on a word you know to hide it from the list and every drill.
         </p>
+        {onlyStar && list.length === 0 && <p className="df-muted">No words marked{filterLabel !== "extra practice" ? " with these filters" : ""} yet. Tap the star next to a word to add it.</p>}
         <ItemPicker items={items} title={filterLabel || query.trim() ? "These words" : "Every word"} noun="words" />
         <div className="df-gender-switch" role="tablist" aria-label="Show gender">
           {[{ id: "all", name: "All" }, ...COLUMNS.map(c => ({ id: c.id, name: c.art }))].map(o => (
@@ -241,6 +255,16 @@ export default function WordsTab({ data, onPractice, onTheme }) {
                         <b>{n.de}</b>
                         <small>{n.gender === "pl" ? `${n.en} (plural only)` : n.en}</small>
                         <Strength s={data.words[n.id]?.s ?? 0} />
+                      </button>
+                      <button
+                        type="button"
+                        className={`df-hide-btn df-star-btn ${star[n.id] ? "is-on" : ""}`}
+                        onClick={() => setStar([n.id], !star[n.id])}
+                        aria-pressed={Boolean(star[n.id])}
+                        aria-label={star[n.id] ? `Take ${n.de} off extra practice` : `Add ${n.de} to extra practice`}
+                        title={star[n.id] ? "On your extra practice list. Click to take it off." : "Add to extra practice"}
+                      >
+                        <Star size={16} fill={star[n.id] ? "currentColor" : "none"} />
                       </button>
                       <button
                         type="button"

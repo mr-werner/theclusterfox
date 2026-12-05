@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Play, Search, Volume2, X } from "lucide-react";
+import { Eye, EyeOff, Play, Search, Volume2, X } from "lucide-react";
 
 import { nouns, LEVELS, GENDER_NAME } from "../data/nouns";
 import { themes, themesOf } from "../model/themes";
@@ -110,7 +110,8 @@ export default function WordsTab({ data, onPractice, onTheme }) {
   const [show, setShow] = useState("all");
   const [open, setOpen] = useState(null);
   const [rules, setRules] = useState(false);
-  const { off } = useItems();
+  const { off, setOff } = useItems();
+  const [showHidden, setShowHidden] = useState(false);
 
   const list = useMemo(() => {
     const q = fold(query.trim().replace(/^(der|die|das)\s+/i, ""));
@@ -128,7 +129,10 @@ export default function WordsTab({ data, onPractice, onTheme }) {
       });
   }, [query, level, topic]);
 
-  const byGender = g => list.filter(n => n.gender === g || (g === "f" && n.gender === "pl"));
+  const isHidden = n => !isOn(off, `w:${n.id}`);
+  const hiddenCount = list.filter(isHidden).length;
+  const visible = showHidden ? list : list.filter(n => !isHidden(n));
+  const byGender = g => visible.filter(n => n.gender === g || (g === "f" && n.gender === "pl"));
   const drillable = list.filter(n => n.gender !== "pl" && isOn(off, `w:${n.id}`));
   const items = useMemo(() => nounItems(list), [list]);
   const known = list.filter(n => (data.words[n.id]?.s ?? 0) >= KNOWN).length;
@@ -166,9 +170,21 @@ export default function WordsTab({ data, onPractice, onTheme }) {
         </div>
         <p className="df-muted">
           {list.length} nouns · {known} known ·{" "}
+          {hiddenCount > 0 && (
+            <>
+              {hiddenCount} hidden (
+              <button type="button" className="df-link" onClick={() => setShowHidden(v => !v)}>
+                {showHidden ? "hide them" : "show them"}
+              </button>
+              ) ·{" "}
+            </>
+          )}
           <button type="button" className="df-link" onClick={() => setRules(r => !r)}>
             {rules ? "Hide" : "Show"} the gender rules
           </button>
+        </p>
+        <p className="df-muted df-small">
+          <EyeOff size={13} aria-hidden="true" /> Tap the eye next to a word you know to hide it. Hidden words drop out of this list and every drill until you show them again.
         </p>
         <ItemPicker items={items} title={filterLabel || query.trim() ? "These words" : "Every word"} noun="words" />
         <div className="df-gender-switch" role="tablist" aria-label="Show gender">
@@ -217,15 +233,27 @@ export default function WordsTab({ data, onPractice, onTheme }) {
               </h2>
               {words.length === 0 && <p className="df-muted">None here.</p>}
               <ul>
-                {words.map(n => (
-                  <li key={n.id} className={isOn(off, `w:${n.id}`) ? "" : "is-off"} title={isOn(off, `w:${n.id}`) ? undefined : "Turned off: practice skips it"}>
-                    <button type="button" onClick={() => setOpen(n.id)} aria-pressed={open === n.id}>
-                      <b>{n.de}</b>
-                      <small>{n.gender === "pl" ? `${n.en} (plural only)` : n.en}</small>
-                      <Strength s={data.words[n.id]?.s ?? 0} />
-                    </button>
-                  </li>
-                ))}
+                {words.map(n => {
+                  const hidden = isHidden(n);
+                  return (
+                    <li key={n.id} className={hidden ? "is-off" : ""}>
+                      <button type="button" onClick={() => setOpen(n.id)} aria-pressed={open === n.id}>
+                        <b>{n.de}</b>
+                        <small>{n.gender === "pl" ? `${n.en} (plural only)` : n.en}</small>
+                        <Strength s={data.words[n.id]?.s ?? 0} />
+                      </button>
+                      <button
+                        type="button"
+                        className="df-hide-btn"
+                        onClick={() => setOff([`w:${n.id}`], !hidden)}
+                        aria-label={hidden ? `Show ${n.de} again` : `Hide ${n.de}: I know it`}
+                        title={hidden ? "Hidden: drills skip it. Click to bring it back." : "I know this: hide it from the list and drills"}
+                      >
+                        {hidden ? <Eye size={16} /> : <EyeOff size={16} />}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           );

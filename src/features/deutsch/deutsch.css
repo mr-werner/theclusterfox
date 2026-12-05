@@ -1175,3 +1175,21 @@
 .df-missed-count { display: inline-flex; align-items: center; gap: 4px; color: var(--df-red); font-weight: 700; font-size: 0.85rem; }
 .df-cue.is-good { background: rgba(62, 224, 160, 0.12); color: var(--df-ok); }
 .df-missed-list .df-gloss { margin: 0; }
+.df-gcol li { display: flex; align-items: center; gap: 2px; }
+.df-gcol li > button:first-child { flex: 1; min-width: 0; }
+.df-gcol li button.df-hide-btn {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 9px;
+  color: var(--df-muted);
+  opacity: 0.55;
+}
+.df-gcol li:hover button.df-hide-btn, .df-gcol li button.df-hide-btn:focus-visible { opacity: 1; }
+.df-gcol li button.df-hide-btn:hover { color: var(--df-gold); background: var(--df-surface-2); }
+.df-gcol li.is-off button.df-hide-btn { opacity: 1; color: var(--df-gold); }
+.df-gcol li.is-off b { text-decoration: line-through; }
+@media (hover: none) { .df-gcol li button.df-hide-btn { opacity: 0.85; } }

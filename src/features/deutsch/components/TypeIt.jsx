@@ -4,16 +4,17 @@ import { Eye, Snail, Volume2 } from "lucide-react";
 import { grade, wordMatch } from "../model/answers";
 import { canSpeak, speak } from "../model/speech";
 import { conjItem, dealer, numberItem, textPool } from "../model/tools";
-import { usePrefs } from "../state/exercise";
+import { usePrefs, useItems } from "../state/exercise";
+import { toolItems } from "../model/items";
 import { LevelBadge, Shell, UmlautKeys, Verdict, WordDiff } from "./ExerciseKit";
 import { levelsBetween, useAdvance, useRun } from "../state/exercise";
 
 const SKILL = { write: "write", listen: "listen", conj: "verb", numbers: "listen" };
 
-function makeSource(mode, level) {
-  if (mode === "conj") return () => conjItem(level);
+function makeSource(mode, level, off) {
+  if (mode === "conj") return () => conjItem(level, Math.random, off);
   if (mode === "numbers") return () => numberItem();
-  return dealer(textPool(level));
+  return dealer(textPool(level, off));
 }
 
 /** Strip a pronoun the learner typed in front of a verb form. */
@@ -37,7 +38,9 @@ function gradeNumber(typed, item) {
 export default function TypeIt({ tool, mode, initialLevel, onAnswer, onExit }) {
   const { prefs } = usePrefs();
   const [level, setLevel] = useState(initialLevel ?? null);
-  const source = useMemo(() => makeSource(mode, level), [mode, level]);
+  const { off } = useItems();
+  const source = useMemo(() => makeSource(mode, level, off), [mode, level, off]);
+  const items = useMemo(() => (mode === "numbers" ? null : toolItems(tool, level)), [tool, mode, level]);
   const [item, setItem] = useState(() => source());
   const [value, setValue] = useState("");
   const [result, setResult] = useState(null);
@@ -56,7 +59,7 @@ export default function TypeIt({ tool, mode, initialLevel, onAnswer, onExit }) {
   const advance = useCallback(() => load(source()), [load, source]);
   const changeLevel = l => {
     setLevel(l);
-    load(makeSource(mode, l)());
+    load(makeSource(mode, l, off)());
   };
 
   // Dictation and numbers play as soon as the item appears.
@@ -66,7 +69,22 @@ export default function TypeIt({ tool, mode, initialLevel, onAnswer, onExit }) {
 
   useAdvance(advance, { answered: Boolean(result), ok: result?.grade === "right", delay: 500 });
 
-  if (!item) return null;
+  const levels = mode === "numbers" ? null : levelsBetween(tool.min, tool.max);
+  if (!item) {
+    return (
+      <Shell title={tool.name} subtitle={tool.blurb} level={level} levels={levels} onLevel={changeLevel} stats={stats} onExit={onExit} items={items} itemsTitle={`Everything in ${tool.name}`}>
+        <p className="df-muted">Everything here is turned off. Tick some items in the full list below, then press Next.</p>
+        <button type="button" className="df-btn is-primary" onClick={advance}>Next</button>
+      </Shell>
+    );
+  }
+
+  const show = {
+    write: { prompt: item.en, answer: item.de },
+    listen: { prompt: "Dictation", gloss: item.en, answer: item.de, say: item.de },
+    conj: { prompt: `${item.person} ___ (${item.verb?.inf}, ${item.tense?.name})`, answer: item.answer, why: item.table },
+    numbers: { prompt: "Numbers by ear", answer: item.answer, gloss: item.words, say: item.say },
+  }[mode];
 
   const submit = e => {
     e.preventDefault();
@@ -77,21 +95,20 @@ export default function TypeIt({ tool, mode, initialLevel, onAnswer, onExit }) {
     else r = grade(value, item.de, item.alts);
     const ok = r.grade !== "wrong";
     setResult(r);
-    record({ key: `${mode}:${item.id}`, skill: SKILL[mode], tool: tool.id, level: item.level }, ok);
+    record({ key: `${mode}:${item.id}`, item: item.item, kind: mode, skill: SKILL[mode], tool: tool.id, level: item.level, show: { ...show, picked: value.trim() } }, ok);
     if (prefs.speak && mode === "write") speak(item.de);
   };
 
   const giveUp = () => {
     if (result) return;
     setResult({ grade: "wrong", target: mode === "numbers" || mode === "conj" ? item.answer : item.de, note: "" });
-    record({ key: `${mode}:${item.id}`, skill: SKILL[mode], tool: tool.id, level: item.level }, false);
+    record({ key: `${mode}:${item.id}`, item: item.item, kind: mode, skill: SKILL[mode], tool: tool.id, level: item.level, show }, false);
   };
 
-  const levels = mode === "numbers" ? null : levelsBetween(tool.min, tool.max);
   const placeholder = { write: "Type the German…", listen: "Type what you hear…", conj: "Type the verb form…", numbers: "Type the number, e.g. 47 or 3,50" }[mode];
 
   return (
-    <Shell title={tool.name} subtitle={tool.blurb} level={level} levels={levels} onLevel={changeLevel} stats={stats} onExit={onExit}>
+    <Shell title={tool.name} subtitle={tool.blurb} level={level} levels={levels} onLevel={changeLevel} stats={stats} onExit={onExit} items={items} itemsTitle={`Everything in ${tool.name}`}>
       <div className={`df-card df-q df-type ${result ? (result.grade === "wrong" ? "is-wrong" : "is-right") : ""}`} key={item.id + stats.n}>
         <div className="df-q-tags">
           {item.level && <LevelBadge level={item.level} />}

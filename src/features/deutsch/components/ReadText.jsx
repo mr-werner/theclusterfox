@@ -45,7 +45,8 @@ export default function ReadText({ tool, onAnswer, onExit }) {
   const choose = (qi, ci) => {
     if (answers[qi] !== undefined) return;
     setAnswers(a => ({ ...a, [qi]: ci }));
-    onAnswer?.({ key: `read:${text.id}:${qi}`, skill: "read", tool: tool.id, level: text.level }, ci === text.questions[qi][2]);
+    const [prompt, choices, ans, why] = text.questions[qi];
+    onAnswer?.({ key: `read:${text.id}:${qi}`, kind: "read", skill: "read", tool: tool.id, level: text.level, prompt, choices, answer: choices[ans], why, gloss: text.title, picked: choices[ci] }, ci === ans);
   };
 
   const readAloud = () => {

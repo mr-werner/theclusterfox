@@ -4,6 +4,7 @@ import { ArrowRight, Volume2, X } from "lucide-react";
 import { speak } from "../model/speech";
 import { levelSpan } from "../model/tools";
 import { RapidToggle } from "./Prefs";
+import ItemPicker from "./ItemPicker";
 
 export function LevelBadge({ level, min, max }) {
   const text = level ?? levelSpan(min, max);
@@ -11,7 +12,7 @@ export function LevelBadge({ level, min, max }) {
 }
 
 /** Header, level switcher and stats around any exercise. */
-export function Shell({ title, subtitle, level, levels, onLevel, stats, onExit, children }) {
+export function Shell({ title, subtitle, level, levels, onLevel, stats, onExit, children, items, itemsTitle }) {
   const top = useRef(null);
   useEffect(() => {
     const el = top.current;
@@ -46,6 +47,7 @@ export function Shell({ title, subtitle, level, levels, onLevel, stats, onExit, 
         </div>
       )}
       {children}
+      {items && <ItemPicker items={items} title={itemsTitle ?? "Full list"} noun="items" />}
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AudioLines, BookA, Blocks, Cloud, CloudOff, HardDrive, Headphones, House, Languages, LayoutGrid, LoaderCircle, Route, Shapes, Volume2, VolumeX } from "lucide-react";
+import { AudioLines, BookA, Blocks, CircleX, Cloud, CloudOff, HardDrive, Headphones, House, Languages, LayoutGrid, LoaderCircle, Route, Shapes, Volume2, VolumeX } from "lucide-react";
 
 import AppBar from "../../components/AppBar";
 import { useAuth } from "../../context/AuthContext";
@@ -18,7 +18,8 @@ import SoundsTab from "./components/SoundsTab";
 import AudioTab from "./components/AudioTab";
 import ExercisesTab from "./components/ExercisesTab";
 import ThemesTab from "./components/ThemesTab";
-import { DeutschPrefs } from "./state/exercise";
+import MissedTab from "./components/MissedTab";
+import { DeutschItems, DeutschPrefs } from "./state/exercise";
 import "./deutsch.css";
 import "./identity.css";
 
@@ -30,6 +31,7 @@ const TABS = [
   { id: "themen", name: "Themen", en: "Topics", icon: Blocks },
   { id: "words", name: "Wörter", en: "Words", icon: BookA },
   { id: "sounds", name: "Laute", en: "Sounds", icon: AudioLines },
+  { id: "fehler", name: "Fehler", en: "Missed questions", icon: CircleX },
   { id: "audio", name: "Audio", en: "Language Transfer", icon: Headphones },
 ];
 
@@ -89,6 +91,9 @@ export default function DeutschPage() {
   const openTool = (id, lvl = exLevel) => go(exParams(id, lvl));
   const setExLevel = lvl => go(exParams(null, lvl), true);
   const prefsValue = useMemo(() => ({ prefs: data.prefs, setPrefs: store.setPrefs }), [data.prefs, store.setPrefs]);
+  const { setOff } = store;
+  const itemsValue = useMemo(() => ({ off: data.off, missed: data.missed, setOff: (ids, isOff) => setOff(ids, isOff, today) }), [data.off, data.missed, setOff, today]);
+  const missedCount = Object.keys(data.missed).length;
   const openLevel = id => go({ tab: "path", level: id });
   const openTheme = ({ theme, group, view }) =>
     go({ tab: "themen", ...(theme ? { theme } : {}), ...(theme && group ? { group } : {}), ...(theme && view && view !== "words" ? { view } : {}) });
@@ -104,6 +109,7 @@ export default function DeutschPage() {
 
   return (
     <DeutschPrefs.Provider value={prefsValue}>
+    <DeutschItems.Provider value={itemsValue}>
     <main className="df">
       <AppBar appId="deutschfox" planTitle={planTitle} planHref={planHref} />
       <div className="df-shell">
@@ -154,12 +160,13 @@ export default function DeutschPage() {
             <button key={t.id} type="button" aria-current={tab === t.id ? "page" : undefined} onClick={() => openTab(t.id)} title={t.en}>
               <t.icon size={17} aria-hidden="true" />
               <span>{t.name}</span>
+              {t.id === "fehler" && missedCount > 0 && <small className="df-tab-count">{missedCount}</small>}
             </button>
           ))}
         </nav>
 
-        {tab === "today" && <TodayTab data={data} today={today} onOpenUnit={openUnit} onOpenLevel={openLevel} onPractice={practice} onGo={openTab} onTool={openTool} />}
-        {tab === "path" && <PathTab store={store} today={today} level={level} unitId={unitId} onOpenLevel={openLevel} onOpenUnit={openUnit} />}
+        {tab === "today" && <TodayTab data={data} today={today} onMissed={() => openTab("fehler")} onOpenUnit={openUnit} onOpenLevel={openLevel} onPractice={practice} onGo={openTab} onTool={openTool} />}
+        {tab === "path" && <PathTab store={store} today={today} level={level} unitId={unitId} onOpenLevel={openLevel} onOpenUnit={openUnit} onMissed={() => openTab("fehler")} />}
         {tab === "ueben" && <ExercisesTab store={store} today={today} toolId={toolId} level={exLevel} onOpen={openTool} onLevel={setExLevel} />}
         {tab === "cases" && <PracticeTab key={preset?.n ?? "free"} store={store} today={today} preset={preset} onClearPreset={() => setPreset(null)} />}
         {tab === "themen" && (
@@ -167,6 +174,7 @@ export default function DeutschPage() {
         )}
         {tab === "words" && <WordsTab data={data} onPractice={practice} onTheme={id => openTheme({ theme: id })} />}
         {tab === "sounds" && <SoundsTab onPractice={practice} />}
+        {tab === "fehler" && <MissedTab store={store} today={today} onTool={openTool} onUnit={openUnit} onTheme={id => openTheme({ theme: id, view: "karten" })} />}
         {tab === "audio" && <AudioTab data={data} today={today} markTrack={store.markTrack} goToTrack={store.goToTrack} />}
 
         <p className="df-credit">
@@ -174,6 +182,7 @@ export default function DeutschPage() {
         </p>
       </div>
     </main>
+    </DeutschItems.Provider>
     </DeutschPrefs.Provider>
   );
 }

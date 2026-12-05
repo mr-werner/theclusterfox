@@ -13,7 +13,7 @@ const GENDER_CLASS = { der: "is-der", die: "is-die", das: "is-das" };
  * onAnswer(q, correct) records each answer; onDone(score, total) ends a
  * fixed list.
  */
-export default function Quiz({ items, make, title, subtitle, onAnswer, onDone, onExit, passScore, level }) {
+export default function Quiz({ items, make, title, subtitle, onAnswer, onDone, onExit, passScore, level, emptyText }) {
   const { prefs } = usePrefs();
   const fixed = Array.isArray(items);
   const [index, setIndex] = useState(0);
@@ -68,7 +68,7 @@ export default function Quiz({ items, make, title, subtitle, onAnswer, onDone, o
       setRun(0);
       setMisses(m => [...m, { q: current, picked: choice }]);
     }
-    onAnswer?.(current, ok);
+    onAnswer?.({ ...current, picked: choice }, ok);
     if (prefs?.speak && current.say) speak(current.say);
     // Rapid moves on from a right answer almost at once; otherwise the learner clicks Next.
     if (ok && prefs.rapid) timer.current = setTimeout(next, 380);
@@ -116,8 +116,15 @@ export default function Quiz({ items, make, title, subtitle, onAnswer, onDone, o
   if (!current) {
     return (
       <section className="df-quiz">
-        <p className="df-muted">Nothing matches these settings. Try turning more options on.</p>
-        <button type="button" className="df-btn" onClick={onExit}>Back</button>
+        <p className="df-muted">{emptyText ?? "Nothing left to ask: everything here is turned off. Tick some items in the full list, or try turning more options on."}</p>
+        <div className="df-row">
+          {!fixed && (
+            <button type="button" className="df-btn is-primary" onClick={() => setCurrent(make())}>
+              <RotateCcw size={16} aria-hidden="true" /> Try again
+            </button>
+          )}
+          <button type="button" className="df-btn" onClick={onExit}>Back</button>
+        </div>
       </section>
     );
   }

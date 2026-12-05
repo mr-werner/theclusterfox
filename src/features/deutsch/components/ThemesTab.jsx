@@ -14,6 +14,9 @@ import { LevelBadge } from "./ExerciseKit";
 import ThemeWord, { Sentences } from "./ThemeWord";
 import ThemeScene from "./ThemeScene";
 import ThemeCards from "./ThemeCards";
+import ItemPicker from "./ItemPicker";
+import { entryItems, isOn, wordItemId } from "../model/items";
+import { useItems } from "../state/exercise";
 
 const VIEWS = [
   { id: "words", name: "Wörter", en: "Words", icon: List },
@@ -161,6 +164,7 @@ function GroupWords({ group, level, words, onTheme, onPractice, theme }) {
 export default function ThemesTab({ data, store, today, themeId, groupId, view, onOpen, onPractice }) {
   const theme = themeById.get(themeId);
   const [level, setLevel] = useState(null);
+  const { off } = useItems();
   const speakOn = data.prefs.speak;
 
   const group = theme ? (groupId === "all" ? null : theme.groups.find(g => g.id === groupId) ?? theme.groups[0]) : null;
@@ -184,8 +188,26 @@ export default function ThemesTab({ data, store, today, themeId, groupId, view, 
   if (!theme) return <ThemeGrid data={data} onOpen={onOpen} />;
 
   const answer = (entry, known) => {
-    store.answer({ kind: "card", skill: "card", nounId: entry.noun ? entry.id : undefined, tool: `cards:${theme.id}` }, known, today);
+    store.answer(
+      {
+        key: `card:${entry.id}`,
+        item: wordItemId(entry),
+        kind: "card",
+        skill: "card",
+        nounId: entry.noun ? entry.id : undefined,
+        tool: `cards:${theme.id}`,
+        prompt: entry.en,
+        answer: sayWord(entry),
+        say: sayWord(entry),
+        gloss: theme.en,
+        level: entry.level,
+      },
+      known,
+      today,
+    );
   };
+  const onCards = cardItems.filter(c => isOn(off, wordItemId(c.entry)));
+  const items = entryItems(cardItems.map(c => c.entry));
   const go = next => onOpen({ theme: theme.id, group: group ? group.id : "all", view: v, ...next });
   const openTheme = id => onOpen({ theme: id });
 
@@ -243,6 +265,7 @@ export default function ThemesTab({ data, store, today, themeId, groupId, view, 
         )}
       </section>
 
+      {v !== "bild" && <ItemPicker items={items} title={`Words in ${group ? group.de : theme.de}${level ? ` (${level})` : ""}`} noun="words" />}
       {v === "words" && groupsShown.map(g => <GroupWords key={g.id} group={g} theme={theme} level={level} words={data.words} onTheme={openTheme} onPractice={onPractice} />)}
       {v === "bild" && scened && (
         <section className="df-card df-scene-card">
@@ -253,10 +276,10 @@ export default function ThemesTab({ data, store, today, themeId, groupId, view, 
         </section>
       )}
       {v === "karten" &&
-        (cardItems.length ? (
-          <ThemeCards key={`${theme.id}:${group?.id ?? "all"}:${level ?? ""}`} items={cardItems} speakOn={speakOn} onAnswer={answer} title={group ? `${theme.de}: ${group.de}` : theme.de} />
+        (onCards.length ? (
+          <ThemeCards key={`${theme.id}:${group?.id ?? "all"}:${level ?? ""}:${onCards.length}`} items={onCards} speakOn={speakOn} onAnswer={answer} title={group ? `${theme.de}: ${group.de}` : theme.de} />
         ) : (
-          <p className="df-muted">No words at this level here.</p>
+          <p className="df-muted">{cardItems.length ? "Every word here is turned off. Tick some in the list above." : "No words at this level here."}</p>
         ))}
     </div>
   );

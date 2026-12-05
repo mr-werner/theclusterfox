@@ -30,6 +30,8 @@ export function shuffle(list, rng = Math.random) {
 }
 const uniq = list => [...new Set(list)];
 const levelIndex = l => NOUN_LEVELS.indexOf(l);
+/** Is an item switched on? off maps item ids the learner turned off. */
+export const isOn = (off, id) => !(off && id && off[id]);
 const upTo = maxLevel => n => !maxLevel || levelIndex(n.level) <= levelIndex(maxLevel);
 
 /** Pick from a list, favoring weights. */
@@ -138,10 +140,11 @@ function nounsFor(tpl, cfg) {
   return list;
 }
 
-function caseTemplates(cfg) {
+export function caseTemplates(cfg, { all = false } = {}) {
   const cases = cfg.cases ?? ["nom", "akk", "dat", "gen"];
   return CASE_TEMPLATES.filter(t => {
     if (!cases.includes(t.case)) return false;
+    if (!all && !isOn(cfg.off, `t:${t.id}`)) return false;
     if (cfg.templates === "prep" && !t.prep) return false;
     if (cfg.templates === "twoway" && t.set !== "twoway") return false;
     if (cfg.templates === "basic" && t.set !== "basic") return false;
@@ -178,6 +181,7 @@ export function caseQuestion(cfg = {}, rng = Math.random, words = {}) {
     const genNote = tpl.case === "gen" && !plural && !noun.weak && (noun.gender === "m" || noun.gender === "n") ? ` The noun adds -s/-es: ${form}.` : "";
     return {
       key: `case:${tpl.id}:${detId}:${noun.id}:${plural ? "pl" : "sg"}`,
+      item: `t:${tpl.id}`,
       kind: "case",
       skill: tpl.case,
       nounId: noun.id,
@@ -194,13 +198,19 @@ export function caseQuestion(cfg = {}, rng = Math.random, words = {}) {
 }
 
 // ── gender ───────────────────────────────────────────────────────────
-export function genderQuestion(cfg = {}, rng = Math.random, words = {}) {
+/** The nouns a gender drill draws from. */
+export function genderPool(cfg = {}, { all = false } = {}) {
   let pool = nouns.filter(n => n.gender !== "pl");
   if (cfg.levels) pool = pool.filter(n => cfg.levels.includes(n.level));
   if (cfg.topics) pool = pool.filter(n => cfg.topics.includes(n.topic));
   if (cfg.maxLevel) pool = pool.filter(upTo(cfg.maxLevel));
   if (cfg.ids) pool = pool.filter(n => cfg.ids.includes(n.id));
   else if (!cfg.topics) pool = pool.filter(general);
+  return all ? pool : pool.filter(n => isOn(cfg.off, `w:${n.id}`));
+}
+
+export function genderQuestion(cfg = {}, rng = Math.random, words = {}) {
+  const pool = genderPool(cfg);
   if (!pool.length) return null;
   const noun = pickWeighted(pool, n => wordWeight(words[n.id]), rng);
   const art = { m: "der", f: "die", n: "das" }[noun.gender];
@@ -208,6 +218,7 @@ export function genderQuestion(cfg = {}, rng = Math.random, words = {}) {
   const clueText = clue ? (clue.follows ? ` Clue: ${clue.rule.label} → ${clue.rule.gender === "m" ? "der" : clue.rule.gender === "f" ? "die" : "das"} (${clue.rule.share}).` : ` Watch out: an exception to ${clue.rule.label}.`) : "";
   return {
     key: `gender:${noun.id}`,
+    item: `w:${noun.id}`,
     kind: "gender",
     skill: "gender",
     nounId: noun.id,
@@ -276,6 +287,7 @@ export function adjQuestion(cfg = {}, rng = Math.random, words = {}) {
     const patternText = pattern === "weak" ? `after ${article} the article already shows the case, so the adjective takes the weak ending` : pattern === "mixed" ? `after ${article} (an ein-word) the adjective takes the mixed ending` : "with no article the adjective shows the case itself (strong ending)";
     return {
       key: `adj:${tpl.id}:${detId}:${noun.id}:${adj}`,
+      item: `t:${tpl.id}`,
       kind: "adj",
       skill: "adj",
       nounId: noun.id,
@@ -308,7 +320,9 @@ export const REL_CHOICES = ["der", "die", "das", "den", "dem", "denen", "dessen"
 
 export function relQuestion(cfg = {}, rng = Math.random, words = {}) {
   for (let attempt = 0; attempt < 40; attempt++) {
-    const tpl = pick(REL_TEMPLATES, rng);
+    const tpls = REL_TEMPLATES.filter(t => isOn(cfg.off, `r:${t.id}`));
+    if (!tpls.length) return null;
+    const tpl = pick(tpls, rng);
     const pool = nounsFor(tpl, cfg);
     if (!pool.length) continue;
     const noun = pickWeighted(pool, n => wordWeight(words[n.id]), rng);
@@ -322,6 +336,7 @@ export function relQuestion(cfg = {}, rng = Math.random, words = {}) {
     const c = caseById[tpl.case];
     return {
       key: `rel:${tpl.id}:${noun.id}:${plural ? "pl" : "sg"}`,
+      item: `r:${tpl.id}`,
       kind: "rel",
       skill: "rel",
       nounId: noun.id,
@@ -341,14 +356,16 @@ export function relQuestion(cfg = {}, rng = Math.random, words = {}) {
 const PREP_ANSWERS = { akk: "Akkusativ", dat: "Dativ", gen: "Genitiv", two: "Akk or Dat" };
 export function prepQuestion(cfg = {}, rng = Math.random) {
   const groups = cfg.groups ?? ["akk", "dat", "two", "gen"];
-  const group = pick(groups, rng);
-  const [prep, en] = pick(PREPOSITIONS[group], rng);
+  const open = groups.flatMap(g => PREPOSITIONS[g].filter(([p]) => isOn(cfg.off, `p:${p}`)).map(pe => [g, pe]));
+  if (!open.length) return null;
+  const [group, [prep, en]] = pick(open, rng);
   const choices = ["Akkusativ", "Dativ", "Genitiv", "Akk or Dat"].filter(c => groups.includes(Object.keys(PREP_ANSWERS).find(k => PREP_ANSWERS[k] === c)) || c === PREP_ANSWERS[group]);
   const why = group === "two"
     ? `${prep} (${en}) is a two-way preposition: accusative for a direction (Wohin?), dative for a location (Wo?).`
     : `${prep} (${en}) always takes the ${PREP_ANSWERS[group]}.`;
   return {
     key: `prep:${prep}`,
+    item: `p:${prep}`,
     kind: "prep",
     skill: "prep",
     prompt: prep,
@@ -360,7 +377,7 @@ export function prepQuestion(cfg = {}, rng = Math.random) {
 }
 
 // ── personal pronouns ────────────────────────────────────────────────
-const PRON_TEMPLATES = [
+export const PRON_TEMPLATES = [
   { case: "akk", text: "Ich sehe ___.", skip: ["ich", "wir"] },
   { case: "akk", text: "Das ist für ___.", skip: [] },
   { case: "akk", text: "Kennst du ___?", skip: ["du", "ihr"] },
@@ -384,8 +401,10 @@ const PRON_SIMPLE = [
 ];
 export function pronQuestion(cfg = {}, rng = Math.random) {
   const cases = cfg.cases ?? ["akk", "dat"];
+  const tpls = PRON_TEMPLATES.filter((t, i) => cases.includes(t.case) && isOn(cfg.off, `pn:${i}`));
+  if (!tpls.length) return null;
   for (let attempt = 0; attempt < 20; attempt++) {
-    const tpl = pick(PRON_TEMPLATES.filter(t => cases.includes(t.case)), rng);
+    const tpl = pick(tpls, rng);
     const p = pick(PRON_SIMPLE, rng);
     if (tpl.skip.includes(p.nom)) continue;
     const answer = p[tpl.case];
@@ -394,6 +413,7 @@ export function pronQuestion(cfg = {}, rng = Math.random) {
     const sentence = tpl.text;
     return {
       key: `pron:${tpl.text}:${p.nom}`,
+      item: `pn:${PRON_TEMPLATES.indexOf(tpl)}`,
       kind: "pron",
       skill: tpl.case,
       ...splitBlank(sentence),
@@ -415,7 +435,9 @@ export function verbQuestion(cfg = {}, rng = Math.random) {
     const tense = tenseById[tenseId];
     let pool = cfg.verbs ? cfg.verbs.map(v => verbsByInf.get(v)).filter(Boolean) : verbs;
     if (cfg.maxLevel) pool = pool.filter(upTo(cfg.maxLevel));
+    pool = pool.filter(v => isOn(cfg.off, `v:${v.inf}`));
     if (tenseId !== "perf") pool = pool.filter(v => !v.sep);
+    if (!pool.length) continue;
     if (!pool.length) return null;
     const verb = pick(pool, rng);
     const forms = tense.fn(verb);
@@ -428,6 +450,7 @@ export function verbQuestion(cfg = {}, rng = Math.random) {
     const pronoun = person.id === "er" ? pick(["er", "sie", "es"], rng) : person.id === "sie" ? pick(["sie", "Sie"], rng) : person.label;
     return {
       key: `verb:${tenseId}:${verb.inf}:${person.id}`,
+      item: `v:${verb.inf}`,
       kind: "verb",
       skill: "verb",
       before: `${pronoun} `,
@@ -447,13 +470,15 @@ export function verbQuestion(cfg = {}, rng = Math.random) {
 const plainGerman = de => de.replace(/\s*\(.*\)$/, "");
 export function soundQuestion(cfg = {}, rng = Math.random) {
   const shifts = cfg.shifts ? SHIFTS.filter(s => cfg.shifts.includes(s.id)) : SHIFTS;
-  const shift = pick(shifts, rng);
-  const [en, de] = pick(shift.pairs, rng);
+  const open = shifts.flatMap(s => s.pairs.filter(([e]) => isOn(cfg.off, `s:${s.id}:${e}`)).map(pair => [s, pair]));
+  if (!open.length) return null;
+  const [shift, [en, de]] = pick(open, rng);
   const others = shuffle(SHIFTS.filter(s => s.id !== shift.id).flatMap(s => s.pairs.map(p => plainGerman(p[1]))), rng);
   const answer = plainGerman(de);
   const choices = shuffle(uniq([answer, ...others]).slice(0, 4), rng);
   return {
     key: `sound:${shift.id}:${en}`,
+    item: `s:${shift.id}:${en}`,
     kind: "sound",
     skill: "sound",
     prompt: en,
@@ -466,20 +491,24 @@ export function soundQuestion(cfg = {}, rng = Math.random) {
 }
 
 // ── path units ───────────────────────────────────────────────────────
-export function phraseQuestion(unit, rng, reverse = false) {
-  const [de, en] = pick(unit.phrases, rng);
+export function phraseQuestion(unit, rng, reverse = false, off = null) {
+  const open = unit.phrases.map((p, i) => i).filter(i => isOn(off, `ph:${unit.id}:${i}`));
+  if (!open.length) return null;
+  const pi = pick(open, rng);
+  const [de, en] = unit.phrases[pi];
+  const item = `ph:${unit.id}:${pi}`;
   const level = UNITS.filter(u => u.level === unit.level).flatMap(u => u.phrases);
   if (reverse) {
     const choices = shuffle(uniq([en, ...shuffle(level.map(p => p[1]).filter(p => p !== en), rng)]).slice(0, 4), rng);
-    return { key: `phrase-de:${unit.id}:${de}`, kind: "phrase", skill: "phrase", prompt: de, gloss: "What does it mean?", choices, answer: en, why: `${de} = ${en}`, say: de, sayPrompt: true };
+    return { key: `phrase-de:${unit.id}:${de}`, item, kind: "phrase", skill: "phrase", prompt: de, gloss: "What does it mean?", choices, answer: en, why: `${de} = ${en}`, say: de, sayPrompt: true };
   }
   const choices = shuffle(uniq([de, ...shuffle(level.map(p => p[0]).filter(p => p !== de), rng)]).slice(0, 4), rng);
-  return { key: `phrase:${unit.id}:${de}`, kind: "phrase", skill: "phrase", prompt: en, gloss: "Pick the German", choices, answer: de, why: `${de} = ${en}`, say: de };
+  return { key: `phrase:${unit.id}:${de}`, item, kind: "phrase", skill: "phrase", prompt: en, gloss: "Pick the German", choices, answer: de, why: `${de} = ${en}`, say: de };
 }
 
 export function quizQuestion(unit, q, i, rng) {
   const [prompt, choices, a, why] = q;
-  return { key: `quiz:${unit.id}:${i}`, kind: "quiz", skill: "quiz", prompt, choices: shuffle(choices, rng), answer: choices[a], why };
+  return { key: `quiz:${unit.id}:${i}`, item: `q:${unit.id}:${i}`, kind: "quiz", skill: "quiz", prompt, choices: shuffle(choices, rng), answer: choices[a], why };
 }
 
 export const GENERATORS = { case: caseQuestion, gender: genderQuestion, adj: adjQuestion, rel: relQuestion, prep: prepQuestion, pron: pronQuestion, verb: verbQuestion, sound: soundQuestion };
@@ -525,15 +554,29 @@ export function unitCheck(unitId, rng = Math.random, words = {}) {
   return shuffle(items, rng);
 }
 
-/** One endless-practice question for a unit: its drills, its quiz and its phrases. */
-export function unitPractice(unit, rng = Math.random, words = {}) {
-  const drills = unit.drills.map(d => ({ maxLevel: unit.level, ...d }));
-  const roll = rng();
-  let q;
-  if (drills.length && roll < 0.5) q = drillQuestion(pick(drills, rng), rng, words);
-  else if (unit.quiz.length && roll < (drills.length ? 0.75 : 0.5)) {
-    const i = Math.floor(rng() * unit.quiz.length);
-    q = quizQuestion(unit, unit.quiz[i], i, rng);
-  } else q = phraseQuestion(unit, rng, rng() < 0.5);
-  return q ? { ...q, level: q.level ?? unit.level } : null;
+/**
+ * One endless-practice question for a unit: its drills, its quiz and its
+ * phrases. Items in off are skipped; when one source has nothing left
+ * switched on, the others fill in.
+ */
+export function unitPractice(unit, rng = Math.random, words = {}, off = null) {
+  const drills = unit.drills.map(d => ({ maxLevel: unit.level, ...d, off }));
+  const quiz = unit.quiz.map((q, i) => i).filter(i => isOn(off, `q:${unit.id}:${i}`));
+  const sources = [];
+  if (drills.length) sources.push([2, () => drillQuestion(pick(drills, rng), rng, words)]);
+  if (quiz.length) sources.push([drills.length ? 1 : 2, () => {
+    const i = pick(quiz, rng);
+    return quizQuestion(unit, unit.quiz[i], i, rng);
+  }]);
+  sources.push([drills.length ? 1 : 2, () => phraseQuestion(unit, rng, rng() < 0.5, off)]);
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const [, make] = pickWeighted(sources, s => s[0], rng);
+    const q = make();
+    if (q) return { ...q, level: q.level ?? unit.level };
+  }
+  for (const [, make] of sources) {
+    const q = make();
+    if (q) return { ...q, level: q.level ?? unit.level };
+  }
+  return null;
 }

@@ -5,7 +5,9 @@ import { LEVELS } from "../data/path";
 import { GROUPS, TOOLS, quizMaker, toolCovers, toolsById } from "../model/tools";
 import { accuracy } from "../state/deutschStore";
 import { LevelBadge } from "./ExerciseKit";
-import { levelsBetween } from "../state/exercise";
+import { levelsBetween, useItems } from "../state/exercise";
+import { toolItems } from "../model/items";
+import ItemPicker from "./ItemPicker";
 import Quiz from "./Quiz";
 import SentenceBuilder from "./SentenceBuilder";
 import TypeIt from "./TypeIt";
@@ -14,7 +16,9 @@ import ReadText from "./ReadText";
 
 function QuizTool({ tool, initialLevel, store, onAnswer, onExit }) {
   const [level, setLevel] = useState(tool.type === "unit" ? tool.min : initialLevel);
-  const make = useMemo(() => quizMaker(tool, level, store.data.words), [tool, level]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { off } = useItems();
+  const make = useMemo(() => quizMaker(tool, level, store.data.words, Math.random, off), [tool, level, off]); // eslint-disable-line react-hooks/exhaustive-deps
+  const items = useMemo(() => toolItems(tool, tool.type === "unit" ? null : level), [tool, level]);
   const levels = tool.type === "unit" ? null : levelsBetween(tool.min, tool.max);
   return (
     <>
@@ -35,6 +39,7 @@ function QuizTool({ tool, initialLevel, store, onAnswer, onExit }) {
         onAnswer={onAnswer}
         onExit={onExit}
       />
+      <ItemPicker items={items} title={`Everything in ${tool.name}${level && tool.type !== "unit" ? ` up to ${level}` : ""}`} noun={tool.drill?.kind === "gender" ? "words" : "items"} />
     </>
   );
 }

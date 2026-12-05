@@ -1,4 +1,4 @@
-import { ArrowRight, CircleX, Flame, Headphones, Mic, PenLine, Puzzle, Shapes, Sparkles, Target } from "lucide-react";
+import { ArrowRight, CircleX, Star, Flame, Headphones, Mic, PenLine, Puzzle, Shapes, Sparkles, Target } from "lucide-react";
 
 import { CASES } from "../model/grammar";
 import { accuracy, streak } from "../state/deutschStore";
@@ -57,6 +57,7 @@ function lastDays(days, today, n = 21) {
 
 export default function TodayTab({ data, today, onOpenUnit, onOpenLevel, onPractice, onGo, onTool, onMissed }) {
   const missedCount = Object.keys(data.missed ?? {}).length;
+  const starred = Object.keys(data.star ?? {});
   const progress = levelProgress(data);
   const level = currentLevel(progress);
   const unit = nextUnit(data);
@@ -132,6 +133,15 @@ export default function TodayTab({ data, today, onOpenUnit, onOpenLevel, onPract
             <span>
               <b>Fehler: {missedCount} to fix</b>
               <small>The questions you got wrong, ready to practice</small>
+            </span>
+          </button>
+        )}
+        {starred.length > 0 && (
+          <button type="button" className="df-quick-btn is-star" onClick={() => onPractice({ kind: "gender", ids: starred }, "Extra practice")}>
+            <Star size={20} aria-hidden="true" />
+            <span>
+              <b>Extra practice: {starred.length} words</b>
+              <small>der, die or das for the words you starred</small>
             </span>
           </button>
         )}

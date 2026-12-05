@@ -1193,3 +1193,7 @@
 .df-gcol li.is-off button.df-hide-btn { opacity: 1; color: var(--df-gold); }
 .df-gcol li.is-off b { text-decoration: line-through; }
 @media (hover: none) { .df-gcol li button.df-hide-btn { opacity: 0.85; } }
+.df-gcol li button.df-star-btn.is-on { opacity: 1; color: var(--df-gold); }
+.df-star-filter.is-on { border-color: var(--df-gold); color: var(--df-gold); }
+.df-q-star { margin-left: auto; }
+.df-q-star.is-on { color: var(--df-gold); border-color: var(--df-gold); }

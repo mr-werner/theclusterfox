@@ -30,6 +30,7 @@ export function emptyData() {
     tools: {},
     off: {},
     missed: {},
+    star: {},
     prefs: { goal: 30, speak: true, rapid: false },
     updatedAt: null,
   };
@@ -85,6 +86,10 @@ export function normalizeData(raw) {
     for (const [id, d] of Object.entries(raw.off).slice(0, MAX_OFF)) if (isKey(id) && isDay(d)) off[id] = d;
   }
 
+  // Words marked for extra practice.
+  const star = {};
+  if (isObject(raw.star)) for (const [id, d] of Object.entries(raw.star)) if (nounsById.has(id) && isDay(d)) star[id] = d;
+
   const missed = {};
   if (isObject(raw.missed)) {
     const entries = Object.entries(raw.missed).filter(([k, m]) => isKey(k) && isObject(m) && isDay(m.d));
@@ -112,6 +117,7 @@ export function normalizeData(raw) {
     tools,
     off,
     missed,
+    star,
     prefs: {
       goal: [10, 20, 30, 50, 80].includes(prefs.goal) ? prefs.goal : 30,
       speak: prefs.speak !== false,
@@ -185,6 +191,17 @@ export function setItemsOff(data, ids, isOff, today) {
     else delete off[id];
   }
   return { ...data, off };
+}
+
+/** Mark nouns for extra practice, or take them off the list. */
+export function setStarred(data, ids, isStarred, today) {
+  const star = { ...data.star };
+  for (const id of ids) {
+    if (!nounsById.has(id)) continue;
+    if (isStarred) star[id] = today;
+    else delete star[id];
+  }
+  return { ...data, star };
 }
 
 /** Take questions off the missed list (no keys: all of them). */

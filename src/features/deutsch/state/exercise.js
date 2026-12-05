@@ -10,7 +10,7 @@ export const usePrefs = () => useContext(DeutschPrefs);
  * The items the learner switched off (off: id → day), a setter
  * (setOff(ids, isOff)) and the missed list, shared by every practice.
  */
-export const DeutschItems = createContext({ off: {}, setOff: () => {}, missed: {} });
+export const DeutschItems = createContext({ off: {}, setOff: () => {}, missed: {}, star: {}, setStar: () => {} });
 export const useItems = () => useContext(DeutschItems);
 
 /** Counts for one sitting: answered, right, run of right answers. */

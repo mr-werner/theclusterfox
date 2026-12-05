@@ -49,6 +49,43 @@ export function pickWeighted(list, weight, rng = Math.random) {
 /** How much a word needs practice: weak and missed words come up more. */
 export const wordWeight = stat => (stat ? (1 + (stat.miss ?? 0)) / (1 + 2 * (stat.s ?? 0)) : 1.5);
 
+/** Remembers which words a run has asked, so it goes through them all before repeating. */
+export const newCycle = () => ({ seen: new Set(), last: null });
+/** How often a starred (extra practice) word cuts in when other words are in the run. */
+export const STAR_SHARE = 0.25;
+
+/**
+ * Picks the next noun of a run. With cfg.cycle, every word comes up once
+ * before any repeats (weak words first). Words starred for extra practice
+ * (cfg.star) are exempt: they keep coming back, about STAR_SHARE of the
+ * time. When the run is only starred words, they cycle like any other.
+ */
+export function pickNoun(pool, cfg, words, rng = Math.random) {
+  const weight = n => wordWeight(words[n.id]);
+  const c = cfg.cycle;
+  if (!c) return pickWeighted(pool, weight, rng);
+  const starred = n => Boolean(cfg.star?.[n.id]);
+  const plain = pool.filter(n => !starred(n));
+  const extra = plain.length ? pool.filter(starred) : [];
+  const notLast = list => (list.length > 1 ? list.filter(n => n.id !== c.last) : list);
+  let noun;
+  if (extra.length && rng() < STAR_SHARE && notLast(extra).length) {
+    noun = pickWeighted(notLast(extra), weight, rng);
+  } else {
+    const base = plain.length ? plain : pool;
+    let open = base.filter(n => !c.seen.has(n.id));
+    if (!open.length) {
+      // Round done: start again.
+      for (const n of base) c.seen.delete(n.id);
+      open = base;
+    }
+    noun = pickWeighted(notLast(open), weight, rng);
+    c.seen.add(noun.id);
+  }
+  c.last = noun.id;
+  return noun;
+}
+
 // ── case sentences ───────────────────────────────────────────────────
 const SURFACES = ["Tisch", "Stuhl", "Bett", "Sofa", "Regal", "Boden", "Schrank", "Teppich", "Kühlschrank", "Balkon"];
 const FURNITURE = ["Tisch", "Stuhl", "Bett", "Sofa", "Regal", "Schrank", "Fenster", "Tür", "Kühlschrank", "Spiegel", "Herd"];
@@ -212,7 +249,7 @@ export function genderPool(cfg = {}, { all = false } = {}) {
 export function genderQuestion(cfg = {}, rng = Math.random, words = {}) {
   const pool = genderPool(cfg);
   if (!pool.length) return null;
-  const noun = pickWeighted(pool, n => wordWeight(words[n.id]), rng);
+  const noun = pickNoun(pool, cfg, words, rng);
   const art = { m: "der", f: "die", n: "das" }[noun.gender];
   const clue = genderClue(noun);
   const clueText = clue ? (clue.follows ? ` Clue: ${clue.rule.label} → ${clue.rule.gender === "m" ? "der" : clue.rule.gender === "f" ? "die" : "das"} (${clue.rule.share}).` : ` Watch out: an exception to ${clue.rule.label}.`) : "";
@@ -559,8 +596,8 @@ export function unitCheck(unitId, rng = Math.random, words = {}) {
  * phrases. Items in off are skipped; when one source has nothing left
  * switched on, the others fill in.
  */
-export function unitPractice(unit, rng = Math.random, words = {}, off = null) {
-  const drills = unit.drills.map(d => ({ maxLevel: unit.level, ...d, off }));
+export function unitPractice(unit, rng = Math.random, words = {}, off = null, run = {}) {
+  const drills = unit.drills.map(d => ({ maxLevel: unit.level, ...d, off, ...run }));
   const quiz = unit.quiz.map((q, i) => i).filter(i => isOn(off, `q:${unit.id}:${i}`));
   const sources = [];
   if (drills.length) sources.push([2, () => drillQuestion(pick(drills, rng), rng, words)]);

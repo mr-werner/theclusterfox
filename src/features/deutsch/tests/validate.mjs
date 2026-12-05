@@ -20,7 +20,7 @@ import { PICTURES } from "../data/pictures.js";
 import { groupPictures } from "../model/themePictures.js";
 import { toolItems, unitItems, drillItems, entryItems } from "../model/items.js";
 import { setItemsOff, setStarred, forgetMissed, CLEAR_AFTER } from "../state/deutschStore.js";
-import { unitPractice } from "../model/drills.js";
+import { unitPractice, newCycle, genderQuestion, genderPool } from "../model/drills.js";
 import { TOOLS, GROUPS, LEVEL_IDS, quizMaker, toolCovers, orderPool, textPool, conjItem, numberItem, dealer } from "../model/tools.js";
 
 let passed = 0;
@@ -496,6 +496,32 @@ test("words marked for extra practice are saved", () => {
   d = setStarred(d, [id], false, "2026-12-05");
   assert.deepEqual(d.star, {});
   assert.deepEqual(normalizeData({ star: { [id]: "bad", nope: "2026-12-05" } }).star, {});
+});
+
+test("word drills go through every word before repeating, except starred ones", () => {
+  const rng = seeded(5);
+  const cfg = { kind: "gender", levels: ["A1"], cycle: newCycle() };
+  const pool = genderPool(cfg);
+  const first = [];
+  for (let i = 0; i < pool.length; i++) first.push(genderQuestion(cfg, rng).nounId);
+  assert.equal(new Set(first).size, pool.length, "one full round, no repeats");
+  const next = genderQuestion(cfg, rng).nounId;
+  assert.ok(next !== first[first.length - 1], "a new round doesn't repeat the last word");
+  // Starred words keep coming back; the rest still cycle.
+  const star = { [pool[0].id]: "2026-12-05", [pool[1].id]: "2026-12-05" };
+  const cfg2 = { ...cfg, cycle: newCycle(), star };
+  const asked = [];
+  const plain = pool.length - 2;
+  for (let i = 0; i < plain; i++) asked.push(genderQuestion(cfg2, rng).nounId);
+  const starredHits = asked.filter(id => star[id]).length;
+  assert.ok(starredHits >= 2, `starred words come up more than once a round (${starredHits})`);
+  const plainAsked = asked.filter(id => !star[id]);
+  assert.equal(new Set(plainAsked).size, plainAsked.length, "other words don't repeat within a round");
+  for (let i = 1; i < asked.length; i++) assert.notEqual(asked[i], asked[i - 1], "never the same word twice in a row");
+  // Only starred words: they cycle too.
+  const cfg3 = { kind: "gender", ids: Object.keys(star), star, cycle: newCycle() };
+  const two = [genderQuestion(cfg3, rng).nounId, genderQuestion(cfg3, rng).nounId];
+  assert.equal(new Set(two).size, 2);
 });
 
 console.log(`DeutschFuchs: ${passed} checks passed.`);

@@ -5,7 +5,7 @@ import {
   ADJ_ENDINGS, ADJ_PATTERN, CASES, CONTRACTIONS, DATIVE_VERBS, DEFINITE, DETERMINERS, EIN_ENDINGS, POSSESSIVES,
   PREPOSITIONS, PRONOUNS, RELATIVE, SLOTS, SLOT_NAME, determiner,
 } from "../model/grammar";
-import { drillQuestion } from "../model/drills";
+import { drillQuestion, newCycle } from "../model/drills";
 import { TENSES } from "../model/conjugate";
 import { accuracy } from "../state/deutschStore";
 import Quiz from "./Quiz";
@@ -163,14 +163,15 @@ export default function PracticeTab({ store, today, preset, onClearPreset }) {
   const [tenses, setTenses] = useState(["pres", "prat", "perf"]);
   const [running, setRunning] = useState(null);
 
-  const { off } = useItems();
+  const { off, star } = useItems();
   const active = preset ?? running;
+  const cycle = useMemo(() => newCycle(), [active]); // eslint-disable-line react-hooks/exhaustive-deps
   const make = useMemo(() => {
     if (!active) return null;
-    return () => drillQuestion({ ...active.drill, off }, Math.random, data.words);
+    return () => drillQuestion({ ...active.drill, off, cycle, star }, Math.random, data.words);
     // data.words is read when the run starts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, off]);
+  }, [active, off, star, cycle]);
 
   const drill =
     mode === "case" ? { kind: "case", cases, dets, templates: set === "all" ? undefined : set }

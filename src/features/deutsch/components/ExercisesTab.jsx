@@ -7,6 +7,7 @@ import { accuracy } from "../state/deutschStore";
 import { LevelBadge } from "./ExerciseKit";
 import { levelsBetween, useItems } from "../state/exercise";
 import { toolItems } from "../model/items";
+import { newCycle } from "../model/drills";
 import ItemPicker from "./ItemPicker";
 import Quiz from "./Quiz";
 import SentenceBuilder from "./SentenceBuilder";
@@ -16,8 +17,9 @@ import ReadText from "./ReadText";
 
 function QuizTool({ tool, initialLevel, store, onAnswer, onExit }) {
   const [level, setLevel] = useState(tool.type === "unit" ? tool.min : initialLevel);
-  const { off } = useItems();
-  const make = useMemo(() => quizMaker(tool, level, store.data.words, Math.random, off), [tool, level, off]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { off, star } = useItems();
+  const cycle = useMemo(() => newCycle(), [tool, level]); // eslint-disable-line react-hooks/exhaustive-deps
+  const make = useMemo(() => quizMaker(tool, level, store.data.words, Math.random, off, { cycle, star }), [tool, level, off, star, cycle]); // eslint-disable-line react-hooks/exhaustive-deps
   const items = useMemo(() => toolItems(tool, tool.type === "unit" ? null : level), [tool, level]);
   const levels = tool.type === "unit" ? null : levelsBetween(tool.min, tool.max);
   return (

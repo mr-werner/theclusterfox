@@ -546,6 +546,10 @@ export const freeAppDetails = {
   "Kenya Education Cloud": { note: "Free public platform from the Kenya Institute of Curriculum Development." },
   "Kenya Law": { note: "Free public service from the National Council for Law Reporting." },
   "Ushahidi": { ...OS, limits: ["freeTier"], note: "Free to self-host; the hosted service has paid plans." },
+  "SNRTlive": { limits: ["region"], note: "Free public TV and radio; some sports only play in Morocco." },
+  "2M": { limits: ["ads", "region"], note: "Free with ads; some shows only play in Morocco." },
+  "BNRM": { note: "Free public collections from the National Library of Morocco." },
+  "TelmidTICE": { note: "Free public platform from Morocco's Ministry of National Education." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -932,4 +936,8 @@ export const freeAppCountries = {
   "Kenya Education Cloud": "Kenya",
   "Kenya Law": "Kenya",
   "Ushahidi": "Kenya",
+  "SNRTlive": "Morocco",
+  "2M": "Morocco",
+  "BNRM": "Morocco",
+  "TelmidTICE": "Morocco",
 };

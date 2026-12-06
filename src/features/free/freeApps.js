@@ -463,6 +463,8 @@ const categories = [
       { name: "Maspero", alt: "Netflix", url: "https://www.maspero.eg/", mark: "Ma", color: "#9b1c1f", description: "Egypt's public broadcaster, with live state TV and radio channels and classic archives." },
       { name: "NTA", alt: "cable news", url: "https://www.nta.ng/", mark: "NT", color: "#008751", description: "Nigerian Television Authority, the public broadcaster, with live TV and news online." },
       { name: "KBC", alt: "cable news", url: "https://www.kbc.co.ke/", mark: "KB", color: "#b5121b", description: "Kenya Broadcasting Corporation, the public broadcaster, with live TV and news online." },
+      { name: "SNRTlive", alt: "Netflix", url: "https://www.snrtlive.ma/", mark: "SN", color: "#c1272d", description: "Morocco's public broadcaster SNRT, with live TV and radio channels and replays." },
+      { name: "2M", alt: "Netflix", url: "https://www.2m.ma/", mark: "2M", color: "#e30613", description: "Moroccan public channel 2M, with live TV, series and news online." },
     ],
   },
   {
@@ -618,6 +620,7 @@ const categories = [
       { name: "Hungaricana", alt: "Newspapers.com", url: "https://hungaricana.hu/", mark: "Hu", color: "#7a1f2b", description: "Free Hungarian public collections portal with digitized books, archives, maps and photos." },
       { name: "iPusnas", alt: "Kindle Unlimited", url: "https://ipusnas.id/", mark: "iP", color: "#e94e1b", description: "Indonesia's National Library app for borrowing free e-books." },
       { name: "Bibliotheca Alexandrina", alt: "Scribd", url: "https://www.bibalex.org/", mark: "BA", color: "#1f5f8b", description: "Egypt's great modern library, with free digitized books, manuscripts and archives." },
+      { name: "BNRM", alt: "Scribd", url: "https://www.bnrm.ma/", mark: "BN", color: "#006233", description: "Morocco's National Library, with free digitized manuscripts, books and periodicals." },
     ],
   },
   {
@@ -835,6 +838,7 @@ const categories = [
       { name: "Egyptian Knowledge Bank", alt: "paid journals", url: "https://www.ekb.eg/", mark: "EK", color: "#0b6e4f", description: "Egypt's national digital library of journals, e-books and learning resources." },
       { name: "Kenya Education Cloud", alt: "paid tutoring", url: "https://kec.ac.ke/", mark: "KE", color: "#006600", description: "Kenya's free national library of approved digital lessons and textbooks." },
       { name: "Kenya Law", alt: "paid legal databases", url: "https://new.kenyalaw.org/", mark: "KL", color: "#1f4e79", description: "Free official database of Kenyan laws, court judgments and the Kenya Gazette." },
+      { name: "TelmidTICE", alt: "paid tutoring", url: "https://telmidtice.men.gov.ma/", mark: "TT", color: "#006233", description: "Morocco's free national platform of school lessons and videos for every grade." },
     ],
   },
   {

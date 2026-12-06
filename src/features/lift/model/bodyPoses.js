@@ -912,6 +912,106 @@ function dips() {
   };
 }
 
+// Bench dip: hands on the edge of a bench behind you, feet out in front
+// on the floor, knees bent. The hands stay put while the body lowers, the
+// elbows pointing back. Fingers curl over the edge, the wrist bent back.
+const DIP_BENCH = 0.45;
+function benchDip() {
+  const wrist = [-0.05, DIP_BENCH + 0.035];
+  const stance = { width: 0.07, kneeOut: 0.08, toes: deg(6) };
+  const ankle = [0.68, LEN.ankle];
+  return d => {
+    const t = ease(d);
+    const shoulder = add(wrist, [lerp(0.12, 0.2, t), lerp(Math.sqrt((REACH * 0.97) ** 2 - 0.12 ** 2), 0.27, t)]);
+    const lean = lerp(deg(2), deg(10), t);
+    const hip = sub(shoulder, mul(trunkUp(lean), LEN.trunk));
+    const leg = legTo(hip, ankle, 0, stance);
+    const to = sub(wrist, shoulder);
+    const a = {
+      wrist: trunkPoint(shoulder, lean, dot(to, trunkFront(lean)), dot(to, trunkUp(lean))), side: 0.01,
+      pole: [-1, 0.1, 0.15], poleIn: "trunk", thumb: OVERHAND, wristBend: deg(-70),
+    };
+    return {
+      lean, hip, legs: [leg, leg], arms: [a, a], gear: [],
+      props: [{ center: [wrist[0] - 0.17, DIP_BENCH / 2], size: [0.4, DIP_BENCH], width: 1.0 }],
+    };
+  };
+}
+
+// Wrist curl: sitting on a bench, leaning forward, forearms along the
+// thighs and palms up, a dumbbell in each hand. Only the wrists move, from
+// hanging down past the knees (depth 0) to curled up (depth 1).
+function wristCurl() {
+  const hip = [0, 0.5];
+  const stance = { width: 0.07, kneeOut: 0.06, toes: deg(6) };
+  const leg = legTo(hip, [0.36, LEN.ankle], 0, stance);
+  const { knee } = legFrom(hip, leg);
+  // The forearm lies on top of the thigh, the wrist just past the knee.
+  const along = norm(sub(knee, hip));
+  const lift = [-along[1] * 0.075, along[0] * 0.075];
+  const wrist = add(add(knee, mul(along, 0.1)), lift);
+  const elbow = sub(wrist, mul(along, LEN.fore));
+  // Lean until the shoulder is an upper arm's length from the elbow.
+  let lo = 0;
+  let hi = deg(80);
+  const gap = l => len(sub(add(hip, mul(trunkUp(l), LEN.trunk)), elbow));
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    if (gap(mid) > LEN.upper) lo = mid;
+    else hi = mid;
+  }
+  const lean = (lo + hi) / 2;
+  const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+  const pole = sub(elbow, mul(add(shoulder, wrist), 0.5));
+  return d => {
+    const a = { wrist, side: -0.07, pole: [pole[0], pole[1], 0], thumb: UNDERHAND, wristBend: lerp(deg(55), deg(-45), ease(d)) };
+    return {
+      lean, hip, legs: [leg, leg], arms: [a, a], gear: [{ kind: "dumbbells", at: "hands" }],
+      props: [{ center: [-0.08, 0.22], size: [0.5, 0.44], width: 0.3 }],
+    };
+  };
+}
+
+// Towel wring: standing, elbows bent at the sides, a rolled towel held
+// across in front with both fists. The near fist rolls down and the far
+// one up (rep.stride 1: the other way round), then back to level.
+function towelWring() {
+  const leg = { thigh: 0, shin: 0, foot: 0, width: 0.05, kneeOut: 0.05, toes: deg(6) };
+  const hip = hipFromAnkle([0, LEN.ankle], leg);
+  const lean = deg(2);
+  const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+  const th = deg(84);
+  const elbowFwd = 0.06;
+  const elbowUp = -Math.sqrt(LEN.upper ** 2 - elbowFwd ** 2);
+  const wrist = trunkPoint(shoulder, lean, elbowFwd + LEN.fore * Math.sin(th), elbowUp - LEN.fore * Math.cos(th));
+  return (d, rep = {}) => {
+    const way = rep.stride ? -1 : 1;
+    const bend = deg(60) * ease(d) * way;
+    const roll = 0.7 * ease(d) * way;
+    const arm = k => ({ wrist, side: -0.035, pole: [-1, -1, 0.15], poleIn: "trunk", thumb: [0, k * roll, -1], wristBend: k * bend });
+    return { lean, hip, legs: [leg, leg], arms: [arm(1), arm(-1)], gear: [{ kind: "towel", at: "near", between: true }], props: [] };
+  };
+}
+
+// Superman: face down, arms overhead. The arms, chest and legs lift off
+// the floor together (depth 1) and lower; the hips stay down.
+function superman() {
+  const hip = [0, 0.125];
+  const stance = { width: 0.05, kneeOut: 0, toes: deg(4) };
+  return d => {
+    const t = ease(d);
+    const lean = lerp(deg(88), deg(72), t);
+    const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+    const foot = deg(150);
+    // Legs straight, lifting from the hip.
+    const up = lerp(deg(-1.8), deg(11), t);
+    const leg = legTo(hip, add(hip, mul([-Math.cos(up), Math.sin(up)], (LEN.thigh + LEN.shin) * 0.9995)), foot, stance);
+    // Straight overhead, in line with the trunk, lifting a little higher than it.
+    const a = swingArm(shoulder, lean, { from: [0.06, 1, 0.3], to: [-0.22, 1, 0.3], reach: 0.985, pole: [-1, -0.2, 0.6] }, d);
+    return { lean, hip, legs: [leg, leg], arms: [a, a], gear: [], props: [] };
+  };
+}
+
 // Heights for the lying poses: the shoulder joint sits about a back's
 // thickness above whatever the upper back rests on.
 const FLOOR_SHOULDER = [-0.98, LEN.backThick];
@@ -1083,6 +1183,20 @@ export const POSES = {
     gear: () => [{ kind: "cable", at: "hands", from: [0.64, 2.05] }, { kind: "curlbar", at: "hands" }],
     props: [{ center: [0.8, 1.05], size: [0.22, 2.1], width: 0.5 }],
   }),
+
+  // The same push down, the band tied high on a door: an end in each hand.
+  bandPushdown: curl({
+    side: 0.02, from: deg(98), to: deg(6), elbowFwd: 0.04, grip: "over", lean: deg(10),
+    gear: () => [
+      { kind: "bandline", at: "near", from: [0.6, 1.95], x: 0.02 },
+      { kind: "bandline", at: "far", from: [0.6, 1.95], x: -0.02 },
+    ],
+    props: [{ center: [0.645, 1.0], size: [0.05, 2.0], width: 0.85 }],
+  }),
+  benchDip: benchDip(),
+  wristCurl: wristCurl(),
+  towelWring: towelWring(),
+  superman: superman(),
 };
 
 /**
@@ -1118,7 +1232,7 @@ export function solveBody(name, depth, rep) {
       const t = add(mul(trunkFront(spec.lean), a.thumb[0]), mul(trunkUp(spec.lean), a.thumb[1]));
       thumb = [t[0], t[1], a.thumb[2]];
     }
-    return { shoulder, wrist, side: a.side, pole, elbow, elbowOut: out, thumb };
+    return { shoulder, wrist, side: a.side, pole, elbow, elbowOut: out, thumb, wristBend: a.wristBend ?? 0 };
   });
   return { lean: spec.lean, hip: spec.hip, shoulder, shrug: spec.shrug ?? 0, legs, arms, gear: spec.gear, props: spec.props, travel: spec.travel, front: trunkFront(spec.lean), up: trunkUp(spec.lean) };
 }

@@ -325,6 +325,9 @@ export function makeBody({ pose: poseName } = {}) {
         const ht = flat(restThumb.clone().applyQuaternion(qHand));
         twistAxis = foreDir;
         twistAngle = Math.atan2(new Vector3().crossVectors(ft, ht).dot(foreDir), ft.dot(ht));
+        // A bent wrist (wrist curls, the bench dip's hands over the edge)
+        // tips the hand about the side-to-side axis at the wrist.
+        if (arm.wristBend) qHand.premultiply(rotX(arm.wristBend));
         q[hand] = qHand;
         const mirrorX = v => (side ? new Vector3(-v.x, v.y, v.z) : v.clone());
         grip = mirrorX(HANDLE_REST).sub(j.wrist).applyQuaternion(qHand).add(wrist);

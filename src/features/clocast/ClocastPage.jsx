@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { CalendarDays, Cloud, CloudOff, CloudSun, HardDrive, LoaderCircle, Plane, RotateCcw, Sun, Target } from "lucide-react";
+import { CalendarDays, Cloud, Columns3, CloudOff, CloudSun, HardDrive, LoaderCircle, Plane, RotateCcw, Sun, Target } from "lucide-react";
 
 import AppBar from "../../components/AppBar";
 import WindsAloft from "../../components/weather/WindsAloft";
@@ -9,6 +9,7 @@ import Coach from "./components/Coach";
 import Planner from "./components/Planner";
 import ProfilePanel from "./components/ProfilePanel";
 import WeatherReport from "./components/WeatherReport";
+import CompareView from "./components/CompareView";
 import WhyPanel from "./components/WhyPanel";
 import RemindersPanel from "./components/RemindersPanel";
 import ReminderNotice from "./components/ReminderNotice";
@@ -59,6 +60,7 @@ const TABS = [
   { id: "today", name: "Today", icon: Sun },
   { id: "plan", name: "Planner", icon: CalendarDays },
   { id: "coach", name: "Coach", icon: Target },
+  { id: "compare", name: "Compare", icon: Columns3 },
 ];
 // Shown once the aviation switch is on.
 const ALOFT_TAB = { id: "aloft", name: "Aloft", icon: Plane };
@@ -322,6 +324,17 @@ export default function ClocastPage() {
             onDeleteGoal={deleteGoal}
             onSavePlan={savePlan}
             onOpenPlanner={() => openTab("plan")}
+          />
+        )}
+
+        {ready && tab === "compare" && (
+          <CompareView
+            place={place}
+            savedPlaces={data.savedPlaces}
+            comparePlaces={data.comparePlaces}
+            units={units}
+            onChange={comparePlaces => update({ comparePlaces })}
+            onToggleSaved={toggleSavedPlace}
           />
         )}
 

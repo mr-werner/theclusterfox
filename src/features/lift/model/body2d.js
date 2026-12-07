@@ -65,13 +65,17 @@ function armBones(arm, gripLen = 17) {
     return n > 1e-6 ? mul(p, 1 / n) : [d[1], -d[0]];
   };
   const foreDir = norm(sub(wrist, elbow));
-  const hand = add(wrist, mul(foreDir, gripLen));
+  // A bent wrist tips the hand off the forearm's line, the way the 3D rig
+  // turns it (+ tips the fingers down when they point forward).
+  const b = arm.wristBend ?? 0;
+  const handDir = [foreDir[0] * Math.cos(b) - foreDir[1] * Math.sin(b), foreDir[0] * Math.sin(b) + foreDir[1] * Math.cos(b)];
+  const hand = add(wrist, mul(handDir, gripLen));
   return {
     upper: { from: shoulder, to: elbow, front: front(shoulder, elbow) },
     fore: { from: elbow, to: wrist, front: front(elbow, wrist) },
-    hand: { from: wrist, to: hand, front: front(elbow, wrist) },
-    grip: add(wrist, mul(foreDir, gripLen * 0.5)),
-    dir: foreDir,
+    hand: { from: wrist, to: hand, front: front(wrist, hand) },
+    grip: add(wrist, mul(handDir, gripLen * 0.5)),
+    dir: handDir,
   };
 }
 

@@ -1073,6 +1073,92 @@ export const MOVEMENTS = {
     phases: ["Pushing down", "Arms straight", "Letting it rise", "Forearms level"],
     muscles: musclesOf({ triceps: 0.85 }, { lats: 0.22, abs: 0.2, forearms: 0.3 }),
   },
+
+  // ---- Triceps and forearms, then the superman. Little published EMG
+  // covers these closely, so most peaks are estimates scaled from the moves
+  // above; each says where a study helped.
+
+  // The pushdown with a band on a door: a home band is usually lighter than
+  // the stack, and pulls hardest at the bottom. Estimates.
+  bandPushdown: {
+    name: "Band pushdown",
+    rig: "body",
+    rigOptions: { pose: "bandPushdown" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Pushing down", "Arms straight", "Letting it rise", "Forearms level"],
+    muscles: musclesOf({ triceps: 0.75 }, { lats: 0.2, abs: 0.18, forearms: 0.25 }),
+  },
+
+  // Hands on a bench behind you, feet on the floor. An ACE-funded EMG
+  // comparison of triceps moves (Boehler 2011) put bench dips close behind
+  // the diamond push-up for the triceps; the front shoulder and chest take
+  // the stretch at the bottom. Peaks are rounded from that and estimates.
+  benchDip: {
+    name: "Bench dip",
+    rig: "body",
+    rigOptions: { pose: "benchDip" },
+    cycleMs: 3200,
+    muscles: musclesOf(
+      { triceps: 0.85, frontDelt: 0.55, pecMajor: 0.42, pecMinor: 0.3 },
+      { traps: 0.22, lats: 0.2, forearms: 0.25, quads: 0.18, abs: 0.15 },
+    ),
+  },
+
+  // Forearms on the thighs, only the wrists move: the wrist and finger
+  // flexors (the palm side of the forearm) do the work; the back of the
+  // forearm only steadies the hand. Estimates.
+  wristCurl: {
+    name: "Wrist curl",
+    rig: "body",
+    rigOptions: { pose: "wristCurl" },
+    cycleMs: 2600,
+    liftFirst: true,
+    phases: ["Curling up", "Top", "Lowering", "Wrists down"],
+    muscles: [
+      { id: "forearms", name: "Forearm flexors", detail: "Wrist and finger flexors", group: "forearms", role: "mover", peak: 0.75, match: /flexor carpi|flexor digitorum (superficialis|profundus)|palmaris|flexor pollicis longus/ },
+      { id: "wristExtensors", name: "Forearm extensors", detail: "Wrist extensors and brachioradialis", group: "forearms", role: "brace", peak: 0.15, match: /extensor carpi|brachioradialis/ },
+      { ...CATALOGUE.biceps, role: "brace", peak: 0.1 },
+    ],
+  },
+
+  // Wringing works every muscle round the forearm, flexors and extensors
+  // together, and the turning muscles (pronators, supinators, the biceps)
+  // twist it. Each rep wrings one way, the next the other. Estimates.
+  towelWring: {
+    name: "Towel wring",
+    rig: "body",
+    rigOptions: { pose: "towelWring" },
+    cycleMs: 2400,
+    alternate: true,
+    liftFirst: true,
+    phases: ["Wringing", "Squeeze", "Untwisting", "Hands level"],
+    muscles: [
+      { ...CATALOGUE.forearms, match: /carpi|digitorum superficialis|digitorum profundus|brachioradialis|pronator|palmaris|supinator/, peak: 0.7 },
+      { ...CATALOGUE.biceps, role: "mover", peak: 0.3 },
+      { ...CATALOGUE.triceps, role: "brace", peak: 0.12 },
+      { ...CATALOGUE.frontDelt, role: "brace", peak: 0.12 },
+      { ...CATALOGUE.abs, role: "brace", peak: 0.1 },
+    ],
+  },
+
+  // Face down, arms overhead: lift the arms, chest and legs and hold. The
+  // muscles along the spine lead, with the glutes and hamstrings lifting
+  // the legs and the traps and rear shoulder lifting the arms. Estimates,
+  // in line with prone back-extension EMG (the spine muscles near half of
+  // their max).
+  superman: {
+    name: "Superman",
+    rig: "body",
+    rigOptions: { pose: "superman" },
+    cycleMs: 4400,
+    liftFirst: true,
+    phases: ["Lifting", "Hold", "Lowering", "Resting"],
+    muscles: musclesOf(
+      { lowerBack: 0.6, glutes: 0.42, hamstrings: 0.32, traps: 0.35, rearDelt: 0.25 },
+      { lats: 0.15, sideDelt: 0.12, calves: 0.1 },
+    ),
+  },
 };
 
 // Which exercises have muscle data so far. New ones are added five a day,
@@ -1149,6 +1235,11 @@ export const BY_EXERCISE = {
   "overhead-db-extension": "overheadDbExtension",
   "skull-crusher": "skullCrusher",
   "cable-pushdown": "cablePushdown",
+  "band-pushdown": "bandPushdown",
+  "bench-dip": "benchDip",
+  "wrist-curl": "wristCurl",
+  "towel-wring": "towelWring",
+  superman: "superman",
 };
 export const movementFor = exercise => MOVEMENTS[BY_EXERCISE[exercise?.id]] ?? null;
 

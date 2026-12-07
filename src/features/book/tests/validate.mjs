@@ -8,6 +8,8 @@ import { deleteMark, emptyData, logReading, marksFor, minutesOn, normalizeData, 
 import { blockAtProgress, headingLabel, keyWord, marksInBlock, marksMarkdown, namedSections, progressAt, runs, sectionAt, textOfRange } from "../model/text.js";
 import { launchTargets, planItems } from "../model/planLink.js";
 import { deck, decks } from "../model/studyLink.js";
+import { formOf, pickEntries, plainText, wiktionaryUrl } from "../model/dictionary.js";
+import { BROWSE_LANGS, isLang, langName, languageCounts } from "../model/languages.js";
 
 let passed = 0;
 const test = (name, fn) => {
@@ -252,6 +254,40 @@ test("StudyFox gets a deck of your highlights", () => {
   for (const f of k.facts) assert(f.text.includes(f.blank));
   assert.equal(deck("999", d), null);
   assert(marksMarkdown(PP, Object.values(d.marks)).includes("> It is a truth universally acknowledged"));
+});
+
+test("the dictionary reads Wiktionary's answers", () => {
+  assert.equal(plainText('<a href="/wiki/calm" title="calm">Calm</a>, <i>peaceful</i> &amp; still&#46;'), "Calm, peaceful & still.");
+  const walked = '<span class="form-of-definition use-with-mention">simple <a title="Appendix:Glossary">past</a> of <span class="form-of-definition-link"><i><a rel="mw:WikiLink" href="/wiki/walk#English" title="walk">walk</a></i></span></span>';
+  assert.equal(formOf(walked), "walk");
+  assert.equal(formOf('<a title="calm">Calm</a>, peaceful'), null);
+  const json = {
+    other: [{ partOfSpeech: "Symbol", language: "Translingual", definitions: [{ definition: "ISO code" }] }],
+    en: [{ partOfSpeech: "Noun", language: "English", definitions: [{ definition: "a building" }] }],
+    de: [
+      { partOfSpeech: "Noun", language: "German", definitions: [{ definition: "house" }, { definition: "home" }, { definition: "theatre" }, { definition: "family" }] },
+      { partOfSpeech: "Proper noun", language: "German", definitions: [{ definition: "" }] },
+    ],
+  };
+  const de = pickEntries(json, "de");
+  assert.deepEqual(de.map(e => [e.code, e.pos, e.defs.length]), [["de", "Noun", 3]], "the book's language first, empty meanings dropped, three at most");
+  assert.equal(pickEntries(json, "fr")[0].code, "en", "then English");
+  assert.equal(pickEntries({ mul: json.other }, "en")[0].language, "Translingual", "codes only when nothing else");
+  assert.deepEqual(pickEntries(null), []);
+  assert.equal(pickEntries({ en: [{ partOfSpeech: "Noun", definitions: [{ definition: "x".repeat(500) }] }] })[0].defs[0].text.length <= 240, true);
+  assert.equal(wiktionaryUrl("ad hoc", "English"), "https://en.wiktionary.org/wiki/ad_hoc#English");
+});
+
+test("books by language", () => {
+  assert.equal(langName("de"), "German");
+  assert.equal(langName(undefined), "English");
+  assert(isLang("fr") && isLang("enm") && !isLang("FR") && !isLang("de-DE") && !isLang(""));
+  assert(BROWSE_LANGS.every(isLang) && new Set(BROWSE_LANGS).size === BROWSE_LANGS.length);
+  assert.deepEqual(languageCounts([{ lang: "de" }, { lang: "en" }, { lang: "de" }, {}]), [{ code: "en", n: 2 }, { code: "de", n: 2 }]);
+  // A book's language stays with it on the shelf.
+  const d = normalizeData(JSON.parse(JSON.stringify(openBook(emptyData(), { id: 2229, title: "Faust", authors: ["Goethe"], lang: "de" }))));
+  assert.equal(d.books["2229"].lang, "de");
+  assert.equal(normalizeData({ books: { 5: { title: "x", lang: "<b>" } } }).books["5"]?.lang, undefined);
 });
 
 console.log(`\nBookFox: ${passed} checks passed`);

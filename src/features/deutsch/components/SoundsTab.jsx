@@ -3,10 +3,28 @@ import { Play, Volume2 } from "lucide-react";
 
 import { FALSE_FRIENDS, PRONUNCIATION, SHIFTS } from "../data/sounds";
 import { speak } from "../model/speech";
+import SayTab from "./SayTab";
 
 const KIND = { consonant: "Consonants", vowel: "Vowels", ending: "Endings" };
+const VIEWS = { say: "Say the sounds", shifts: "Sounds like English" };
 
-export default function SoundsTab({ onPractice }) {
+export default function SoundsTab({ data, store, today, onPractice }) {
+  const [view, setView] = useState("say");
+  return (
+    <>
+      <div className="df-chips is-tabs df-sounds-views" role="tablist" aria-label="Sounds">
+        {Object.entries(VIEWS).map(([id, name]) => (
+          <button key={id} type="button" role="tab" aria-selected={view === id} aria-pressed={view === id} onClick={() => setView(id)}>
+            {name}
+          </button>
+        ))}
+      </div>
+      {view === "say" ? <SayTab data={data} store={store} today={today} /> : <ShiftsView onPractice={onPractice} />}
+    </>
+  );
+}
+
+function ShiftsView({ onPractice }) {
   const [kind, setKind] = useState("consonant");
   const shifts = SHIFTS.filter(s => s.kind === kind);
   return (

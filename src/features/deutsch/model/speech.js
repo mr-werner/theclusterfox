@@ -40,6 +40,18 @@ export function toIsoDay(date) {
 /** Lowercase, no accents, ß → ss: "Grüße" matches "grusse". */
 export const fold = s => s.toLowerCase().replace(/ß/g, "ss").normalize("NFD").replace(/[̀-ͯ]/g, "");
 
+/** Did the recognizer hear this word? Any of its guesses counts. */
+// Umlauts stay: for a pronunciation check, schon is not schön.
+const sayFold = s => s.normalize("NFC").toLowerCase().replace(/ß/g, "ss");
+
+export function heardWord(transcripts, word) {
+  const target = sayFold(word).replace(/[^\p{L}\d ]/gu, "");
+  return transcripts.some(t => {
+    const said = sayFold(t).replace(/[^\p{L}\d ]/gu, " ").split(/\s+/).filter(Boolean);
+    return said.includes(target) || said.join(" ") === target;
+  });
+}
+
 // ── speech recognition (Chrome, Edge, Safari) ────────────────────────
 const Recognition = () => (typeof window === "undefined" ? null : window.SpeechRecognition || window.webkitSpeechRecognition || null);
 export const canListen = () => Boolean(Recognition());

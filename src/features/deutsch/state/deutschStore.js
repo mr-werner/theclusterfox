@@ -7,6 +7,7 @@
 import { LT_TRACKS } from "../data/languageTransfer.js";
 import { unitsById } from "../data/path.js";
 import { nounsById } from "../data/nouns.js";
+import { saySoundById } from "../data/pronounce.js";
 
 export const STORAGE_KEY = "deutschfox-data-v1";
 export const SKILLS = ["nom", "akk", "dat", "gen", "gender", "adj", "rel", "prep", "verb", "sound", "phrase", "quiz", "order", "write", "listen", "speak", "read", "card"];
@@ -31,6 +32,7 @@ export function emptyData() {
     off: {},
     missed: {},
     star: {},
+    said: {},
     prefs: { goal: 30, speak: true, rapid: false },
     updatedAt: null,
   };
@@ -90,6 +92,10 @@ export function normalizeData(raw) {
   const star = {};
   if (isObject(raw.star)) for (const [id, d] of Object.entries(raw.star)) if (nounsById.has(id) && isDay(d)) star[id] = d;
 
+  // Sounds you've ticked off as mastered.
+  const said = {};
+  if (isObject(raw.said)) for (const [id, d] of Object.entries(raw.said)) if (saySoundById.has(id) && isDay(d)) said[id] = d;
+
   const missed = {};
   if (isObject(raw.missed)) {
     const entries = Object.entries(raw.missed).filter(([k, m]) => isKey(k) && isObject(m) && isDay(m.d));
@@ -118,6 +124,7 @@ export function normalizeData(raw) {
     off,
     missed,
     star,
+    said,
     prefs: {
       goal: [10, 20, 30, 50, 80].includes(prefs.goal) ? prefs.goal : 30,
       speak: prefs.speak !== false,
@@ -202,6 +209,15 @@ export function setStarred(data, ids, isStarred, today) {
     else delete star[id];
   }
   return { ...data, star };
+}
+
+/** Tick a sound off as mastered, or put it back in practice. */
+export function setSaid(data, id, mastered, today) {
+  if (!saySoundById.has(id)) return data;
+  const said = { ...data.said };
+  if (mastered) said[id] = today;
+  else delete said[id];
+  return { ...data, said };
 }
 
 /** Take questions off the missed list (no keys: all of them). */

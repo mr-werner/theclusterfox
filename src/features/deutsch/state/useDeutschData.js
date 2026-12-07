@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useAccountSync } from "../../../lib/useAccountSync";
 import { PASS_SCORE } from "../data/path.js";
-import { emptyData, forgetMissed, loadData, setStarred, normalizeData, recordAnswer, recordUnit, saveData, setItemsOff, setTrack, setTrackDone, STORAGE_KEY } from "./deutschStore";
+import { emptyData, forgetMissed, loadData, setSaid, setStarred, normalizeData, recordAnswer, recordUnit, saveData, setItemsOff, setTrack, setTrackDone, STORAGE_KEY } from "./deutschStore";
 
 const stamp = d => ({ ...d, updatedAt: new Date().toISOString() });
 
@@ -36,9 +36,10 @@ export function useDeutschData() {
   const setOff = useCallback((ids, isOff, today) => change(d => setItemsOff(d, ids, isOff, today)), [change]);
   const setStar = useCallback((ids, isStarred, today) => change(d => setStarred(d, ids, isStarred, today)), [change]);
   const forget = useCallback(keys => change(d => forgetMissed(d, keys)), [change]);
+  const setMastered = useCallback((id, mastered, today) => change(d => setSaid(d, id, mastered, today)), [change]);
   const resetAll = useCallback(() => change(() => emptyData()), [change]);
 
   const syncStatus = useAccountSync("deutsch_user_data", data, doc => setData(normalizeData(doc)), emptyData());
 
-  return { data, syncStatus, answer, finishUnit, markTrack, goToTrack, setPrefs, setOff, setStar, forget, resetAll };
+  return { data, syncStatus, answer, finishUnit, markTrack, goToTrack, setPrefs, setOff, setStar, forget, setMastered, resetAll };
 }

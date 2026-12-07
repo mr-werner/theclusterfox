@@ -1,12 +1,79 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Bookmark, BookmarkCheck, BookOpen, ChevronLeft, ChevronRight, Copy, List, NotebookPen, Trash2, Type, X } from "lucide-react";
+import { BookA, Bookmark, BookmarkCheck, BookOpen, ChevronLeft, ChevronRight, Copy, ExternalLink, List, NotebookPen, Trash2, Type, X } from "lucide-react";
 
 import { COLORS, comparePoints, marksFor, newId } from "../state/bookStore";
-import { loadText } from "../state/library";
+import { bookDetails, loadText } from "../state/library";
 import { blockAtProgress, marksInBlock, minutesLabel, namedSections, progressAt, runs, sectionAt, textOfRange, wordsBetween } from "../model/text";
 import { todayKey } from "../model/dates";
+import { define, wiktionaryUrl } from "../model/dictionary";
+import { parseBookId } from "../../../services/books/catalog.js";
 
 const GAP = 56; // space between pages (and between the two pages of a spread)
+const TURN_MS = 560; // how long a page takes to turn
+const reduceMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+// ── Turning a page ──────────────────────────────────────────────────────
+//
+// The page you're leaving is copied into leaves that sit over the text,
+// and those leaves fold over a spine like paper: on a phone the whole page
+// swings away from its left edge; on a two-page spread the right page lifts,
+// crosses the middle and lands as the new left page. The real text is
+// already on the next page underneath, so the reader never waits.
+
+function leafOf(content, view, clip, origin) {
+  const leaf = document.createElement("div");
+  leaf.className = "bx-r-leaf";
+  leaf.setAttribute("aria-hidden", "true");
+  Object.assign(leaf.style, { left: `${view.offsetLeft}px`, top: `${view.offsetTop}px`, width: `${view.clientWidth}px`, height: `${view.clientHeight}px`, transformOrigin: origin });
+  if (clip) leaf.style.clipPath = clip;
+  const copy = content.cloneNode(true);
+  copy.removeAttribute("style");
+  copy.style.transform = content.style.transform;
+  copy.querySelectorAll("img").forEach(img => (img.loading = "eager"));
+  leaf.append(copy);
+  const shade = document.createElement("span");
+  shade.className = "bx-r-leaf-shade";
+  leaf.append(shade);
+  return leaf;
+}
+
+const LEFT = "inset(0 50% 0 0)";
+const RIGHT = "inset(0 0 0 50%)";
+const ROT = deg => `perspective(2200px) rotateY(${deg}deg)`;
+
+function flip(leaf, from, to, { delay = 0, duration = TURN_MS, easing = "cubic-bezier(.45,.05,.55,.95)", shade = [0, 0.45] } = {}) {
+  const a = leaf.animate([{ transform: ROT(from) }, { transform: ROT(to) }], { duration, delay, easing, fill: "both" });
+  const s = leaf.lastChild.animate([{ opacity: shade[0] }, { opacity: shade[1] }], { duration, delay, easing, fill: "both" });
+  return Promise.all([a.finished, s.finished]).catch(() => {});
+}
+
+/** Fold the old page(s) away over the new ones. dir 1 is forward. */
+function animateTurn(layer, view, oldContent, newContent, dir, spread) {
+  const jobs = [];
+  if (spread > 1) {
+    const half = TURN_MS * 0.55;
+    // The half that doesn't move stays put until the turning page covers it.
+    const still = leafOf(oldContent, view, dir > 0 ? LEFT : RIGHT, "50% 50%");
+    const lifting = leafOf(oldContent, view, dir > 0 ? RIGHT : LEFT, "50% 50%");
+    const landing = leafOf(newContent, view, dir > 0 ? LEFT : RIGHT, "50% 50%");
+    landing.style.transform = ROT(dir > 0 ? 90 : -90);
+    layer.append(still, lifting, landing);
+    jobs.push(flip(lifting, 0, dir > 0 ? -90 : 90, { duration: half, easing: "cubic-bezier(.5,0,.9,.6)" }));
+    jobs.push(flip(landing, dir > 0 ? 90 : -90, 0, { delay: half, duration: half, easing: "cubic-bezier(.1,.4,.5,1)", shade: [0.45, 0] }));
+  } else if (dir > 0) {
+    const page = leafOf(oldContent, view, null, "0% 50%");
+    layer.append(page);
+    jobs.push(flip(page, 0, -100));
+  } else {
+    // Going back, the earlier page swings in over this one.
+    const under = leafOf(oldContent, view, null, "0% 50%");
+    const page = leafOf(newContent, view, null, "0% 50%");
+    page.style.transform = ROT(-100);
+    layer.append(under, page);
+    jobs.push(flip(page, -100, 0, { shade: [0.45, 0], easing: "cubic-bezier(.2,.6,.35,1)" }));
+  }
+  return Promise.all(jobs);
+}
 
 // ── One paragraph, heading or picture ──────────────────────────────────
 
@@ -190,7 +257,24 @@ function ReaderBody({ bookKey, text, meta, data, store, at, onClose, onAbout }) 
   const { place: savePlace, log: logReading } = store;
   const contentRef = useRef(null);
   const viewRef = useRef(null);
+  const turnRef = useRef(null);
+  const turnRun = useRef(0);
   const [spread, setSpread] = useState(1);
+  const [define_, setDefine] = useState(null); // { word, top, bottom }
+  const [lang, setLang] = useState(meta?.lang ?? null);
+  useEffect(() => {
+    if (lang) return undefined;
+    const id = parseBookId(bookKey);
+    if (id === null) return undefined;
+    let live = true;
+    bookDetails(id).then(
+      b => live && setLang(b?.lang ?? "en"),
+      () => live && setLang("en")
+    );
+    return () => {
+      live = false;
+    };
+  }, [bookKey, lang]);
 
   // ── Layout: how many pages this chapter takes ──
   const measure = useCallback(() => {
@@ -377,7 +461,9 @@ function ReaderBody({ bookKey, text, meta, data, store, at, onClose, onAbout }) 
       setEditing(null);
       setPage(0);
       setSec(i);
-      setCur(typeof where === "number" ? where : secs[i].from);
+      // Going back lands on the chapter's last page, so the place to keep
+      // (and to re-measure around) is its last block, not its first.
+      setCur(typeof where === "number" ? where : where === "end" ? Math.max(secs[i].from, secs[i].to - 1) : secs[i].from);
     },
     [secs]
   );
@@ -407,26 +493,57 @@ function ReaderBody({ bookKey, text, meta, data, store, at, onClose, onAbout }) 
     [secs, sec, paged, pageOfBlock, goSection]
   );
 
+  // Turn with the paper animation: copy the page we're on, move the real
+  // text, then fold the copy away once the new page is drawn.
+  const turn = useCallback(
+    (dir, move) => {
+      const layer = turnRef.current;
+      const view = viewRef.current;
+      const content = contentRef.current;
+      if (!paged || !layer || !view || !content || reduceMotion() || typeof content.animate !== "function") return move();
+      const run = ++turnRun.current;
+      layer.replaceChildren();
+      const old = content.cloneNode(true);
+      old.style.transform = content.style.transform;
+      // Hold the old page in place for the frame or two the new one takes.
+      layer.append(leafOf(old, view, null, "0% 50%"));
+      move();
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (run !== turnRun.current || !contentRef.current) return;
+          const fresh = contentRef.current.cloneNode(true);
+          fresh.style.transform = contentRef.current.style.transform;
+          layer.replaceChildren();
+          animateTurn(layer, view, old, fresh, dir, view.clientWidth >= 980 ? 2 : 1).then(() => run === turnRun.current && layer.replaceChildren());
+        })
+      );
+    },
+    [paged]
+  );
+
   const next = useCallback(() => {
     window.getSelection()?.removeAllRanges();
     setSel(null);
     setEditing(null);
-    if (paged && shownPage < pages - 1) setPage(shownPage + 1);
-    else goSection(sec + 1);
-  }, [paged, shownPage, pages, sec, goSection]);
+    setDefine(null);
+    if (paged && shownPage < pages - 1) turn(1, () => setPage(shownPage + 1));
+    else if (sec < secs.length - 1) turn(1, () => goSection(sec + 1));
+  }, [paged, shownPage, pages, sec, secs.length, goSection, turn]);
   const prev = useCallback(() => {
     window.getSelection()?.removeAllRanges();
     setSel(null);
     setEditing(null);
-    if (paged && shownPage > 0) setPage(shownPage - 1);
-    else if (sec > 0) goSection(sec - 1, paged ? "end" : "start");
-  }, [paged, shownPage, sec, goSection]);
+    setDefine(null);
+    if (paged && shownPage > 0) turn(-1, () => setPage(shownPage - 1));
+    else if (sec > 0) turn(-1, () => goSection(sec - 1, paged ? "end" : "start"));
+  }, [paged, shownPage, sec, goSection, turn]);
 
   useEffect(() => {
     const onKey = e => {
       if (e.target.closest?.("input, textarea, select")) return;
       if (e.key === "Escape") {
-        if (editing || sel) {
+        if (define_) setDefine(null);
+        else if (editing || sel) {
           setEditing(null);
           setSel(null);
         } else if (panel) setPanel(null);
@@ -444,26 +561,69 @@ function ReaderBody({ bookKey, text, meta, data, store, at, onClose, onAbout }) 
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [paged, next, prev, panel, editing, sel, onClose]);
+  }, [paged, next, prev, panel, editing, sel, define_, onClose]);
 
-  // Swipe to turn pages.
+  // Swipe to turn pages: a finger or pen on a touch screen, a sideways
+  // two-finger swipe on a trackpad, or a click-and-drag with a mouse that
+  // isn't selecting text. Touch events, because a pointer gets cancelled
+  // as soon as the browser thinks the finger is scrolling.
   const swipe = useRef(null);
-  const onPointerDown = e => {
-    if (e.pointerType === "mouse") return;
-    swipe.current = { x: e.clientX, y: e.clientY, t: Date.now() };
+  const swiped = useRef(false);
+  const fling = (dx, dy, ms) => {
+    if (!paged || Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4 || ms > 900) return false;
+    if (!window.getSelection()?.isCollapsed) return false;
+    swiped.current = true;
+    if (dx < 0) next();
+    else prev();
+    return true;
   };
-  const onPointerUp = e => {
+  const onTouchStart = e => {
+    if (e.touches.length !== 1) return (swipe.current = null);
+    const t = e.touches[0];
+    swipe.current = { x: t.clientX, y: t.clientY, t: Date.now() };
+  };
+  const onTouchEnd = e => {
     const s = swipe.current;
     swipe.current = null;
-    if (!s || !paged) return;
-    const dx = e.clientX - s.x;
-    const dy = e.clientY - s.y;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - s.t < 700 && window.getSelection()?.isCollapsed) {
-      swipe.current = "swiped";
-      if (dx < 0) next();
-      else prev();
-    }
+    const t = e.changedTouches[0];
+    if (s && t) fling(t.clientX - s.x, t.clientY - s.y, Date.now() - s.t);
   };
+  const mouse = useRef(null);
+  const onMouseDown = e => {
+    // A drag that starts on a word selects it, so only drags from the margins
+    // and the gaps between lines turn the page.
+    mouse.current = e.button === 0 && !e.target.closest?.("[data-b]") ? { x: e.clientX, y: e.clientY, t: Date.now() } : null;
+  };
+  const onMouseUp = e => {
+    const s = mouse.current;
+    mouse.current = null;
+    if (s) fling(e.clientX - s.x, e.clientY - s.y, Date.now() - s.t);
+  };
+  const wheel = useRef({ dx: 0, until: 0 });
+  useEffect(() => {
+    const main = turnRef.current?.parentElement;
+    if (!paged || !main) return undefined;
+    const onWheel = e => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      const w = wheel.current;
+      const now = Date.now();
+      if (now < w.until) return;
+      w.dx += e.deltaX;
+      clearTimeout(w.reset);
+      w.reset = setTimeout(() => (w.dx = 0), 220);
+      if (Math.abs(w.dx) > 60) {
+        // One turn per swipe, however long the trackpad keeps scrolling.
+        w.until = now + 700;
+        const dir = w.dx;
+        w.dx = 0;
+        if (dir > 0) next();
+        else prev();
+      }
+    };
+    main.addEventListener("wheel", onWheel, { passive: false });
+    return () => main.removeEventListener("wheel", onWheel);
+  }, [paged, next, prev]);
 
   // ── Selecting and highlighting ──
   useEffect(() => {
@@ -506,8 +666,12 @@ function ReaderBody({ bookKey, text, meta, data, store, at, onClose, onAbout }) 
   };
 
   const onContentClick = e => {
-    if (swipe.current === "swiped") {
-      swipe.current = null;
+    if (swiped.current) {
+      swiped.current = false;
+      return;
+    }
+    if (define_) {
+      setDefine(null);
       return;
     }
     const markEl = e.target.closest?.("[data-mark]");
@@ -595,7 +759,7 @@ function ReaderBody({ bookKey, text, meta, data, store, at, onClose, onAbout }) 
         </div>
       </header>
 
-      <main className="bx-r-main" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onClick={onContentClick}>
+      <main className="bx-r-main" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onMouseDown={onMouseDown} onMouseUp={onMouseUp} onClick={onContentClick}>
         {paged && here && <span className="bx-r-ribbon" aria-hidden="true" />}
         <div className="bx-r-view" ref={viewRef}>
           <div className="bx-r-content" ref={contentRef} style={paged ? { transform: `translateX(calc(${-shownPage} * (100% + ${GAP}px)))` } : undefined}>
@@ -604,6 +768,7 @@ function ReaderBody({ bookKey, text, meta, data, store, at, onClose, onAbout }) 
             ))}
           </div>
         </div>
+        <div className="bx-r-turn" ref={turnRef} />
         {!paged && (
           <ChapterEnd sec={sec} secs={secs} isLast={isLast} finished={finished} onNext={() => goSection(sec + 1)} onFinish={() => store.shelve(meta, "done")} />
         )}
@@ -637,8 +802,33 @@ function ReaderBody({ bookKey, text, meta, data, store, at, onClose, onAbout }) 
         )}
       </footer>
 
-      {sel && <SelectionMenu sel={sel} onColor={addHighlight} onNote={() => addHighlight("yellow", true)} onCopy={copySelection} />}
-      {editingMark && <MarkEditor key={editingMark.id} mark={editingMark} anchor={editing} store={store} onClose={() => setEditing(null)} />}
+      {sel && (
+        <SelectionMenu
+          sel={sel}
+          onColor={addHighlight}
+          onNote={() => addHighlight("yellow", true)}
+          onCopy={copySelection}
+          onDefine={() => {
+            setDefine({ word: sel.word, top: sel.top, bottom: sel.bottom });
+            window.getSelection()?.removeAllRanges();
+            setSel(null);
+          }}
+        />
+      )}
+      {editingMark && (
+        <MarkEditor
+          key={editingMark.id}
+          mark={editingMark}
+          anchor={editing}
+          store={store}
+          onClose={() => setEditing(null)}
+          onDefine={word => {
+            setDefine({ word, top: editing.top, bottom: editing.bottom });
+            setEditing(null);
+          }}
+        />
+      )}
+      {define_ && <Definition key={define_.word} lookup={define_} lang={lang ?? meta?.lang ?? "en"} onClose={() => setDefine(null)} />}
 
       {panel && (
         <aside className={`bx-r-panel is-${panel}`} aria-label={panel}>
@@ -689,8 +879,11 @@ function place(anchor, height = 60) {
   return { top };
 }
 
-function SelectionMenu({ sel, onColor, onNote, onCopy }) {
-  const single = /^[\p{L}'’-]{2,40}$/u.test(sel.word);
+/** A word or a short phrase: something a dictionary can look up. */
+const definable = t => /^[\p{L}'’-]{1,40}( [\p{L}'’-]{1,30}){0,2}$/u.test(String(t ?? "").trim().replace(/[.,;:!?”“"»«)(]+$|^[“"«»(]+/gu, ""));
+
+function SelectionMenu({ sel, onColor, onNote, onCopy, onDefine }) {
+  const single = definable(sel.word);
   return (
     <div className="bx-r-menu" style={place(sel)} role="toolbar" aria-label="Highlight" onPointerDown={e => e.preventDefault()}>
       {COLORS.map(c => (
@@ -704,15 +897,15 @@ function SelectionMenu({ sel, onColor, onNote, onCopy }) {
         <Copy size={16} aria-hidden="true" />
       </button>
       {single && (
-        <a href={`https://en.wiktionary.org/wiki/${encodeURIComponent(sel.word.toLowerCase())}`} target="_blank" rel="noreferrer">
-          Define
-        </a>
+        <button type="button" onClick={onDefine}>
+          <BookA size={16} aria-hidden="true" /> Define
+        </button>
       )}
     </div>
   );
 }
 
-function MarkEditor({ mark, anchor, store, onClose }) {
+function MarkEditor({ mark, anchor, store, onClose, onDefine }) {
   const [note, setNote] = useState(mark.note);
   const area = useRef(null);
   useEffect(() => {
@@ -729,6 +922,11 @@ function MarkEditor({ mark, anchor, store, onClose }) {
           <button key={c.id} type="button" className={`bx-swatch c-${c.id}${mark.color === c.id ? " is-on" : ""}`} onClick={() => store.mark({ ...mark, color: c.id, note })} aria-label={c.name} />
         ))}
         <span className="bx-r-menu-sep" />
+        {definable(mark.text) && (
+          <button type="button" className="bx-r-icon" onClick={() => onDefine(mark.text.trim())} aria-label="Define" title="Define">
+            <BookA size={17} />
+          </button>
+        )}
         <button type="button" className="bx-r-icon" onClick={() => store.unmark(mark.id)} aria-label="Delete highlight" title="Delete highlight">
           <Trash2 size={17} />
         </button>
@@ -742,6 +940,70 @@ function MarkEditor({ mark, anchor, store, onClose }) {
           Save
         </button>
       </div>
+    </div>
+  );
+}
+
+/** A short dictionary note that floats over the page, closed with its X. */
+function Definition({ lookup, lang, onClose }) {
+  const [state, setState] = useState({ loading: true, result: null, error: null });
+  useEffect(() => {
+    let live = true;
+    define(lookup.word, lang).then(
+      result => live && setState({ loading: false, result, error: null }),
+      error => live && setState({ loading: false, result: null, error })
+    );
+    return () => {
+      live = false;
+    };
+  }, [lookup.word, lang]);
+  const { result } = state;
+  const entries = result?.entries ?? [];
+  const word = result?.word ?? lookup.word.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "");
+  const language = entries[0]?.language;
+  return (
+    <div className="bx-r-define" style={place(lookup, 260)} role="dialog" aria-label={`Definition of ${word}`}>
+      <header>
+        <div>
+          <h3 lang={lang}>{word}</h3>
+          {language && language !== "English" && <span className="bx-r-define-lang">{language}</span>}
+        </div>
+        <button type="button" className="bx-r-icon" onClick={onClose} aria-label="Close the definition" title="Close">
+          <X size={18} />
+        </button>
+      </header>
+      <div className="bx-r-define-body">
+        {state.loading && <p className="bx-r-define-quiet">Looking it up…</p>}
+        {state.error && <p className="bx-r-define-quiet">The dictionary didn't answer. Check your connection and try again.</p>}
+        {!state.loading && !state.error && !entries.length && <p className="bx-r-define-quiet">No entry for “{word}” in Wiktionary. Names and old spellings often aren't there.</p>}
+        {entries.map((e, i) => (
+          <section key={i}>
+            {e.pos && <p className="bx-r-define-pos">{e.pos.toLowerCase()}</p>}
+            <ol>
+              {e.defs.map((d, j) => (
+                <li key={j}>{d.text}</li>
+              ))}
+            </ol>
+          </section>
+        ))}
+        {result?.base && result.baseEntries?.length > 0 && (
+          <section className="bx-r-define-base">
+            <p className="bx-r-define-pos">
+              <b lang={lang}>{result.base}</b> · {result.baseEntries[0].pos.toLowerCase()}
+            </p>
+            <ol>
+              {result.baseEntries[0].defs.map((d, j) => (
+                <li key={j}>{d.text}</li>
+              ))}
+            </ol>
+          </section>
+        )}
+      </div>
+      <footer>
+        <a href={wiktionaryUrl(word, language)} target="_blank" rel="noreferrer">
+          More in Wiktionary <ExternalLink size={12} aria-hidden="true" />
+        </a>
+      </footer>
     </div>
   );
 }

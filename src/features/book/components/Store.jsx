@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Flame, Search, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Flame, Languages, Search, Sparkles } from "lucide-react";
 
 import { GENRES, genreById } from "../../../services/books/catalog.js";
-import { catalogSummary, rememberBook, searchBooks, standardBooks, useCatalog } from "../state/library";
+import { catalogSummary, languageBooks, rememberBook, searchBooks, standardBooks, useCatalog } from "../state/library";
+import { BROWSE_LANGS, langName, languageCounts } from "../model/languages";
 import { minutesOn, streak } from "../state/bookStore";
 import { todayKey } from "../model/dates";
 import Cover from "./Cover";
@@ -163,8 +164,70 @@ function GoalStrip({ data }) {
   );
 }
 
+/** Chips for every language you can browse. */
+function LanguageStrip({ onLang }) {
+  return (
+    <section className="bx-langs" aria-label="Browse by language">
+      <h2>
+        <Languages size={18} aria-hidden="true" /> Books by language
+      </h2>
+      <div className="bx-chips is-langs">
+        {BROWSE_LANGS.map(code => (
+          <button key={code} type="button" onClick={() => onLang(code)}>
+            {langName(code)}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Language chips for a list of books: "All" and each language in it, most first. */
+function LangFilter({ books, lang, onLang }) {
+  const counts = useMemo(() => languageCounts(books), [books]);
+  if (counts.length < 2 && (lang === "all" || counts[0]?.code === lang)) return null;
+  return (
+    <div className="bx-chips" role="group" aria-label="Language">
+      <button type="button" className={lang === "all" ? "is-on" : ""} onClick={() => onLang("all")}>
+        All languages <small>{books.length.toLocaleString()}</small>
+      </button>
+      {counts.map(({ code, n }) => (
+        <button key={code} type="button" className={lang === code ? "is-on" : ""} onClick={() => onLang(code)}>
+          {langName(code)} <small>{n.toLocaleString()}</small>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const SORTS = {
+  popular: { name: "Most read", by: null },
+  title: { name: "Title A–Z", by: (a, b) => a.title.localeCompare(b.title) },
+  author: { name: "Author A–Z", by: (a, b) => (a.authors?.[0] ?? "").split(" ").at(-1).localeCompare((b.authors?.[0] ?? "").split(" ").at(-1)) },
+  language: { name: "Language", by: (a, b) => langName(a.lang).localeCompare(langName(b.lang)) },
+};
+
+function SortPicker({ sort, onSort, withLanguage = false }) {
+  return (
+    <label className="bx-sort">
+      Sort
+      <select value={sort} onChange={e => onSort(e.target.value)}>
+        {Object.entries(SORTS)
+          .filter(([id]) => withLanguage || id !== "language")
+          .map(([id, s]) => (
+            <option key={id} value={id}>
+              {s.name}
+            </option>
+          ))}
+      </select>
+    </label>
+  );
+}
+
+const sorted = (books, sort) => (SORTS[sort]?.by ? [...books].sort(SORTS[sort].by) : books);
+
 /** The store's front: what you're reading, today's pick and the genre shelves. */
-export function StoreFront({ data, onOpen, onRead, onGenre }) {
+export function StoreFront({ data, onOpen, onRead, onGenre, onLang }) {
   const { catalog, error } = useCatalog();
   const [standard, setStandard] = useState([]);
   useEffect(() => {
@@ -185,6 +248,7 @@ export function StoreFront({ data, onOpen, onRead, onGenre }) {
     <>
       <Hero data={data} catalog={catalog} onOpen={onOpen} onRead={onRead} />
       <GoalStrip data={data} />
+      <LanguageStrip onLang={onLang} />
       <ShelfRow title="Most read this month" blurb="What readers are downloading from Project Gutenberg right now." books={english.slice(0, 24)} onOpen={onOpen} data={data} />
       <ShelfRow
         title="Fresh from Standard Ebooks"
@@ -225,7 +289,9 @@ export function GenrePage({ genre, data, onOpen, onSearch }) {
   const { catalog } = useCatalog();
   const g = genreById.get(genre);
   const [lang, setLang] = useState("en");
-  const list = useMemo(() => (catalog ? catalog.books.filter(b => b.g.includes(genre) && (lang === "all" || b.lang === lang)) : []), [catalog, genre, lang]);
+  const [sort, setSort] = useState("popular");
+  const shelf = useMemo(() => (catalog ? catalog.books.filter(b => b.g.includes(genre)) : []), [catalog, genre]);
+  const list = useMemo(() => sorted(shelf.filter(b => lang === "all" || b.lang === lang), sort), [shelf, lang, sort]);
   if (!g) return null;
   return (
     <section className="bx-page">
@@ -233,13 +299,9 @@ export function GenrePage({ genre, data, onOpen, onSearch }) {
         <p className="bx-kicker">Shelf</p>
         <h1>{g.name}</h1>
         <p>{g.blurb}</p>
-        <div className="bx-chips">
-          <button type="button" className={lang === "en" ? "is-on" : ""} onClick={() => setLang("en")}>
-            English
-          </button>
-          <button type="button" className={lang === "all" ? "is-on" : ""} onClick={() => setLang("all")}>
-            All languages
-          </button>
+        <div className="bx-page-tools">
+          <LangFilter books={shelf} lang={lang} onLang={setLang} />
+          <SortPicker sort={sort} onSort={setSort} withLanguage={lang === "all"} />
         </div>
       </header>
       <div className="bx-grid">
@@ -257,6 +319,8 @@ export function GenrePage({ genre, data, onOpen, onSearch }) {
 /** Search: instant matches from the shelves, then all of Project Gutenberg. */
 export function SearchResults({ q, data, onOpen }) {
   const { catalog } = useCatalog();
+  const [lang, setLang] = useState("all");
+  const [sort, setSort] = useState("popular");
   const [result, setLive] = useState({ q: null, books: [], count: 0, next: false, page: 1, error: null, loading: false });
   // Until the first answer for these words arrives, show nothing stale.
   const live = result.q === q ? result : { q, books: [], count: 0, next: false, page: 1, error: null, loading: true };
@@ -304,6 +368,7 @@ export function SearchResults({ q, data, onOpen }) {
     seen.add(b.id);
     merged.push(b);
   }
+  const shown = sorted(lang === "all" ? merged : merged.filter(b => (b.lang ?? "en") === lang), sort);
   return (
     <section className="bx-page">
       <header className="bx-page-head">
@@ -318,15 +383,111 @@ export function SearchResults({ q, data, onOpen }) {
               ? `Showing matches from the shelves. The full Gutenberg search didn't answer (${live.error.message}).`
               : `${Math.max(live.count, merged.length).toLocaleString()} book${Math.max(live.count, merged.length) === 1 ? "" : "s"} in Project Gutenberg`}
         </p>
+        {merged.length > 0 && (
+          <div className="bx-page-tools">
+            <LangFilter books={merged} lang={lang} onLang={setLang} />
+            <SortPicker sort={sort} onSort={setSort} withLanguage={lang === "all"} />
+          </div>
+        )}
       </header>
-      {merged.length ? (
+      {shown.length ? (
         <div className="bx-grid">
-          {merged.map(b => (
+          {shown.map(b => (
             <BookTile key={b.id} book={b} onOpen={onOpen} progress={data.books[String(b.id)]?.progress ?? 0} />
           ))}
         </div>
       ) : (
         !live.loading && <p className="bx-empty">No books matched. Try an author's last name or fewer words.</p>
+      )}
+      {live.next && (
+        <div className="bx-more">
+          {lang !== "all" && <p>The language and order cover the books loaded so far. </p>}
+          <button type="button" className="bx-btn" onClick={more} disabled={live.loading}>
+            {live.loading ? "Loading…" : "Show more"}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** One language's books: the shelves' copies first, then all of Gutenberg. */
+export function LanguagePage({ lang, data, onOpen, onLang }) {
+  const { catalog } = useCatalog();
+  const [sort, setSort] = useState("popular");
+  const [result, setResult] = useState({ lang: null, books: [], count: 0, next: false, page: 1, error: null, loading: false });
+  const live = result.lang === lang ? result : { lang, books: [], count: 0, next: false, page: 1, error: null, loading: true };
+
+  useEffect(() => {
+    let alive = true;
+    languageBooks(lang, 1).then(
+      r => {
+        r.books.forEach(rememberBook);
+        if (alive) setResult({ lang, books: r.books, count: r.count, next: r.next, page: 1, error: null, loading: false });
+      },
+      error => alive && setResult({ lang, books: [], count: 0, next: false, page: 1, error, loading: false })
+    );
+    return () => {
+      alive = false;
+    };
+  }, [lang]);
+
+  const more = () => {
+    const page = live.page + 1;
+    setResult(s => ({ ...s, loading: true }));
+    languageBooks(lang, page).then(
+      r => {
+        r.books.forEach(rememberBook);
+        setResult(s => ({ ...s, books: [...s.books, ...r.books], next: r.next, page, loading: false }));
+      },
+      error => setResult(s => ({ ...s, error, loading: false }))
+    );
+  };
+
+  const local = useMemo(() => (catalog ? catalog.books.filter(b => b.lang === lang) : []), [catalog, lang]);
+  const seen = new Set();
+  const merged = [];
+  for (const b of [...local, ...live.books]) {
+    if (seen.has(b.id)) continue;
+    seen.add(b.id);
+    merged.push(b);
+  }
+  const shown = sorted(merged, sort);
+  const name = langName(lang);
+  const total = Math.max(live.count, merged.length);
+  return (
+    <section className="bx-page">
+      <header className="bx-page-head">
+        <p className="bx-kicker">
+          <Languages size={14} aria-hidden="true" /> Language
+        </p>
+        <h1>Books in {name}</h1>
+        <p>
+          {live.loading && !live.books.length
+            ? `Finding ${name} books in Project Gutenberg…`
+            : live.error
+              ? `Showing ${name} books from the shelves. The full Gutenberg list didn't answer (${live.error.message}).`
+              : `${total.toLocaleString()} ${name} book${total === 1 ? "" : "s"} in Project Gutenberg, most read first`}
+        </p>
+        <div className="bx-page-tools">
+          <div className="bx-chips is-langs" role="group" aria-label="Language">
+            {BROWSE_LANGS.map(code => (
+              <button key={code} type="button" className={code === lang ? "is-on" : ""} onClick={() => onLang(code)}>
+                {langName(code)}
+              </button>
+            ))}
+          </div>
+          <SortPicker sort={sort} onSort={setSort} />
+        </div>
+      </header>
+      {shown.length ? (
+        <div className="bx-grid">
+          {shown.map(b => (
+            <BookTile key={b.id} book={b} onOpen={onOpen} progress={data.books[String(b.id)]?.progress ?? 0} />
+          ))}
+        </div>
+      ) : (
+        !live.loading && <p className="bx-empty">No {name} books turned up. Try another language.</p>
       )}
       {live.next && (
         <div className="bx-more">

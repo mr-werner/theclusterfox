@@ -4,11 +4,11 @@ import { BookMarked, BookOpen, Check, Download, ExternalLink, Trash2 } from "luc
 import { downloadLinks, genreById, sourceName, sourceUrl } from "../../../services/books/catalog.js";
 import { bookDetails, useCatalog } from "../state/library";
 import { SHELVES } from "../state/bookStore";
+import { langName } from "../model/languages";
 import Cover from "./Cover";
 import { BookTile } from "./Store";
 
 const authorOf = b => (b.authors?.length ? b.authors.join(", ") : "Anonymous");
-const LANGS = { en: "English", fr: "French", de: "German", es: "Spanish", it: "Italian", fi: "Finnish", nl: "Dutch", pt: "Portuguese", la: "Latin", el: "Greek", sv: "Swedish", da: "Danish", zh: "Chinese", ja: "Japanese", ru: "Russian", hu: "Hungarian", eo: "Esperanto", pl: "Polish", tl: "Tagalog" };
 
 /** A book's page: cover, what it's about, and ways to read it. */
 export default function BookDetail({ id, data, store, onOpen, onRead }) {
@@ -127,7 +127,7 @@ export default function BookDetail({ id, data, store, onOpen, onRead }) {
             </div>
             <p className="bx-detail-small">
               {shown.downloads > 0 && <>{shown.downloads.toLocaleString()} downloads in the last 30 days · </>}
-              {LANGS[shown.lang] ?? shown.lang ?? "English"} ·{" "}
+              {langName(shown.lang)} ·{" "}
               <a href={sourceUrl(shown.id)} target="_blank" rel="noreferrer">
                 This book at {sourceName(shown.id)} <ExternalLink size={12} aria-hidden="true" />
               </a>

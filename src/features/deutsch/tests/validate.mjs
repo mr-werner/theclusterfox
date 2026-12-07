@@ -19,7 +19,9 @@ import { SCENES, sceneSpots } from "../data/scenes.js";
 import { PICTURES } from "../data/pictures.js";
 import { groupPictures } from "../model/themePictures.js";
 import { toolItems, unitItems, drillItems, entryItems } from "../model/items.js";
-import { setItemsOff, setStarred, forgetMissed, CLEAR_AFTER } from "../state/deutschStore.js";
+import { setItemsOff, setStarred, forgetMissed, setSaid, CLEAR_AFTER } from "../state/deutschStore.js";
+import { SAY_GROUPS, SAY_SOUNDS } from "../data/pronounce.js";
+import { heardWord } from "../model/speech.js";
 import { unitPractice, newCycle, genderQuestion, genderPool } from "../model/drills.js";
 import { TOOLS, GROUPS, LEVEL_IDS, quizMaker, toolCovers, orderPool, textPool, conjItem, numberItem, dealer } from "../model/tools.js";
 
@@ -304,6 +306,42 @@ test("sound shifts and guides are complete", () => {
     assert.ok(["consonant", "vowel", "ending"].includes(s.kind), `${s.id} kind`);
   }
   assert.ok(FALSE_FRIENDS.length >= 15 && PRONUNCIATION.length >= 15);
+});
+
+test("saying the sounds: every sound has a full lesson", () => {
+  assert.equal(new Set(SAY_SOUNDS.map(s => s.id)).size, SAY_SOUNDS.length, "ids are unique");
+  const groups = new Set(SAY_GROUPS.map(g => g.id));
+  for (const g of groups) assert.ok(SAY_SOUNDS.some(s => s.group === g), `${g} has sounds`);
+  for (const s of SAY_SOUNDS) {
+    assert.ok(groups.has(s.group), `${s.id} group`);
+    assert.ok(s.spell && s.ipa && s.like && s.trap, `${s.id} has its text`);
+    assert.ok(s.how.length >= 1, `${s.id} has steps`);
+    assert.ok(s.words.length >= 6, `${s.id} has words to say`);
+    assert.equal(new Set(s.words.map(w => w[0])).size, s.words.length, `${s.id} words are unique`);
+    for (const w of s.words) assert.ok(w.length === 2 && w[0] && w[1], `${s.id} word ${w[0]}`);
+    for (const p of s.pairs) {
+      assert.equal(p.length, 4, `${s.id} pair ${p[0]}`);
+      assert.notEqual(p[0].toLowerCase(), p[1].toLowerCase(), `${s.id} pair ${p[0]} has two different words`);
+    }
+    assert.ok(s.line.length === 2 && /^[A-ZÄÖÜ]/.test(s.line[0]) && /[.!?]$/.test(s.line[0]), `${s.id} line`);
+  }
+  for (const hard of ["oe", "ue", "ich", "ach", "r"]) assert.ok(SAY_SOUNDS.find(s => s.id === hard)?.new, `${hard} is marked new for English speakers`);
+});
+
+test("saying the sounds: mastered boxes are saved, and the mic check is fair", () => {
+  let d = setSaid(emptyData(), "ue", true, "2026-12-07");
+  d = setSaid(d, "nope", true, "2026-12-07");
+  assert.deepEqual(d.said, { ue: "2026-12-07" });
+  assert.deepEqual(normalizeData(JSON.parse(JSON.stringify(d))).said, d.said, "survives a save");
+  assert.deepEqual(setSaid(d, "ue", false, "2026-12-08").said, {});
+  assert.deepEqual(normalizeData({ said: { ue: "yesterday", x: "2026-12-07" } }).said, {});
+  assert.deepEqual(emptyData().said, {});
+  assert.ok(heardWord(["Das ist schön"], "schön"));
+  assert.ok(heardWord(["schon", "schön."], "schön"), "any of the guesses");
+  assert.ok(heardWord(["Strasse"], "Straße"), "ß and ss are the same");
+  assert.ok(!heardWord(["schon"], "schön"), "an umlaut that wasn't heard doesn't count");
+  assert.ok(!heardWord(["Tierpark"], "Tier"), "a word inside another doesn't count");
+  assert.ok(!heardWord([], "Tür"));
 });
 
 

@@ -76,6 +76,7 @@ function cleanBook(key, b) {
     pos: cleanPos(b.pos),
     progress: frac(b.progress),
     finished: isIso(b.finished) ? b.finished : null,
+    ...(typeof b.lang === "string" && /^[a-z]{2,3}$/.test(b.lang) ? { lang: b.lang } : {}),
   };
 }
 
@@ -156,7 +157,7 @@ export function normalizeData(raw) {
 
 /** What BookFox keeps about a book from the catalog. */
 export function bookSummary(b) {
-  return { title: b.title, authors: (b.authors ?? []).slice(0, 4) };
+  return { title: b.title, authors: (b.authors ?? []).slice(0, 4), ...(b.lang ? { lang: b.lang } : {}) };
 }
 
 /** Put a book on a shelf (adding it to your books if needed). */

@@ -67,6 +67,9 @@ async function api(route, params, timeout = 25000) {
 /** Search all of Project Gutenberg. */
 export const searchBooks = (q, page = 1) => api("books", { q, page });
 
+/** Project Gutenberg's most-read books in one language. */
+export const languageBooks = (lang, page = 1) => api("books", { lang, page });
+
 const details = new Map();
 /** One book with its summary, from the catalog when it's there. */
 export async function bookDetails(id) {

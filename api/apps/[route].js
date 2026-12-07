@@ -2,7 +2,7 @@
 // within the Vercel plan's function limit (12 on Hobby). Each app's
 // endpoints live in its own folder as _files (Vercel skips those).
 //
-//   /api/apps/books?q=&page=      BookFox: search all of Project Gutenberg
+//   /api/apps/books?q=&page=&lang= BookFox: search all of Project Gutenberg
 //   /api/apps/book?id=            BookFox: one book, with its summary
 //   /api/apps/standard            BookFox: newest from Standard Ebooks
 //   /api/apps/book-text?id=&part= BookFox: a book's text, ready to read

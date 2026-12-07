@@ -27,17 +27,22 @@ function send(res, maxAge, body) {
 const summaryOf = b => ((b.summaries ?? [])[0] ?? "").replace(/\s*\(This is an automatically generated summary\.\)\s*$/, "").trim();
 const withSummary = b => ({ ...compactBook(b), summary: summaryOf(b) || undefined });
 
-/** Search all of Project Gutenberg: ?q=words&page=1, or ?ids=1,2,3. */
+/**
+ * Search all of Project Gutenberg: ?q=words&page=1, or ?ids=1,2,3. Add
+ * &lang=de (a two- or three-letter code) to keep one language; with lang and
+ * no words it lists that language's most-read books.
+ */
 export async function books(req, res) {
   const q = String(req.query.q ?? "").trim().slice(0, 120);
+  const lang = /^[a-z]{2,3}$/.test(String(req.query.lang ?? "")) ? String(req.query.lang) : "";
   const ids = String(req.query.ids ?? "")
     .split(",")
     .map(Number)
     .filter(isGutenberg)
     .slice(0, 32);
   const page = Math.min(500, Math.max(1, Number.parseInt(req.query.page, 10) || 1));
-  if (!q && !ids.length) return res.status(400).json({ error: "Search words or book ids are required." });
-  const params = new URLSearchParams(ids.length ? { ids: ids.join(",") } : { search: q, page: String(page) });
+  if (!q && !ids.length && !lang) return res.status(400).json({ error: "Search words, a language or book ids are required." });
+  const params = new URLSearchParams(ids.length ? { ids: ids.join(",") } : { ...(q ? { search: q } : {}), ...(lang ? { languages: lang } : {}), page: String(page) });
   const data = await (await get(`${GUTENDEX}?${params}`, { timeout: 20000, accept: "application/json" })).json();
   const list = (data.results ?? []).filter(b => b.media_type === "Text" && !b.copyright);
   return send(res, DAY, { count: data.count ?? list.length, next: Boolean(data.next), page, books: list.map(withSummary) });

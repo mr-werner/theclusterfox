@@ -176,7 +176,7 @@ export default function DeutschPage() {
           <ThemesTab data={data} store={store} today={today} themeId={themeId} groupId={params.get("group")} view={params.get("view")} onOpen={openTheme} onPractice={practice} />
         )}
         {tab === "words" && <WordsTab data={data} onPractice={practice} onTheme={id => openTheme({ theme: id })} />}
-        {tab === "sounds" && <SoundsTab onPractice={practice} />}
+        {tab === "sounds" && <SoundsTab data={data} store={store} today={today} onPractice={practice} />}
         {tab === "fehler" && <MissedTab store={store} today={today} onTool={openTool} onUnit={openUnit} onTheme={id => openTheme({ theme: id, view: "karten" })} />}
         {tab === "audio" && <AudioTab data={data} today={today} markTrack={store.markTrack} goToTrack={store.goToTrack} />}
 

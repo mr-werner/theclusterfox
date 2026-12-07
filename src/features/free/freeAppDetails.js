@@ -550,6 +550,12 @@ export const freeAppDetails = {
   "2M": { limits: ["ads", "region"], note: "Free with ads; some shows only play in Morocco." },
   "BNRM": { note: "Free public collections from the National Library of Morocco." },
   "TelmidTICE": { note: "Free public platform from Morocco's Ministry of National Education." },
+  "TV Perú": { note: "Free public TV livestreams and programs." },
+  "Radio Nacional del Perú": { note: "Live public radio, available worldwide." },
+  "Biblioteca Digital BNP": { note: "Free public collections from the National Library of Peru." },
+  "Yape": { limits: ["region"], note: "Free for people with a Peruvian phone number and bank account." },
+  "PerúEduca": { note: "Free public platform from Peru's Ministry of Education; some tools need a free account." },
+  "Aprendo en casa": { note: "Free public lessons from Peru's Ministry of Education." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -940,4 +946,10 @@ export const freeAppCountries = {
   "2M": "Morocco",
   "BNRM": "Morocco",
   "TelmidTICE": "Morocco",
+  "TV Perú": "Peru",
+  "Radio Nacional del Perú": "Peru",
+  "Biblioteca Digital BNP": "Peru",
+  "Yape": "Peru",
+  "PerúEduca": "Peru",
+  "Aprendo en casa": "Peru",
 };

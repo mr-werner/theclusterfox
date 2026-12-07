@@ -465,6 +465,7 @@ const categories = [
       { name: "KBC", alt: "cable news", url: "https://www.kbc.co.ke/", mark: "KB", color: "#b5121b", description: "Kenya Broadcasting Corporation, the public broadcaster, with live TV and news online." },
       { name: "SNRTlive", alt: "Netflix", url: "https://www.snrtlive.ma/", mark: "SN", color: "#c1272d", description: "Morocco's public broadcaster SNRT, with live TV and radio channels and replays." },
       { name: "2M", alt: "Netflix", url: "https://www.2m.ma/", mark: "2M", color: "#e30613", description: "Moroccan public channel 2M, with live TV, series and news online." },
+      { name: "TV Perú", alt: "Netflix", url: "https://www.tvperu.gob.pe/", mark: "TP", color: "#d91023", description: "Peru's public broadcaster, with live channels, news and cultural programs online." },
     ],
   },
   {
@@ -575,6 +576,7 @@ const categories = [
       { name: "Radio Nigeria", alt: "SiriusXM", url: "https://radionigeria.gov.ng/", mark: "RN", color: "#008751", description: "Nigeria's public radio network, with national and regional stations live online." },
       { name: "Voice of Nigeria", alt: "SiriusXM", url: "https://von.gov.ng/", mark: "VN", color: "#0a5c36", description: "Nigeria's international public radio, with news and programs in eight languages." },
       { name: "KBC Radio", alt: "SiriusXM", url: "https://www.kbc.co.ke/radio", mark: "KB", color: "#b5121b", description: "Kenya's public radio, including Radio Taifa and the English Service, live online." },
+      { name: "Radio Nacional del Perú", alt: "Spotify", url: "https://www.radionacional.gob.pe/", mark: "RN", color: "#d91023", description: "Peru's public radio station, streaming live news, music and culture." },
     ],
   },
   {
@@ -621,6 +623,7 @@ const categories = [
       { name: "iPusnas", alt: "Kindle Unlimited", url: "https://ipusnas.id/", mark: "iP", color: "#e94e1b", description: "Indonesia's National Library app for borrowing free e-books." },
       { name: "Bibliotheca Alexandrina", alt: "Scribd", url: "https://www.bibalex.org/", mark: "BA", color: "#1f5f8b", description: "Egypt's great modern library, with free digitized books, manuscripts and archives." },
       { name: "BNRM", alt: "Scribd", url: "https://www.bnrm.ma/", mark: "BN", color: "#006233", description: "Morocco's National Library, with free digitized manuscripts, books and periodicals." },
+      { name: "Biblioteca Digital BNP", alt: "Scribd", url: "https://bibliotecadigital.bnp.gob.pe/", mark: "BP", color: "#8b1e2d", description: "The National Library of Peru's digital library, with free books, newspapers and historic documents." },
     ],
   },
   {
@@ -649,6 +652,7 @@ const categories = [
       { name: "GCash", alt: "bank accounts with fees", url: "https://www.gcash.com/", mark: "GC", color: "#007dfe", description: "Free Philippine e-wallet for transfers, bills and QR payments." },
       { name: "monobank", alt: "bank accounts with fees", url: "https://www.monobank.ua/", mark: "mo", color: "#1a1a1a", description: "Ukrainian app-only bank with a free account, card and instant transfers." },
       { name: "InstaPay", alt: "bank accounts with fees", url: "https://www.instapay.eg/", mark: "IP", color: "#4b2a85", description: "Egypt's national instant payment app for free transfers between bank accounts." },
+      { name: "Yape", alt: "bank transfers with fees", url: "https://www.yape.com.pe/", mark: "YA", color: "#742284", description: "Peru's most popular payment app, for free instant transfers to friends and shops." },
     ],
   },
   {
@@ -839,6 +843,8 @@ const categories = [
       { name: "Kenya Education Cloud", alt: "paid tutoring", url: "https://kec.ac.ke/", mark: "KE", color: "#006600", description: "Kenya's free national library of approved digital lessons and textbooks." },
       { name: "Kenya Law", alt: "paid legal databases", url: "https://new.kenyalaw.org/", mark: "KL", color: "#1f4e79", description: "Free official database of Kenyan laws, court judgments and the Kenya Gazette." },
       { name: "TelmidTICE", alt: "paid tutoring", url: "https://telmidtice.men.gov.ma/", mark: "TT", color: "#006233", description: "Morocco's free national platform of school lessons and videos for every grade." },
+      { name: "PerúEduca", alt: "paid tutoring", url: "https://www.perueduca.pe/", mark: "PE", color: "#d91023", description: "Peru's free national education platform, with lessons and resources for students and teachers." },
+      { name: "Aprendo en casa", alt: "paid tutoring", url: "https://www.gob.pe/aprendoencasa", mark: "AC", color: "#d91023", description: "Peru's free school lessons by grade, from the Ministry of Education." },
     ],
   },
   {

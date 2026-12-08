@@ -164,12 +164,13 @@ export async function leapfox() {
 }
 
 export async function deutschfox() {
-  const [{ UNITS = [], LEVELS = [] }, { nouns = [] }, { SHIFTS = [] }, { SENTENCES = [], RULES = {} }, { TEXTS = [] }] = await Promise.all([
+  const [{ UNITS = [], LEVELS = [] }, { nouns = [] }, { SHIFTS = [] }, { SENTENCES = [], RULES = {} }, { TEXTS = [] }, pf] = await Promise.all([
     import("../../deutsch/data/path.js"),
     import("../../deutsch/data/nouns.js"),
     import("../../deutsch/data/sounds.js"),
     import("../../deutsch/data/sentences.js"),
     import("../../deutsch/data/reading.js"),
+    import("../../deutsch/data/prefixes.js"),
   ]);
   const art = { m: "der", f: "die", n: "das", pl: "die" };
   const units = UNITS.map(u => ({
@@ -202,6 +203,20 @@ export async function deutschfox() {
     list: t.questions.map(([q, c, a]) => `Q: ${q} → ${c[a]}`),
     href: `/deutsch?tab=ueben&tool=${encodeURIComponent(`read:${t.id}`)}`,
   }));
+  const roots = (pf.ROOTS ?? []).map(r => ({
+    id: r.inf,
+    title: `${r.inf} (${r.en})`,
+    meta: `${r.level} · ${r.verbs.length} verbs · ${r.nouns.length} nouns · nouns in ${r.stem}`,
+    list: [
+      ...r.verbs.map(v => {
+        const f = pf.verbForms(r, v);
+        return `${f.say}: ${v.en} (er ${f.er}, ${f.perfekt})`;
+      }),
+      ...r.nouns.map(n => `${pf.nounForms(r, n).label}: ${n.en}${n.lit ? ` ("${n.lit}")` : ""}`),
+    ],
+    href: `/deutsch?tab=wurzeln&root=${encodeURIComponent(r.inf)}`,
+  }));
+  const prefixes = (pf.PREFIXES ?? []).map(p => ({ id: p.id, title: `${p.id}-`, meta: `${pf.PREFIX_TYPES[p.type]?.name} · ${p.means}`, text: p.tip }));
   const levelName = new Map(LEVELS.map(l => [l.id, `${l.id} path units`]));
   const genderName = { m: "der nouns", f: "die nouns", n: "das nouns", pl: "Plural-only nouns" };
   return {
@@ -209,6 +224,8 @@ export async function deutschfox() {
       ...groupBy(units, i => i.group, k => levelName.get(k) ?? k),
       ...groupBy(words, i => i.group, k => genderName[k] ?? k),
       { title: "Sound shifts", items: shifts },
+      { title: "Root verb families (Wurzeln)", items: roots },
+      { title: "Prefixes", items: prefixes },
       { title: "Word-order sentences", items: sentences },
       { title: "Reading texts", items: texts },
     ],

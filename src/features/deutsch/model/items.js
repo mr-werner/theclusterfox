@@ -12,6 +12,7 @@ import { unitsById } from "../data/path.js";
 import { nounsById, LEVELS as NOUN_LEVELS } from "../data/nouns.js";
 import { verbs, verbsByInf } from "../data/verbs.js";
 import { SHIFTS } from "../data/sounds.js";
+import { ROOTS, verbForms, nounForms } from "../data/prefixes.js";
 import { caseById, PREPOSITIONS } from "./grammar.js";
 import { REL_TEMPLATES, PRON_TEMPLATES, caseTemplates, genderPool } from "./drills.js";
 import { orderPool, textPool } from "./tools.js";
@@ -58,6 +59,13 @@ export function drillItems(drill) {
     case "sound": {
       const shifts = drill.shifts ? SHIFTS.filter(s => drill.shifts.includes(s.id)) : SHIFTS;
       return shifts.flatMap(s => s.pairs.map(([en, de]) => ({ id: `s:${s.id}:${en}`, label: `${en} → ${de}`, sub: s.title, group: `${s.from} → ${s.to}` })));
+    }
+    case "prefix": {
+      const roots = drill.roots ? ROOTS.filter(r => drill.roots.includes(r.inf)) : ROOTS;
+      return roots.flatMap(r => [
+        ...r.verbs.map(v => ({ id: verbForms(r, v).id, label: verbForms(r, v).say, sub: v.en, level: r.level, group: r.inf })),
+        ...r.nouns.map(n => ({ id: nounForms(r, n).id, label: nounForms(r, n).label, sub: n.en, level: r.level, group: r.inf })),
+      ]);
     }
     case "gender":
       return genderPool(cfg, { all: true }).map(nounItem);

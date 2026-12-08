@@ -1337,3 +1337,51 @@
   .df-aus-check { padding: 0 12px; flex-direction: column; justify-content: center; gap: 2px; font-size: 0.72rem; }
   .df-aus-lesson { padding: 4px 12px 14px; }
 }
+
+/* ── Wurzeln: roots and prefixes ──────────────────────── */
+.df-split { font-family: var(--df-display); font-weight: 700; }
+.df-split-pre { color: var(--df-red); font-weight: 800; }
+.df-split-root { color: var(--df-gold); }
+.df-split.is-big { font-size: 1.4rem; }
+.df-sep { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 7px; border-radius: 99px; border: 1px solid var(--df-line); white-space: nowrap; }
+.df-sep.is-sep { color: var(--df-red); border-color: rgba(255, 90, 78, 0.4); }
+.df-sep.is-insep { color: var(--df-muted); }
+.df-root-chips { margin-bottom: 12px; }
+.df-root-chips button small { margin-left: 6px; color: var(--df-muted); font-size: 0.72rem; }
+.df-root-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.df-root-word { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font: 800 2rem var(--df-display); color: var(--df-gold); margin: 2px 0 4px; }
+.df-root-word svg { color: var(--df-muted); }
+.df-root-cols { align-items: start; }
+.df-root-sub { font-size: 1.05rem; margin-bottom: 8px; }
+.df-root-sub .df-muted { font-weight: 500; margin-left: 6px; }
+.df-root-list { list-style: none; padding: 0; margin: 0; display: grid; }
+.df-root-list li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--df-line); }
+.df-root-list li:first-child { border-top: 0; }
+.df-root-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.df-root-say { all: unset; cursor: pointer; font-size: 1.15rem; }
+.df-root-say:hover .df-split-root { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.df-root-pre { all: unset; cursor: pointer; min-width: 3.4em; font: 700 0.78rem var(--df-body); color: var(--df-red); background: rgba(255, 90, 78, 0.1); border-radius: 8px; padding: 3px 7px; text-align: center; }
+.df-root-pre:hover { background: rgba(255, 90, 78, 0.2); }
+.df-root-en { color: var(--df-text); font-size: 0.95rem; }
+.df-root-hidden { all: unset; cursor: pointer; font-size: 0.85rem; color: var(--df-muted); border: 1px dashed var(--df-line); border-radius: 8px; padding: 2px 8px; justify-self: start; }
+.df-root-forms { color: var(--df-muted); font-size: 0.82rem; }
+.df-root-forms em { font-style: italic; }
+.df-root-art { font-family: var(--df-display); font-weight: 600; font-size: 0.95rem; }
+.df-root-art.is-m { color: var(--df-der); }
+.df-root-art.is-f, .df-root-art.is-pl { color: var(--df-die); }
+.df-root-art.is-n { color: var(--df-das); }
+.df-prefix-type { margin-bottom: 12px; max-width: 80ch; }
+.df-prefixes { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.df-prefix { display: grid; gap: 8px; align-content: start; }
+.df-prefix.is-focus { border-color: rgba(255, 90, 78, 0.6); box-shadow: 0 0 0 2px rgba(255, 90, 78, 0.18); }
+.df-prefix header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.df-prefix-id { font: 800 1.5rem var(--df-display); color: var(--df-red); }
+.df-prefix-means { font-weight: 600; }
+.df-prefix .df-pairs button { display: inline-flex; gap: 6px; align-items: center; }
+@media (max-width: 760px) {
+  .df-root-cols { grid-template-columns: 1fr; }
+  .df-prefixes { grid-template-columns: 1fr; }
+  .df-root-word { font-size: 1.7rem; }
+}
+.df-prefix { scroll-margin-top: 130px; }
+.df-prefix .df-pairs .df-split-root { color: var(--df-gold); }

@@ -22,6 +22,7 @@ import { toolItems, unitItems, drillItems, entryItems } from "../model/items.js"
 import { setItemsOff, setStarred, forgetMissed, setSaid, CLEAR_AFTER } from "../state/deutschStore.js";
 import { SAY_GROUPS, SAY_SOUNDS } from "../data/pronounce.js";
 import { heardWord } from "../model/speech.js";
+import { ROOTS, PREFIXES, PREFIX_TYPES, prefixById, rootByInf, verbForms, nounForms } from "../data/prefixes.js";
 import { unitPractice, newCycle, genderQuestion, genderPool } from "../model/drills.js";
 import { TOOLS, GROUPS, LEVEL_IDS, quizMaker, toolCovers, orderPool, textPool, conjItem, numberItem, dealer } from "../model/tools.js";
 
@@ -560,6 +561,63 @@ test("word drills go through every word before repeating, except starred ones", 
   const cfg3 = { kind: "gender", ids: Object.keys(star), star, cycle: newCycle() };
   const two = [genderQuestion(cfg3, rng).nounId, genderQuestion(cfg3, rng).nounId];
   assert.equal(new Set(two).size, 2);
+});
+
+// ── Wurzeln: roots and prefixes ──────────────────────────────────────
+test("prefix families: every prefix is known and every noun starts with its prefix", () => {
+  const ids = new Set();
+  for (const root of ROOTS) {
+    assert.ok(root.inf && root.en && root.er && root.part && "hs".includes(root.aux) && root.stem, root.inf);
+    assert.ok(root.verbs.length >= 4, `${root.inf} has enough verbs to quiz`);
+    for (const v of root.verbs) {
+      const pre = prefixById.get(v.p);
+      assert.ok(pre && pre.type !== "noun", `${v.p}${root.inf}: verb prefix`);
+      if (pre.type === "both") assert.equal(typeof v.sep, "boolean", `${v.p}${root.inf} says whether it splits`);
+      assert.ok(v.en, `${v.p}${root.inf} has a meaning`);
+      const f = verbForms(root, v);
+      assert.ok(!ids.has(f.id), `unique ${f.id}`);
+      ids.add(f.id);
+    }
+    for (const n of root.nouns) {
+      assert.ok(prefixById.get(n.p), `${n.de}: prefix ${n.p}`);
+      assert.ok(n.de.toLowerCase().startsWith(n.p), `${n.de} starts with ${n.p}`);
+      assert.ok(["m", "f", "n", "pl"].includes(n.g), n.de);
+      const f = nounForms(root, n);
+      assert.ok(!ids.has(f.id), `unique ${f.id}`);
+      ids.add(f.id);
+    }
+  }
+  for (const p of PREFIXES) assert.ok(PREFIX_TYPES[p.type] && p.means && p.tip, p.id);
+});
+
+test("prefix verbs: separable verbs split and take ge- in the middle, inseparable ones don't", () => {
+  const form = (inf, p, sep) => verbForms(rootByInf.get(inf), rootByInf.get(inf).verbs.find(v => v.p === p && (sep === undefined || v.sep === sep)));
+  assert.deepEqual([form("kommen", "an").er, form("kommen", "an").perfekt], ["kommt … an", "ist angekommen"]);
+  assert.deepEqual([form("kommen", "be").er, form("kommen", "be").perfekt], ["bekommt", "hat bekommen"]);
+  assert.equal(form("stehen", "miss").inf, "missverstehen");
+  assert.equal(form("stehen", "miss").perfekt, "hat missverstanden");
+  assert.equal(form("setzen", "über", false).perfekt, "hat übersetzt");
+  assert.equal(form("setzen", "über", true).perfekt, "hat übergesetzt");
+  assert.notEqual(form("setzen", "über", false).id, form("setzen", "über", true).id);
+  assert.equal(form("fallen", "ge").perfekt, "hat gefallen");
+  assert.equal(form("nehmen", "ab").er, "nimmt … ab");
+  assert.equal(form("ziehen", "um", true).perfekt, "ist umgezogen");
+});
+
+test("prefix drill: questions are answerable, items match the item list, off items stay off", () => {
+  const rng = seeded(11);
+  const items = new Set(drillItems({ kind: "prefix" }).map(i => i.id));
+  for (let i = 0; i < 600; i++) {
+    const q = drillQuestion({ kind: "prefix" }, rng);
+    assert.ok(q.choices.includes(q.answer), `${q.key}: answer is a choice`);
+    assert.equal(new Set(q.choices).size, q.choices.length, `${q.key}: no duplicate choices`);
+    assert.ok(q.choices.length >= 2, q.key);
+    assert.ok(items.has(q.item), `${q.item} is listed`);
+  }
+  const kommen = drillItems({ kind: "prefix", roots: ["kommen"] }).map(i => i.id);
+  const off = Object.fromEntries(kommen.slice(1).map(id => [id, true]));
+  for (let i = 0; i < 20; i++) assert.equal(drillQuestion({ kind: "prefix", roots: ["kommen"], off }, rng).item, kommen[0]);
+  assert.ok(TOOLS.some(t => t.id === "prefix"));
 });
 
 console.log(`DeutschFuchs: ${passed} checks passed.`);

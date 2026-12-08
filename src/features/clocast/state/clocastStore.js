@@ -5,6 +5,8 @@ import { defaultReminderSettings, normalizeReminderSettings } from "../model/rem
 
 export const STORAGE_KEY = "clocast-data-v1";
 export const MAX_SAVED_PLACES = 8;
+// Past four columns a side-by-side view stops being easy to read.
+export const MAX_COMPARE_PLACES = 4;
 export const MAP_LAYERS = ["rain", "clouds", "wind", "fires"];
 export const HOURLY_LAYERS = ["rain", "feels", "shade", "wind", "humidity", "dew", "aqi", "uv", "cloud"];
 
@@ -14,6 +16,8 @@ export function emptyData() {
     units: "us",
     place: null,
     savedPlaces: [],
+    // Cities on the Compare tab, in column order (empty = start from the place and saved places).
+    comparePlaces: [],
     activityId: "errands",
     hours: 2,
     profile: { heightCm: null, weightKg: null, ageYears: null, sex: null },
@@ -103,6 +107,9 @@ export function normalizeData(value) {
     place: isPlace(value.place) ? cleanPlace(value.place) : null,
     savedPlaces: Array.isArray(value.savedPlaces)
       ? value.savedPlaces.filter(isPlace).map(cleanPlace).slice(0, MAX_SAVED_PLACES)
+      : [],
+    comparePlaces: Array.isArray(value.comparePlaces)
+      ? value.comparePlaces.filter(isPlace).map(cleanPlace).slice(0, MAX_COMPARE_PLACES)
       : [],
     activityId: typeof value.activityId === "string" ? value.activityId : base.activityId,
     hours: [1, 2, 4, 8, 12].includes(value.hours) ? value.hours : base.hours,

@@ -466,6 +466,7 @@ const categories = [
       { name: "SNRTlive", alt: "Netflix", url: "https://www.snrtlive.ma/", mark: "SN", color: "#c1272d", description: "Morocco's public broadcaster SNRT, with live TV and radio channels and replays." },
       { name: "2M", alt: "Netflix", url: "https://www.2m.ma/", mark: "2M", color: "#e30613", description: "Moroccan public channel 2M, with live TV, series and news online." },
       { name: "TV Perú", alt: "Netflix", url: "https://www.tvperu.gob.pe/", mark: "TP", color: "#d91023", description: "Peru's public broadcaster, with live channels, news and cultural programs online." },
+      { name: "Kan", alt: "Netflix", url: "https://www.kan.org.il/", mark: "KN", color: "#0038b8", description: "Israel's public broadcaster, with free series, documentaries, news and live channels." },
     ],
   },
   {
@@ -577,6 +578,7 @@ const categories = [
       { name: "Voice of Nigeria", alt: "SiriusXM", url: "https://von.gov.ng/", mark: "VN", color: "#0a5c36", description: "Nigeria's international public radio, with news and programs in eight languages." },
       { name: "KBC Radio", alt: "SiriusXM", url: "https://www.kbc.co.ke/radio", mark: "KB", color: "#b5121b", description: "Kenya's public radio, including Radio Taifa and the English Service, live online." },
       { name: "Radio Nacional del Perú", alt: "Spotify", url: "https://www.radionacional.gob.pe/", mark: "RN", color: "#d91023", description: "Peru's public radio station, streaming live news, music and culture." },
+      { name: "Kan Radio", alt: "Spotify", url: "https://www.kan.org.il/radio/", mark: "KR", color: "#0038b8", description: "Israel's public radio stations and podcasts, including Kan Bet, Kan 88 and Kan Gimel." },
     ],
   },
   {
@@ -624,6 +626,7 @@ const categories = [
       { name: "Bibliotheca Alexandrina", alt: "Scribd", url: "https://www.bibalex.org/", mark: "BA", color: "#1f5f8b", description: "Egypt's great modern library, with free digitized books, manuscripts and archives." },
       { name: "BNRM", alt: "Scribd", url: "https://www.bnrm.ma/", mark: "BN", color: "#006233", description: "Morocco's National Library, with free digitized manuscripts, books and periodicals." },
       { name: "Biblioteca Digital BNP", alt: "Scribd", url: "https://bibliotecadigital.bnp.gob.pe/", mark: "BP", color: "#8b1e2d", description: "The National Library of Peru's digital library, with free books, newspapers and historic documents." },
+      { name: "National Library of Israel", alt: "Scribd", url: "https://www.nli.org.il/en", mark: "NL", color: "#1d3557", description: "Free digitized books, manuscripts, maps and historic Jewish newspapers from Israel's National Library." },
     ],
   },
   {
@@ -752,6 +755,7 @@ const categories = [
       { name: "Too Good To Go", alt: "full-price takeout", url: "https://www.toogoodtogo.com/", mark: "TG", color: "#00615f", description: "Buy surplus food from local shops and restaurants at a discount." },
       { name: "Mapy.com", alt: "Google Maps", url: "https://mapy.com/", mark: "Ma", color: "#2a9d3d", description: "Detailed maps with hiking and cycling trails and offline downloads." },
       { name: "OneMap", alt: "Google Maps", url: "https://www.onemap.gov.sg/", mark: "OM", color: "#0d6efd", description: "Singapore's official government map, with transit routes, addresses and public services." },
+      { name: "Moovit", alt: "Google Maps", url: "https://moovitapp.com/", mark: "Mv", color: "#ff5a00", description: "Public transit directions, live arrivals and service alerts in thousands of cities." },
     ],
   },
   {
@@ -845,6 +849,7 @@ const categories = [
       { name: "TelmidTICE", alt: "paid tutoring", url: "https://telmidtice.men.gov.ma/", mark: "TT", color: "#006233", description: "Morocco's free national platform of school lessons and videos for every grade." },
       { name: "PerúEduca", alt: "paid tutoring", url: "https://www.perueduca.pe/", mark: "PE", color: "#d91023", description: "Peru's free national education platform, with lessons and resources for students and teachers." },
       { name: "Aprendo en casa", alt: "paid tutoring", url: "https://www.gob.pe/aprendoencasa", mark: "AC", color: "#d91023", description: "Peru's free school lessons by grade, from the Ministry of Education." },
+      { name: "Campus IL", alt: "Coursera", url: "https://campus.gov.il/", mark: "CI", color: "#0038b8", description: "Israel's national digital learning platform, with free online courses from universities and colleges." },
     ],
   },
   {

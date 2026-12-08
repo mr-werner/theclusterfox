@@ -15,7 +15,7 @@ import { makeBody, bindBody } from '../anatomy3d/bodyRig.js';
 
 const pushup = MOVEMENTS.pushup;
 assert.equal(movementFor(exercisesById.get('push-up')), pushup);
-assert.equal(movementFor(exercisesById.get('crunch')), null, 'later batches wait for their own data');
+assert.equal(movementFor(exercisesById.get('hanging-knee-raise')), null, 'later batches wait for their own data');
 
 // Every muscle belongs to a real LiftFox group and matches parts in the 3D model.
 const index = JSON.parse(fs.readFileSync(new URL('../../../../public/anatomy/index.json', import.meta.url)));
@@ -158,6 +158,7 @@ for (const depth of [0, 1]) {
     'db-curl': 'biceps', 'hammer-curl': 'biceps', 'barbell-curl': 'biceps', 'band-curl': 'biceps', 'cable-curl': 'biceps',
     'kb-curl': 'biceps', 'towel-curl': 'biceps', 'overhead-db-extension': 'triceps', 'skull-crusher': 'triceps', 'cable-pushdown': 'triceps',
     'band-pushdown': 'triceps', 'bench-dip': 'triceps', 'wrist-curl': 'forearms', 'towel-wring': 'forearms', superman: 'lowerBack',
+    crunch: 'abs', 'dead-bug': 'abs', 'leg-raise': 'abs', 'bicycle-crunch': 'obliques', 'russian-twist': 'obliques',
   };
   for (const [id, leader] of Object.entries(batch)) {
     const movement = movementFor(exercisesById.get(id));
@@ -181,10 +182,11 @@ for (const depth of [0, 1]) {
     if (movement.rig !== 'body') continue;
     const r3 = makeBody(movement.rigOptions);
     const r2 = makeBody2d(movement.rigOptions);
-    const lying = /bridge|thrust|walkout|benchPress|floorPress|closeGrip|dbFly|skullCrusher/i.test(key);
+    const floorCore = ['crunch', 'deadBug', 'legRaise', 'bicycleCrunch', 'russianTwist'].includes(key);
+    const lying = floorCore || /bridge|thrust|walkout|benchPress|floorPress|closeGrip|dbFly|skullCrusher/i.test(key);
     const hanging = /pullUp|chinUp|deadHang/i.test(key);
     // Presses and pulls hold the body still and move the hands.
-    const handsMove = /Press|closeGrip|Ohp|Pulldown|dbRow|barbellRow|seatedCableRow|bandRow|kbRow|machineRow|Raise|Fly|PullApart|facePull|Curl|Extension|skullCrusher|Pushdown/.test(key);
+    const handsMove = !floorCore && /Press|closeGrip|Ohp|Pulldown|dbRow|barbellRow|seatedCableRow|bandRow|kbRow|machineRow|Raise|Fly|PullApart|facePull|Curl|Extension|skullCrusher|Pushdown/.test(key);
     // Long but not lying down: framed by length, shoulders up off the floor.
     const reclined = ['dbRow', 'invertedRow', 'proneYRaise', 'superman'].includes(key);
     // Only the hands move at the wrist; checked on their own below.
@@ -208,7 +210,7 @@ for (const depth of [0, 1]) {
       // floor unless the move walks or jumps.
       const a2 = p.flat.legs[0].ankle;
       assert(Math.abs(p.ankles[0].y - a2[1]) < 0.01 && Math.abs(p.ankles[0].z - a2[0]) < 0.01, `${key}: ankle off its spot`);
-      if (!movement.jump && !hanging && !['hamstringWalkout', 'walkingLunge', 'farmerCarry', 'dips', 'towelCurl', 'superman'].includes(key)) assert(p.ankles[0].distanceTo(firstAnkle) < 0.01, `${key}: the planted foot slides at ${depth}`);
+      if (!movement.jump && !hanging && !['hamstringWalkout', 'walkingLunge', 'farmerCarry', 'dips', 'towelCurl', 'superman', 'deadBug', 'legRaise', 'bicycleCrunch'].includes(key)) assert(p.ankles[0].distanceTo(firstAnkle) < 0.01, `${key}: the planted foot slides at ${depth}`);
       if (lying) assert(p.flat.shoulder[1] < 0.6, `${key}: shoulders should be down`);
       // 2D: every joint above the floor and inside the frame.
       const [vx, vy, vw, vh] = r2.view;
@@ -225,7 +227,7 @@ for (const depth of [0, 1]) {
     }
     if (!movement.hold && !wristOnly) {
       // Standing moves move the shoulders; lying ones the hips (or the feet).
-      const part = p => (handsMove ? p.sides[0].wrist : key === 'farmerCarry' ? p.ankles[1] : lying || reclined ? (key === 'hamstringWalkout' ? p.ankles[0] : key === 'superman' ? p.sides[0].shoulder : p.hips[0]) : p.sides[0].shoulder);
+      const part = p => (handsMove ? p.sides[0].wrist : key === 'farmerCarry' ? p.ankles[1] : lying || reclined ? (key === 'hamstringWalkout' ? p.ankles[0] : key === 'superman' || key === 'crunch' ? p.sides[0].shoulder : ['deadBug', 'legRaise', 'bicycleCrunch'].includes(key) ? p.ankles[1] : key === 'russianTwist' ? p.sides[0].grip : p.hips[0]) : p.sides[0].shoulder);
       const moved = part(r3.pose(0, {})).distanceTo(part(r3.pose(1, {})));
       // A shrug is a short lift: the shoulders rise about 5 cm.
       assert(moved > (/Shrug/.test(key) ? 0.04 : 0.1), `${key}: barely moves (${moved.toFixed(3)} m)`);
@@ -374,6 +376,52 @@ for (const depth of [0, 1]) {
     assert(s1.sides[0].wrist.y > s1.sides[0].shoulder.y, 'superman: arms lift overhead');
     assert(s0.hips[0].distanceTo(s1.hips[0]) < 0.01, 'superman: hips stay down');
     assert(s0.sides[0].wrist.z > s0.sides[0].shoulder.z + 0.3, 'superman: arms overhead');
+  }
+  // Batch 16, floor core. The crunch lifts the shoulders while the hips and
+  // feet stay down; the dead bug reaches one arm and the other side's leg;
+  // the leg raise swings straight legs from the ceiling to just off the
+  // floor; the bicycle crunch turns the chest toward the knee that comes
+  // in; the Russian twist turns the hands to each side in turn.
+  {
+    const cr = makeBody({ pose: 'crunch' });
+    const [c0, c1] = [cr.pose(0, {}), cr.pose(1, {})];
+    assert(c0.sides[0].shoulder.y < 0.16 && c1.sides[0].shoulder.y > c0.sides[0].shoulder.y + 0.2, 'crunch: shoulders curl up off the floor');
+    assert(c0.hips[0].distanceTo(c1.hips[0]) < 0.01, 'crunch: hips stay down');
+    for (const p of [c0, c1]) assert(p.sides[0].wrist.distanceTo(p.sides[0].shoulder) < 0.25, 'crunch: hands by the head');
+    const db = makeBody({ pose: 'deadBug' });
+    for (const stride of [0, 1]) {
+      const [lo, hi] = [db.pose(0, { stride }), db.pose(1, { stride })];
+      const [arm, leg] = stride ? [1, 0] : [0, 1];
+      assert(lo.knees[0].y > lo.hips[0].y + 0.35 && lo.sides[0].wrist.y > 0.55, 'dead bug: tabletop, arms up');
+      assert(hi.ankles[leg].y < 0.3 && hi.ankles[1 - leg].distanceTo(lo.ankles[1 - leg]) < 0.01, `dead bug: one leg reaches out (rep ${stride})`);
+      assert(hi.sides[arm].wrist.y < 0.35 && hi.sides[arm].wrist.z < hi.sides[arm].shoulder.z - 0.3, `dead bug: the other arm reaches past the head (rep ${stride})`);
+      assert(hi.sides[1 - arm].wrist.distanceTo(lo.sides[1 - arm].wrist) < 0.01, 'dead bug: the resting arm stays up');
+    }
+    const lr = makeBody({ pose: 'legRaise' });
+    const [up, low] = [lr.pose(0, {}), lr.pose(1, {})];
+    assert(up.ankles[0].y > 0.85 && low.ankles[0].y < 0.25 && low.ankles[0].y > 0.1, 'leg raise: from the ceiling to just off the floor');
+    assert(Math.abs(low.knees[0].distanceTo(low.hips[0]) + low.knees[0].distanceTo(low.ankles[0]) - low.hips[0].distanceTo(low.ankles[0])) < 0.01, 'leg raise: legs straight');
+    const bc = makeBody({ pose: 'bicycleCrunch' });
+    for (const stride of [0, 1]) {
+      const p = bc.pose(1, { stride });
+      const [tuck, out] = stride ? [1, 0] : [0, 1];
+      assert(p.knees[tuck].z < p.hips[tuck].z && p.ankles[out].z > p.hips[out].z + 0.6, `bicycle crunch: one knee in, one leg out (rep ${stride})`);
+      // The chest turns: the other side's shoulder comes up toward the bent
+      // knee, and its elbow closes in on it.
+      assert(p.sides[out].shoulder.y > p.sides[tuck].shoulder.y + 0.1, `bicycle crunch: the opposite shoulder turns up (rep ${stride})`);
+      const p0 = bc.pose(0, { stride });
+      assert(p.sides[out].elbow.distanceTo(p.knees[tuck]) < p0.sides[out].elbow.distanceTo(p0.knees[tuck]) - 0.15, `bicycle crunch: elbow and knee close in (rep ${stride})`);
+      assert(p.hips[0].distanceTo(p0.hips[0]) < 0.005, 'bicycle crunch: the hips stay put');
+    }
+    const rt = makeBody({ pose: 'russianTwist' });
+    for (const stride of [0, 1]) {
+      const [mid, turned] = [rt.pose(0, { stride }), rt.pose(1, { stride })];
+      const way = stride ? -1 : 1;
+      const x = p => (p.sides[0].grip.x + p.sides[1].grip.x) / 2;
+      assert(Math.abs(x(mid)) < 0.03 && x(turned) * way > 0.2, `russian twist: hands to the ${stride ? 'far' : 'near'} side`);
+      assert(turned.sides[0].grip.distanceTo(turned.sides[1].grip) < 0.2, 'russian twist: hands together');
+      assert(mid.ankles[0].distanceTo(turned.ankles[0]) < 0.01 && mid.hips[0].y > 0.1, 'russian twist: feet and seat stay put');
+    }
   }
   // Dips: hands stay on the bars while the shoulders drop; flys open wide.
   {

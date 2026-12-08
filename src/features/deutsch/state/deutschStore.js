@@ -10,7 +10,7 @@ import { nounsById } from "../data/nouns.js";
 import { saySoundById } from "../data/pronounce.js";
 
 export const STORAGE_KEY = "deutschfox-data-v1";
-export const SKILLS = ["nom", "akk", "dat", "gen", "gender", "adj", "rel", "prep", "verb", "sound", "phrase", "quiz", "order", "write", "listen", "speak", "read", "card"];
+export const SKILLS = ["nom", "akk", "dat", "gen", "gender", "adj", "rel", "prep", "verb", "sound", "prefix", "phrase", "quiz", "order", "write", "listen", "speak", "read", "card"];
 const MAX_DAYS = 400;
 const MAX_TOOLS = 300;
 const TOOL_ID = /^[a-z0-9:_-]{1,80}$/;

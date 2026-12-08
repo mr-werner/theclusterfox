@@ -12,7 +12,7 @@ export const CATALOGS = [
   { appId: "toolfox", what: "Every builder, calculator and reference table", load: loaders.toolfox },
   { appId: "bodyfox", what: "Every body part write-up", load: loaders.bodyfox },
   { appId: "leapfox", what: "Every jump drill and the sports and events it plans for", load: loaders.leapfox },
-  { appId: "deutschfox", what: "Every path unit with its questions, every noun by gender, the sound shifts, word-order sentences and reading texts", load: loaders.deutschfox },
+  { appId: "deutschfox", what: "Every path unit with its questions, every noun by gender, the sound shifts, the root verb families and prefixes, word-order sentences and reading texts", load: loaders.deutschfox },
   { appId: "readyfox", what: "Every job, its fitness test minimums and the official sources", load: loaders.readyfox },
 ];
 

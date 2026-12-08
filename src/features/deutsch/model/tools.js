@@ -25,7 +25,7 @@ export const GROUPS = [
   { id: "read", name: "Reading", blurb: "Short texts with questions" },
   { id: "verbs", name: "Verbs", blurb: "Present, past and perfect" },
   { id: "grammar", name: "Grammar", blurb: "Endings, pronouns, prepositions" },
-  { id: "words", name: "Words & phrases", blurb: "Gender, sounds, everyday phrases" },
+  { id: "words", name: "Words & phrases", blurb: "Gender, prefixes, sounds, everyday phrases" },
 ];
 
 // ── multiple-choice tools (run in the Quiz) ──────────────────────────
@@ -47,6 +47,7 @@ const GENERAL = [
   drillTool("verb-perf", "verbs", "Verbs: perfect", "haben or sein, and the participle", { kind: "verb", tenses: ["perf"] }, "A2"),
   drillTool("verb-prat", "verbs", "Verbs: simple past", "fuhr, nahm, brachte, wusste", { kind: "verb", tenses: ["prat"] }, "A2"),
   drillTool("gender", "words", "der, die or das?", "Gender sprint over the word list: every word once before any repeats, weak and starred words first.", { kind: "gender" }),
+  drillTool("prefix", "words", "Wurzeln: prefixes", "kommen → ankommen, bekommen, die Zukunft: what each prefix does", { kind: "prefix" }),
   drillTool("sound", "words", "Sound shifts", "Wasser = water, Pfeffer = pepper: guess from English", { kind: "sound" }),
 ];
 

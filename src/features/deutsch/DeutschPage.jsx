@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AudioLines, BookA, Blocks, CircleX, Cloud, CloudOff, HardDrive, Headphones, House, Languages, LayoutGrid, LoaderCircle, Route, Shapes, Volume2, VolumeX } from "lucide-react";
+import { AudioLines, BookA, Blocks, CircleX, Cloud, CloudOff, HardDrive, Headphones, House, Languages, LayoutGrid, LoaderCircle, Route, Shapes, Sprout, Volume2, VolumeX } from "lucide-react";
 
 import AppBar from "../../components/AppBar";
 import { useAuth } from "../../context/AuthContext";
@@ -19,6 +19,7 @@ import AudioTab from "./components/AudioTab";
 import ExercisesTab from "./components/ExercisesTab";
 import ThemesTab from "./components/ThemesTab";
 import MissedTab from "./components/MissedTab";
+import RootsTab from "./components/RootsTab";
 import { DeutschItems, DeutschPrefs } from "./state/exercise";
 import "./deutsch.css";
 import "./identity.css";
@@ -30,6 +31,7 @@ const TABS = [
   { id: "cases", name: "Fälle", en: "Cases", icon: Shapes },
   { id: "themen", name: "Themen", en: "Topics", icon: Blocks },
   { id: "words", name: "Wörter", en: "Words", icon: BookA },
+  { id: "wurzeln", name: "Wurzeln", en: "Roots & prefixes", icon: Sprout },
   { id: "sounds", name: "Laute", en: "Sounds", icon: AudioLines },
   { id: "fehler", name: "Fehler", en: "Missed questions", icon: CircleX },
   { id: "audio", name: "Audio", en: "Language Transfer", icon: Headphones },
@@ -69,7 +71,9 @@ export default function DeutschPage() {
   const unitId = params.get("unit");
   const toolId = params.get("tool");
   const themeId = params.get("theme");
-  const tab = TABS.some(t => t.id === requested) ? requested : unitId ? "path" : toolId ? "ueben" : themeId ? "themen" : "today";
+  const rootId = params.get("root");
+  const prefixId = params.get("prefix");
+  const tab = TABS.some(t => t.id === requested) ? requested : unitId ? "path" : toolId ? "ueben" : themeId ? "themen" : rootId || prefixId ? "wurzeln" : "today";
   const lvlParam = params.get("lvl");
   const exLevel = LEVELS.some(l => l.id === lvlParam) ? lvlParam : null;
   const progress = levelProgress(data);
@@ -100,10 +104,19 @@ export default function DeutschPage() {
   const openLevel = id => go({ tab: "path", level: id });
   const openTheme = ({ theme, group, view }) =>
     go({ tab: "themen", ...(theme ? { theme } : {}), ...(theme && group ? { group } : {}), ...(theme && view && view !== "words" ? { view } : {}) });
+  const openRoots = ({ root, prefix, view }) =>
+    go({ tab: "wurzeln", ...(root ? { root } : {}), ...(prefix ? { prefix } : {}), ...(view && view !== "families" ? { view } : {}) });
   const practice = (drill, title) => {
     setPreset({ drill, title, n: Date.now() });
     go({ tab: "cases" });
   };
+
+  // On a phone the tab row scrolls sideways: keep the open tab in view.
+  useEffect(() => {
+    const nav = document.querySelector(".df-tabs");
+    const on = nav?.querySelector('[aria-current="page"]');
+    if (nav && on && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
+  }, [tab]);
 
   const days = streak(data.days, today);
   const linked = unitId ? unitsById.get(unitId) : null;
@@ -176,6 +189,7 @@ export default function DeutschPage() {
           <ThemesTab data={data} store={store} today={today} themeId={themeId} groupId={params.get("group")} view={params.get("view")} onOpen={openTheme} onPractice={practice} />
         )}
         {tab === "words" && <WordsTab data={data} onPractice={practice} onTheme={id => openTheme({ theme: id })} />}
+        {tab === "wurzeln" && <RootsTab rootId={rootId} prefixId={prefixId} view={params.get("view")} onOpen={openRoots} onPractice={practice} />}
         {tab === "sounds" && <SoundsTab data={data} store={store} today={today} onPractice={practice} />}
         {tab === "fehler" && <MissedTab store={store} today={today} onTool={openTool} onUnit={openUnit} onTheme={id => openTheme({ theme: id, view: "karten" })} />}
         {tab === "audio" && <AudioTab data={data} today={today} markTrack={store.markTrack} goToTrack={store.goToTrack} />}

@@ -11,6 +11,7 @@
 import { nouns, nounsById, GENDER_NAME, LEVELS as NOUN_LEVELS } from "../data/nouns.js";
 import { verbs, PERSONS, verbsByInf } from "../data/verbs.js";
 import { SHIFTS } from "../data/sounds.js";
+import { ROOTS, prefixById, verbForms, nounForms } from "../data/prefixes.js";
 import { UNITS, unitsById, CHECK_LENGTH } from "../data/path.js";
 import {
   ADJ_ENDINGS, PREPOSITIONS, RELATIVE, caseById, contract, detById, determiner,
@@ -527,6 +528,99 @@ export function soundQuestion(cfg = {}, rng = Math.random) {
   };
 }
 
+// ── prefixes (Wurzeln) ───────────────────────────────────────────────
+// One item per prefixed verb or noun. A verb is asked four ways: what it
+// means, which prefix gives a meaning, how it splits in the present, and
+// its perfect. Wrong choices come from the same root, so the prefix is
+// the only thing that tells them apart.
+const PREFIX_WAYS = ["meaning", "pick", "split", "perfekt"];
+export function prefixQuestion(cfg = {}, rng = Math.random) {
+  const roots = cfg.roots ? ROOTS.filter(r => cfg.roots.includes(r.inf)) : ROOTS;
+  const open = roots.flatMap(root => [
+    ...root.verbs.map(v => ({ root, v, f: verbForms(root, v) })),
+    ...root.nouns.map(n => ({ root, n, f: nounForms(root, n) })),
+  ]).filter(x => isOn(cfg.off, x.f.id));
+  if (!open.length) return null;
+  const x = pick(open, rng);
+  const { root, f } = x;
+  const base = { key: "", item: f.id, kind: "prefix", skill: "prefix", say: f.say };
+  const allNouns = ROOTS.flatMap(r => r.nouns);
+
+  if (x.n) {
+    const others = root.nouns.length >= 4 ? root.nouns : allNouns;
+    const choices = shuffle(uniq([x.n.en, ...shuffle(others.filter(o => o.en !== x.n.en), rng).map(o => o.en)]).slice(0, 4), rng);
+    const pre = prefixById.get(x.n.p);
+    return {
+      ...base,
+      key: `prefix:${f.id}`,
+      prompt: f.label,
+      gloss: `${x.n.p}- (${pre?.means ?? ""}) + ${root.stem} (${root.stemEn})`,
+      choices,
+      answer: x.n.en,
+      why: `${f.label} = ${x.n.en}${x.n.lit ? `: literally "${x.n.lit}"` : ""}. From ${root.inf}.`,
+    };
+  }
+
+  const { v } = x;
+  const pre = prefixById.get(v.p);
+  const sepWord = f.sep ? "separable" : "inseparable";
+  const why = `${v.p}- is ${sepWord} here (${pre.means}): er ${f.er}, ${f.perfekt}.`;
+  const way = cfg.ways ? pick(cfg.ways, rng) : pick(PREFIX_WAYS, rng);
+  const family = root.verbs.filter(o => o !== v);
+  if (way === "meaning" || way === "pick") {
+    const picks = shuffle(family, rng).filter(o => o.en !== v.en).slice(0, 3);
+    if (way === "meaning") {
+      return {
+        ...base,
+        key: `prefix:${f.id}:meaning`,
+        prompt: f.say,
+        gloss: `${v.p}- (${pre.means}) + ${root.inf} (${root.en})`,
+        choices: shuffle([v.en, ...picks.map(o => o.en)], rng),
+        answer: v.en,
+        why: `${f.say} = ${v.en}${v.lit ? `: literally "${v.lit}"` : ""}. ${why}`,
+      };
+    }
+    const forms = picks.map(o => verbForms(root, o).say).filter(s => s !== f.say);
+    return {
+      ...base,
+      key: `prefix:${f.id}:pick`,
+      prompt: v.en,
+      gloss: `${root.inf} + which prefix?`,
+      choices: shuffle(uniq([f.say, ...forms]), rng),
+      answer: f.say,
+      why: `${v.en} = ${f.say}. ${why}`,
+    };
+  }
+  if (way === "split") {
+    const glued = `er ${f.lead}${root.er}`;
+    const split = `er ${root.er} … ${v.p}`;
+    return {
+      ...base,
+      key: `prefix:${f.id}:split`,
+      prompt: f.say,
+      gloss: "Present tense, er:",
+      choices: [glued, split],
+      answer: `er ${f.er}`,
+      why,
+      say: `er ${f.er.replace(" … ", " ")}`,
+    };
+  }
+  const bare = root.part.replace(/^ge/, "");
+  const aux = f.aux === "s" ? "ist" : "hat";
+  const other = f.aux === "s" ? "hat" : "ist";
+  const wrong = f.sep ? [`ge${f.lead}${bare}`, `${f.lead}${bare}`] : [`ge${f.lead}${bare}`, `${f.lead}${root.part}`];
+  return {
+    ...base,
+    key: `prefix:${f.id}:perfekt`,
+    prompt: f.say,
+    gloss: "Perfekt, er:",
+    choices: shuffle(uniq([f.perfekt, ...wrong.map(w => `${aux} ${w}`), `${other} ${f.part}`]), rng),
+    answer: f.perfekt,
+    why: `${f.sep ? `Separable, so ge- goes between ${v.p} and ${root.inf}` : `Inseparable, so no ge-`}: er ${f.perfekt}.`,
+    say: `er ${f.perfekt}`,
+  };
+}
+
 // ── path units ───────────────────────────────────────────────────────
 export function phraseQuestion(unit, rng, reverse = false, off = null) {
   const open = unit.phrases.map((p, i) => i).filter(i => isOn(off, `ph:${unit.id}:${i}`));
@@ -548,7 +642,7 @@ export function quizQuestion(unit, q, i, rng) {
   return { key: `quiz:${unit.id}:${i}`, item: `q:${unit.id}:${i}`, kind: "quiz", skill: "quiz", prompt, choices: shuffle(choices, rng), answer: choices[a], why };
 }
 
-export const GENERATORS = { case: caseQuestion, gender: genderQuestion, adj: adjQuestion, rel: relQuestion, prep: prepQuestion, pron: pronQuestion, verb: verbQuestion, sound: soundQuestion };
+export const GENERATORS = { case: caseQuestion, gender: genderQuestion, adj: adjQuestion, rel: relQuestion, prep: prepQuestion, pron: pronQuestion, verb: verbQuestion, sound: soundQuestion, prefix: prefixQuestion };
 
 /** A question from a drill config ({ kind, …options }). */
 export function drillQuestion(drill, rng = Math.random, words = {}) {

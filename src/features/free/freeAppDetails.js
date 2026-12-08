@@ -556,6 +556,11 @@ export const freeAppDetails = {
   "Yape": { limits: ["region"], note: "Free for people with a Peruvian phone number and bank account." },
   "PerúEduca": { note: "Free public platform from Peru's Ministry of Education; some tools need a free account." },
   "Aprendo en casa": { note: "Free public lessons from Peru's Ministry of Education." },
+  "Kan": { limits: ["region"], note: "Free public TV; some shows and live sports only play in Israel." },
+  "Kan Radio": { note: "Live public radio and podcasts, available worldwide." },
+  "National Library of Israel": { note: "Free public collections from the National Library of Israel." },
+  "Moovit": { limits: ["ads"], note: "Free with ads; a paid tier removes them." },
+  "Campus IL": { note: "Free public courses; certificates on some courses cost extra." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -952,4 +957,9 @@ export const freeAppCountries = {
   "Yape": "Peru",
   "PerúEduca": "Peru",
   "Aprendo en casa": "Peru",
+  "Kan": "Israel",
+  "Kan Radio": "Israel",
+  "National Library of Israel": "Israel",
+  "Moovit": "Israel",
+  "Campus IL": "Israel",
 };

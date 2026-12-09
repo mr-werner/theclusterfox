@@ -30,6 +30,41 @@ export function speak(text, rate = 0.95) {
   }
 }
 
+/** Reads text aloud and calls onEnd when it's done (or right away with no voice). Returns a stop function. */
+export function speakThen(text, onEnd, rate = 0.95) {
+  if (!canSpeak() || !text) {
+    const t = setTimeout(() => onEnd?.(), 400);
+    return () => clearTimeout(t);
+  }
+  let stopped = false;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "de-DE";
+    u.rate = rate;
+    const v = germanVoice();
+    if (v) u.voice = v;
+    u.onend = () => !stopped && onEnd?.();
+    u.onerror = () => !stopped && onEnd?.();
+    window.speechSynthesis.speak(u);
+  } catch {
+    setTimeout(() => onEnd?.(), 400);
+  }
+  return () => {
+    stopped = true;
+    window.speechSynthesis?.cancel();
+  };
+}
+
+/** Share of a sentence's words the recognizer heard (0–1). */
+export function heardShare(transcripts, sentence) {
+  const words = s => fold(s).replace(/[^\p{L}\d ]/gu, " ").split(/\s+/).filter(Boolean);
+  const target = words(sentence);
+  if (!target.length) return 0;
+  const heard = new Set(transcripts.flatMap(words));
+  return target.filter(w => heard.has(w)).length / target.length;
+}
+
 export function toIsoDay(date) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");

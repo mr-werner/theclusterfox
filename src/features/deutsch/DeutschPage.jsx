@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AudioLines, BookA, Blocks, CircleX, Cloud, CloudOff, HardDrive, Headphones, House, Languages, LayoutGrid, LoaderCircle, Route, Shapes, Sprout, Volume2, VolumeX } from "lucide-react";
+import { AudioLines, BookA, Blocks, CircleX, Cloud, CloudOff, Compass, HardDrive, Headphones, House, Languages, LayoutGrid, LoaderCircle, MessagesSquare, Route, Shapes, Sprout, SpellCheck, Tv, Volume2, VolumeX } from "lucide-react";
 
 import AppBar from "../../components/AppBar";
 import { useAuth } from "../../context/AuthContext";
@@ -20,17 +20,26 @@ import ExercisesTab from "./components/ExercisesTab";
 import ThemesTab from "./components/ThemesTab";
 import MissedTab from "./components/MissedTab";
 import RootsTab from "./components/RootsTab";
+import PlanTab from "./components/PlanTab";
+import ConversationsTab from "./components/ConversationsTab";
+import MediaTab from "./components/MediaTab";
+import EndingsTab from "./components/EndingsTab";
+import { planLevel } from "./model/plan";
 import { DeutschItems, DeutschPrefs } from "./state/exercise";
 import "./deutsch.css";
 import "./identity.css";
 
 const TABS = [
   { id: "today", name: "Heute", en: "Today", icon: House },
+  { id: "fahrplan", name: "Fahrplan", en: "Your plan and the road to fluency", icon: Compass },
   { id: "path", name: "Pfad", en: "Path", icon: Route },
+  { id: "gespraeche", name: "Gespräche", en: "Conversations by place", icon: MessagesSquare },
+  { id: "medien", name: "Medien", en: "YouTube, podcasts, news, shows, music, books", icon: Tv },
   { id: "ueben", name: "Üben", en: "All exercises", icon: LayoutGrid },
   { id: "cases", name: "Fälle", en: "Cases", icon: Shapes },
   { id: "themen", name: "Themen", en: "Topics", icon: Blocks },
   { id: "words", name: "Wörter", en: "Words", icon: BookA },
+  { id: "endungen", name: "Endungen", en: "Gender from the ending", icon: SpellCheck },
   { id: "wurzeln", name: "Wurzeln", en: "Roots & prefixes", icon: Sprout },
   { id: "sounds", name: "Laute", en: "Sounds", icon: AudioLines },
   { id: "fehler", name: "Fehler", en: "Missed questions", icon: CircleX },
@@ -73,7 +82,9 @@ export default function DeutschPage() {
   const themeId = params.get("theme");
   const rootId = params.get("root");
   const prefixId = params.get("prefix");
-  const tab = TABS.some(t => t.id === requested) ? requested : unitId ? "path" : toolId ? "ueben" : themeId ? "themen" : rootId || prefixId ? "wurzeln" : "today";
+  const convoId = params.get("convo");
+  const mediaId = params.get("media");
+  const tab = TABS.some(t => t.id === requested) ? requested : unitId ? "path" : toolId ? "ueben" : themeId ? "themen" : rootId || prefixId ? "wurzeln" : convoId ? "gespraeche" : mediaId ? "medien" : "today";
   const lvlParam = params.get("lvl");
   const exLevel = LEVELS.some(l => l.id === lvlParam) ? lvlParam : null;
   const progress = levelProgress(data);
@@ -106,9 +117,22 @@ export default function DeutschPage() {
     go({ tab: "themen", ...(theme ? { theme } : {}), ...(theme && group ? { group } : {}), ...(theme && view && view !== "words" ? { view } : {}) });
   const openRoots = ({ root, prefix, view }) =>
     go({ tab: "wurzeln", ...(root ? { root } : {}), ...(prefix ? { prefix } : {}), ...(view && view !== "families" ? { view } : {}) });
-  const practice = (drill, title) => {
-    setPreset({ drill, title, n: Date.now() });
+  const practice = (drill, title, tool) => {
+    setPreset({ drill, title, tool, n: Date.now() });
     go({ tab: "cases" });
+  };
+  const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v));
+  const openConvos = ({ convo, place, level: lvl }) => go(clean({ tab: "gespraeche", convo, place, level: lvl }));
+  const openMedia = ({ media, kind, level: lvl }) => go(clean({ tab: "medien", media, kind, level: lvl }));
+  // A step of the daily plan opens the right place.
+  const runStep = s => {
+    if (!s) return;
+    if (s.practice) practice(s.practice, s.title, s.tool);
+    else if (s.tool) openTool(s.tool, planLevel(data));
+    else if (s.convo) openConvos({ convo: s.convo });
+    else if (s.media) openMedia({ media: s.media, level: planLevel(data) });
+    else if (s.tab === "path" && s.unit) openUnit(s.unit);
+    else if (s.tab) go(clean({ tab: s.tab, section: s.section }));
   };
 
   // On a phone the tab row scrolls sideways: keep the open tab in view.
@@ -181,7 +205,15 @@ export default function DeutschPage() {
           ))}
         </nav>
 
-        {tab === "today" && <TodayTab data={data} today={today} onMissed={() => openTab("fehler")} onOpenUnit={openUnit} onOpenLevel={openLevel} onPractice={practice} onGo={openTab} onTool={openTool} />}
+        {tab === "today" && (
+          <TodayTab data={data} store={store} today={today} onStep={runStep} onMissed={() => openTab("fehler")} onOpenUnit={openUnit} onOpenLevel={openLevel} onPractice={practice} onGo={openTab} onTool={openTool} />
+        )}
+        {tab === "fahrplan" && <PlanTab data={data} store={store} today={today} section={params.get("section")} onStep={runStep} onMedia={id => openMedia({ media: id })} />}
+        {tab === "gespraeche" && <ConversationsTab data={data} store={store} today={today} convoId={convoId} placeId={params.get("place")} level={LEVELS.some(l => l.id === levelParam) ? levelParam : null} onOpen={openConvos} />}
+        {tab === "medien" && (
+          <MediaTab key={mediaId ?? "all"} data={data} store={store} today={today} level={levelParam === "all" || (mediaId && !levelParam) ? null : LEVELS.some(l => l.id === levelParam) ? levelParam : planLevel(data)} kind={params.get("kind")} focusId={mediaId} onOpen={openMedia} onGo={openTab} />
+        )}
+        {tab === "endungen" && <EndingsTab view={params.get("view")} onView={v => go({ tab: "endungen", ...(v === "long" ? { view: v } : {}) }, true)} onPractice={practice} />}
         {tab === "path" && <PathTab store={store} today={today} level={level} unitId={unitId} onOpenLevel={openLevel} onOpenUnit={openUnit} onMissed={() => openTab("fehler")} />}
         {tab === "ueben" && <ExercisesTab store={store} today={today} toolId={toolId} level={exLevel} onOpen={openTool} onLevel={setExLevel} />}
         {tab === "cases" && <PracticeTab key={preset?.n ?? "free"} store={store} today={today} preset={preset} onClearPreset={() => setPreset(null)} />}

@@ -189,7 +189,7 @@ export default function PracticeTab({ store, today, preset, onClearPreset }) {
         key={active.title + (active.n ?? "")}
         make={make}
         title={active.title}
-        onAnswer={(q, ok) => store.answer(q, ok, today)}
+        onAnswer={(q, ok) => store.answer(active.tool ? { ...q, tool: active.tool } : q, ok, today)}
         onExit={() => {
           setRunning(null);
           onClearPreset?.();

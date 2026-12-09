@@ -14,7 +14,7 @@ import { verbs, verbsByInf } from "../data/verbs.js";
 import { SHIFTS } from "../data/sounds.js";
 import { ROOTS, verbForms, nounForms } from "../data/prefixes.js";
 import { caseById, PREPOSITIONS } from "./grammar.js";
-import { REL_TEMPLATES, PRON_TEMPLATES, caseTemplates, genderPool } from "./drills.js";
+import { REL_TEMPLATES, PRON_TEMPLATES, caseTemplates, genderPool, endingPool } from "./drills.js";
 import { orderPool, textPool } from "./tools.js";
 import { ARTICLE, sayWord } from "./themes.js";
 
@@ -25,6 +25,7 @@ const caseName = id => caseById[id]?.name ?? id;
 const levelIndex = l => NOUN_LEVELS.indexOf(l);
 const PREP_GROUP = { akk: "Accusative", dat: "Dative", two: "Two-way", gen: "Genitive" };
 
+const ART = { m: "der", f: "die", n: "das" };
 const nounItem = n => ({ id: `w:${n.id}`, label: `${ARTICLE[n.gender] ?? ""} ${n.de}`.trim(), sub: n.en, level: n.level, group: "Words" });
 
 /** Items behind one drill config ({ kind, …options }). */
@@ -69,6 +70,13 @@ export function drillItems(drill) {
     }
     case "gender":
       return genderPool(cfg, { all: true }).map(nounItem);
+    case "ending":
+      return endingPool(cfg, { all: true }).map(x =>
+        x.type === "rule"
+          ? { id: x.id, label: `${x.rule.end} → ${ART[x.rule.gender]}`, sub: "the rule itself", level: x.rule.level, group: "Endings" }
+          : x.type === "head"
+            ? { id: x.id, label: `${ART[x.w.gender]} ${x.w.de}`, sub: `${x.w.en}${x.exception ? " · exception" : ""}`, group: `Long words: …${x.head.head.toLowerCase()}` }
+            : { id: x.id, label: `${ART[x.w.gender]} ${x.w.de}`, sub: `${x.w.en}${x.exception ? " · exception" : ""}`, level: x.rule.level, group: `Endings: ${x.rule.end}` });
     default:
       return [];
   }

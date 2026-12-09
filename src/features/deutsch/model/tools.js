@@ -47,6 +47,8 @@ const GENERAL = [
   drillTool("verb-perf", "verbs", "Verbs: perfect", "haben or sein, and the participle", { kind: "verb", tenses: ["perf"] }, "A2"),
   drillTool("verb-prat", "verbs", "Verbs: simple past", "fuhr, nahm, brachte, wusste", { kind: "verb", tenses: ["prat"] }, "A2"),
   drillTool("gender", "words", "der, die or das?", "Gender sprint over the word list: every word once before any repeats, weak and starred words first.", { kind: "gender" }),
+  drillTool("endings", "words", "Endungen: gender from the ending", "-ung → die, -chen → das, -ling → der, and the last word of long words: das Kranken·haus", { kind: "ending" }),
+  drillTool("endings-long", "words", "Long words: the last word decides", "Kühl·schrank, Halte·stelle, Flug·zeug: der, die or das?", { kind: "ending", set: "heads" }),
   drillTool("prefix", "words", "Wurzeln: prefixes", "kommen → ankommen, bekommen, die Zukunft: what each prefix does", { kind: "prefix" }),
   drillTool("sound", "words", "Sound shifts", "Wasser = water, Pfeffer = pepper: guess from English", { kind: "sound" }),
 ];

@@ -561,6 +561,12 @@ export const freeAppDetails = {
   "National Library of Israel": { note: "Free public collections from the National Library of Israel." },
   "Moovit": { limits: ["ads"], note: "Free with ads; a paid tier removes them." },
   "Campus IL": { note: "Free public courses; certificates on some courses cost extra." },
+  "Pakistan Television": { limits: ["region"], note: "Free public TV; some channels and sports only play in Pakistan." },
+  "Radio Pakistan": { note: "Live public radio, available worldwide." },
+  "Easypaisa": { limits: ["region"], note: "Free for people with a Pakistani phone number; some transfers have small fees." },
+  "Taleemabad": { note: "Free lessons; some school and teacher programs are paid." },
+  "Sabaq": { note: "Free lessons from a non-profit foundation." },
+  "Urdu Lughat": { note: "Free public dictionary from Pakistan's Urdu Dictionary Board." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -962,4 +968,10 @@ export const freeAppCountries = {
   "National Library of Israel": "Israel",
   "Moovit": "Israel",
   "Campus IL": "Israel",
+  "Pakistan Television": "Pakistan",
+  "Radio Pakistan": "Pakistan",
+  "Easypaisa": "Pakistan",
+  "Taleemabad": "Pakistan",
+  "Sabaq": "Pakistan",
+  "Urdu Lughat": "Pakistan",
 };

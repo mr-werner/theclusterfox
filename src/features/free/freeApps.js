@@ -467,6 +467,7 @@ const categories = [
       { name: "2M", alt: "Netflix", url: "https://www.2m.ma/", mark: "2M", color: "#e30613", description: "Moroccan public channel 2M, with live TV, series and news online." },
       { name: "TV Perú", alt: "Netflix", url: "https://www.tvperu.gob.pe/", mark: "TP", color: "#d91023", description: "Peru's public broadcaster, with live channels, news and cultural programs online." },
       { name: "Kan", alt: "Netflix", url: "https://www.kan.org.il/", mark: "KN", color: "#0038b8", description: "Israel's public broadcaster, with free series, documentaries, news and live channels." },
+      { name: "Pakistan Television", alt: "Netflix", url: "https://ptv.com.pk/", mark: "PT", color: "#01411c", description: "PTV, Pakistan's public broadcaster, with live channels, dramas and news online." },
     ],
   },
   {
@@ -579,6 +580,7 @@ const categories = [
       { name: "KBC Radio", alt: "SiriusXM", url: "https://www.kbc.co.ke/radio", mark: "KB", color: "#b5121b", description: "Kenya's public radio, including Radio Taifa and the English Service, live online." },
       { name: "Radio Nacional del Perú", alt: "Spotify", url: "https://www.radionacional.gob.pe/", mark: "RN", color: "#d91023", description: "Peru's public radio station, streaming live news, music and culture." },
       { name: "Kan Radio", alt: "Spotify", url: "https://www.kan.org.il/radio/", mark: "KR", color: "#0038b8", description: "Israel's public radio stations and podcasts, including Kan Bet, Kan 88 and Kan Gimel." },
+      { name: "Radio Pakistan", alt: "Spotify", url: "https://www.radio.gov.pk/", mark: "RP", color: "#01411c", description: "Pakistan's public radio, streaming live news, music and regional stations." },
     ],
   },
   {
@@ -656,6 +658,7 @@ const categories = [
       { name: "monobank", alt: "bank accounts with fees", url: "https://www.monobank.ua/", mark: "mo", color: "#1a1a1a", description: "Ukrainian app-only bank with a free account, card and instant transfers." },
       { name: "InstaPay", alt: "bank accounts with fees", url: "https://www.instapay.eg/", mark: "IP", color: "#4b2a85", description: "Egypt's national instant payment app for free transfers between bank accounts." },
       { name: "Yape", alt: "bank transfers with fees", url: "https://www.yape.com.pe/", mark: "YA", color: "#742284", description: "Peru's most popular payment app, for free instant transfers to friends and shops." },
+      { name: "Easypaisa", alt: "bank transfers with fees", url: "https://easypaisa.com.pk/", mark: "EP", color: "#3cb54a", description: "Pakistan's popular mobile wallet for free money transfers, bill payments and shopping." },
     ],
   },
   {
@@ -850,6 +853,8 @@ const categories = [
       { name: "PerúEduca", alt: "paid tutoring", url: "https://www.perueduca.pe/", mark: "PE", color: "#d91023", description: "Peru's free national education platform, with lessons and resources for students and teachers." },
       { name: "Aprendo en casa", alt: "paid tutoring", url: "https://www.gob.pe/aprendoencasa", mark: "AC", color: "#d91023", description: "Peru's free school lessons by grade, from the Ministry of Education." },
       { name: "Campus IL", alt: "Coursera", url: "https://campus.gov.il/", mark: "CI", color: "#0038b8", description: "Israel's national digital learning platform, with free online courses from universities and colleges." },
+      { name: "Taleemabad", alt: "paid tutoring", url: "https://taleemabad.com/", mark: "TA", color: "#2f80ed", description: "Free animated lessons for young learners, made in Pakistan and aligned with its national curriculum." },
+      { name: "Sabaq", alt: "Khan Academy", url: "https://www.sabaq.pk/", mark: "SB", color: "#0f8a5f", description: "Thousands of free video lessons in Urdu and English for school subjects in Pakistan." },
     ],
   },
   {
@@ -896,6 +901,7 @@ const categories = [
       { name: "Royal Institute Dictionary", alt: "paid dictionaries", url: "https://dictionary.orst.go.th/", mark: "รา", color: "#a6192e", description: "Thailand's official Thai dictionary from the Office of the Royal Society." },
       { name: "Goroh", alt: "paid dictionaries", url: "https://goroh.pp.ua/", mark: "Го", color: "#0057b7", description: "Free Ukrainian dictionary with meanings, word forms, synonyms and stress marks." },
       { name: "KBBI", alt: "paid dictionaries", url: "https://kbbi.kemdikbud.go.id/", mark: "KB", color: "#c8102e", description: "The official Indonesian dictionary from the national Language Development Agency." },
+      { name: "Urdu Lughat", alt: "paid dictionaries", url: "https://udb.gov.pk/", mark: "UL", color: "#01411c", description: "The Urdu Dictionary Board's free online edition of its 22-volume historical Urdu dictionary." },
     ],
   },
 ];

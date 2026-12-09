@@ -172,6 +172,11 @@ export async function deutschfox() {
     import("../../deutsch/data/reading.js"),
     import("../../deutsch/data/prefixes.js"),
   ]);
+  const [en, cv, md] = await Promise.all([
+    import("../../deutsch/data/endings.js"),
+    import("../../deutsch/data/conversations.js"),
+    import("../../deutsch/data/media.js"),
+  ]);
   const art = { m: "der", f: "die", n: "das", pl: "die" };
   const units = UNITS.map(u => ({
     id: u.id,
@@ -217,6 +222,40 @@ export async function deutschfox() {
     href: `/deutsch?tab=wurzeln&root=${encodeURIComponent(r.inf)}`,
   }));
   const prefixes = (pf.PREFIXES ?? []).map(p => ({ id: p.id, title: `${p.id}-`, meta: `${pf.PREFIX_TYPES[p.type]?.name} · ${p.means}`, text: p.tip }));
+  const endings = (en.suffixes ?? []).map(r => ({
+    id: r.id,
+    title: `${r.end} → ${art[r.gender]}`,
+    meta: `${r.level} · ${en.HOW[r.how]?.label} · ${r.words.length} examples · ${r.except.length} exceptions`,
+    text: r.tip,
+    list: [...r.words.map(w => `${art[w.gender]} ${w.de}: ${w.en}`), ...r.except.map(w => `Exception: ${art[w.gender]} ${w.de} (${w.why})`)],
+    href: "/deutsch?tab=endungen",
+  }));
+  const headsList = (en.heads ?? []).map(h => ({
+    id: h.id,
+    title: `…${h.head.toLowerCase()} → ${art[h.gender]}`,
+    meta: `${h.en} · ${h.words.length + h.except.length} compounds`,
+    list: [...h.words, ...h.except].map(w => `${art[w.gender]} ${w.de}: ${w.en}${w.why ? ` (exception: ${w.why})` : ""}`),
+    href: "/deutsch?tab=endungen&view=long",
+  }));
+  const placeName = new Map((cv.PLACES ?? []).map(p => [p.id, `Conversations: ${p.name} (${p.en})`]));
+  const convos = (cv.CONVERSATIONS ?? []).map(c => ({
+    id: c.id,
+    title: c.title,
+    meta: `${c.level} · ${c.roles.a[0]} and ${c.roles.b[0]} · ${c.lines.length} lines`,
+    list: [...c.lines.map(([r, de, english]) => `${c.roles[r][0]}: ${de} (${english})`), ...(c.tips ?? []).map(t => `Tip: ${t}`)],
+    group: c.place,
+    href: `/deutsch?tab=gespraeche&convo=${encodeURIComponent(c.id)}`,
+  }));
+  const kindName = new Map((md.KINDS ?? []).map(k => [k.id, `Media: ${k.name}`]));
+  const media = (md.MEDIA ?? []).map(m => ({
+    id: m.id,
+    title: m.title,
+    meta: [m.by, m.levels[0] === m.levels[1] ? m.levels[0] : `${m.levels[0]}–${m.levels[1]}`, m.free === false ? "costs money" : "free", m.embed?.yt ? "plays in app" : m.embed?.audio ? "live radio" : null].filter(Boolean).join(" · "),
+    text: m.blurb,
+    list: [m.url, m.href, ...(m.songs ?? []).map(([a, t]) => `${t} by ${a}`)].filter(Boolean),
+    group: m.kind,
+    href: `/deutsch?tab=medien&media=${encodeURIComponent(m.id)}`,
+  }));
   const levelName = new Map(LEVELS.map(l => [l.id, `${l.id} path units`]));
   const genderName = { m: "der nouns", f: "die nouns", n: "das nouns", pl: "Plural-only nouns" };
   return {
@@ -228,6 +267,10 @@ export async function deutschfox() {
       { title: "Prefixes", items: prefixes },
       { title: "Word-order sentences", items: sentences },
       { title: "Reading texts", items: texts },
+      { title: "Endungen: gender from the ending", items: endings },
+      { title: "Long words: the last word decides", items: headsList },
+      ...groupBy(convos, i => i.group, k => placeName.get(k) ?? k),
+      ...groupBy(media, i => i.group, k => kindName.get(k) ?? k),
     ],
   };
 }

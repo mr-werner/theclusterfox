@@ -13,6 +13,7 @@ import { verbs, PERSONS, verbsByInf } from "../data/verbs.js";
 import { SHIFTS } from "../data/sounds.js";
 import { ROOTS, prefixById, verbForms, nounForms } from "../data/prefixes.js";
 import { UNITS, unitsById, CHECK_LENGTH } from "../data/path.js";
+import { suffixes, heads, splitCompound, ARTICLE as END_ARTICLE, HOW } from "../data/endings.js";
 import {
   ADJ_ENDINGS, PREPOSITIONS, RELATIVE, caseById, contract, detById, determiner,
   determinerChoices, genderClue, nounForm, slotOf, SLOT_NAME,
@@ -621,6 +622,69 @@ export function prefixQuestion(cfg = {}, rng = Math.random) {
   };
 }
 
+// ── Endungen: gender from the ending ─────────────────────────────────
+// Items: e:<rule>:<word> for a suffix word, e:<rule> for "-ung is…?",
+// k:<head>:<word> for a compound. Exceptions come up about a quarter of
+// the time, so they stick too.
+const GENDER_WORD = { m: "der (masculine)", f: "die (feminine)", n: "das (neuter)" };
+
+export function endingPool(cfg = {}, { all = false } = {}) {
+  const set = cfg.set ?? "all";
+  const rules = suffixes.filter(r => (!cfg.rules || cfg.rules.includes(r.id)) && (!cfg.maxLevel || levelIndex(r.level) <= levelIndex(cfg.maxLevel)));
+  const hs = heads.filter(h => !cfg.heads || cfg.heads.includes(h.id));
+  const out = [];
+  if (set !== "heads" && !cfg.heads) {
+    for (const r of rules) {
+      out.push({ id: `e:${r.id}`, type: "rule", rule: r });
+      for (const w of r.words) out.push({ id: `e:${r.id}:${w.de}`, type: "word", rule: r, w, exception: false });
+      for (const w of r.except) out.push({ id: `e:${r.id}:${w.de}`, type: "word", rule: r, w, exception: true });
+    }
+  }
+  if (set !== "suffixes" && !cfg.rules) {
+    for (const h of hs) {
+      for (const w of h.words) out.push({ id: `k:${h.id}:${w.de}`, type: "head", head: h, w, exception: false });
+      for (const w of h.except) out.push({ id: `k:${h.id}:${w.de}`, type: "head", head: h, w, exception: true });
+    }
+  }
+  return all ? out : out.filter(x => isOn(cfg.off, x.id));
+}
+
+export function endingQuestion(cfg = {}, rng = Math.random) {
+  const pool = endingPool(cfg);
+  if (!pool.length) return null;
+  const odd = pool.filter(x => x.exception);
+  const plain = pool.filter(x => !x.exception);
+  const x = odd.length && (!plain.length || rng() < 0.25) ? pick(odd, rng) : pick(plain, rng);
+  const base = { key: `ending:${x.id}`, item: x.id, kind: "ending", skill: "gender", choices: ["der", "die", "das"] };
+  if (x.type === "rule") {
+    const r = x.rule;
+    const ex = r.words.slice(0, 2).map(w => `${END_ARTICLE[r.gender]} ${w.de}`).join(", ");
+    return {
+      ...base,
+      prompt: `Nouns ending in ${r.end} are…`,
+      gloss: "der, die or das?",
+      choices: ["der", "die", "das"],
+      answer: END_ARTICLE[r.gender],
+      why: `${r.end} → ${GENDER_WORD[r.gender]}, ${HOW[r.how].label}: ${ex}.${r.except.length ? ` Watch: ${r.except.slice(0, 2).map(w => `${END_ARTICLE[w.gender]} ${w.de}`).join(", ")}.` : ""}`,
+      say: ex,
+    };
+  }
+  const art = END_ARTICLE[x.w.gender];
+  if (x.type === "head") {
+    const h = x.head;
+    const [front, back] = splitCompound(x.w.de, h.head);
+    const why = x.exception
+      ? `${art} ${x.w.de}: an exception. ${x.w.why}.`
+      : `${front}·${back}: the last word decides, and it's ${END_ARTICLE[h.gender]} ${h.head} (${h.en}). So ${art} ${x.w.de}.`;
+    return { ...base, prompt: x.w.de, gloss: x.w.en, answer: art, why, say: `${art} ${x.w.de}` };
+  }
+  const r = x.rule;
+  const why = x.exception
+    ? `${art} ${x.w.de}: an exception to ${r.end} → ${END_ARTICLE[r.gender]}. ${x.w.why}.`
+    : `${r.end} → ${END_ARTICLE[r.gender]} (${HOW[r.how].label}). ${art} ${x.w.de}.`;
+  return { ...base, prompt: x.w.de, gloss: x.w.en, answer: art, why, say: `${art} ${x.w.de}` };
+}
+
 // ── path units ───────────────────────────────────────────────────────
 export function phraseQuestion(unit, rng, reverse = false, off = null) {
   const open = unit.phrases.map((p, i) => i).filter(i => isOn(off, `ph:${unit.id}:${i}`));
@@ -642,7 +706,7 @@ export function quizQuestion(unit, q, i, rng) {
   return { key: `quiz:${unit.id}:${i}`, item: `q:${unit.id}:${i}`, kind: "quiz", skill: "quiz", prompt, choices: shuffle(choices, rng), answer: choices[a], why };
 }
 
-export const GENERATORS = { case: caseQuestion, gender: genderQuestion, adj: adjQuestion, rel: relQuestion, prep: prepQuestion, pron: pronQuestion, verb: verbQuestion, sound: soundQuestion, prefix: prefixQuestion };
+export const GENERATORS = { case: caseQuestion, gender: genderQuestion, adj: adjQuestion, rel: relQuestion, prep: prepQuestion, pron: pronQuestion, verb: verbQuestion, sound: soundQuestion, prefix: prefixQuestion, ending: endingQuestion };
 
 /** A question from a drill config ({ kind, …options }). */
 export function drillQuestion(drill, rng = Math.random, words = {}) {

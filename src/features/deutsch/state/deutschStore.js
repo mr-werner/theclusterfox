@@ -8,6 +8,7 @@ import { LT_TRACKS } from "../data/languageTransfer.js";
 import { unitsById } from "../data/path.js";
 import { nounsById } from "../data/nouns.js";
 import { saySoundById } from "../data/pronounce.js";
+import { mediaById } from "../data/media.js";
 
 export const STORAGE_KEY = "deutschfox-data-v1";
 export const SKILLS = ["nom", "akk", "dat", "gen", "gender", "adj", "rel", "prep", "verb", "sound", "prefix", "phrase", "quiz", "order", "write", "listen", "speak", "read", "card"];
@@ -18,6 +19,10 @@ const MAX_OFF = 5000;
 const MAX_MISSED = 150;
 /** Right answers in a row that take a question off the missed list. */
 export const CLEAR_AFTER = 2;
+const MAX_PLAN_DAYS = 120;
+const PLAN_STEP = /^[a-z]{2,12}$/;
+const MAX_TALK = 600;
+const PLAN_LEVELS = ["A1", "A2", "B1", "B2", "C1"];
 const isKey = v => typeof v === "string" && v.length > 0 && v.length <= 200 && [...v].every(c => c.charCodeAt(0) >= 32);
 
 export function emptyData() {
@@ -33,7 +38,10 @@ export function emptyData() {
     missed: {},
     star: {},
     said: {},
-    prefs: { goal: 30, speak: true, rapid: false },
+    plan: {},
+    talks: {},
+    fav: {},
+    prefs: { goal: 30, speak: true, rapid: false, minutes: 30, level: null },
     updatedAt: null,
   };
 }
@@ -112,6 +120,31 @@ export function normalizeData(raw) {
     }
   }
 
+  // Daily plan steps ticked off, by day.
+  const plan = {};
+  if (isObject(raw.plan)) {
+    const keys = Object.keys(raw.plan).filter(isDay).sort().slice(-MAX_PLAN_DAYS);
+    for (const k of keys) {
+      if (!isObject(raw.plan[k])) continue;
+      const steps = Object.keys(raw.plan[k]).filter(id => PLAN_STEP.test(id)).slice(0, 12);
+      if (steps.length) plan[k] = Object.fromEntries(steps.map(id => [id, 1]));
+    }
+  }
+
+  // Minutes of real conversation, by day.
+  const talks = {};
+  if (isObject(raw.talks)) {
+    const keys = Object.keys(raw.talks).filter(isDay).sort().slice(-MAX_DAYS);
+    for (const k of keys) {
+      const m = count(raw.talks[k]);
+      if (m > 0) talks[k] = Math.min(MAX_TALK, m);
+    }
+  }
+
+  // Media saved as favorites.
+  const fav = {};
+  if (isObject(raw.fav)) for (const [id, d] of Object.entries(raw.fav)) if (mediaById.has(id) && isDay(d)) fav[id] = d;
+
   const prefs = isObject(raw.prefs) ? raw.prefs : {};
   return {
     ...base,
@@ -125,10 +158,15 @@ export function normalizeData(raw) {
     missed,
     star,
     said,
+    plan,
+    talks,
+    fav,
     prefs: {
       goal: [10, 20, 30, 50, 80].includes(prefs.goal) ? prefs.goal : 30,
       speak: prefs.speak !== false,
       rapid: prefs.rapid === true,
+      minutes: [15, 30, 60].includes(prefs.minutes) ? prefs.minutes : 30,
+      level: PLAN_LEVELS.includes(prefs.level) ? prefs.level : null,
     },
     updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : null,
   };
@@ -218,6 +256,37 @@ export function setSaid(data, id, mastered, today) {
   if (mastered) said[id] = today;
   else delete said[id];
   return { ...data, said };
+}
+
+/** Tick a step of a day's plan off, or back on. */
+export function setPlanStep(data, day, id, done) {
+  if (!isDay(day) || !PLAN_STEP.test(id)) return data;
+  const steps = { ...(data.plan?.[day] ?? {}) };
+  if (done) steps[id] = 1;
+  else delete steps[id];
+  const plan = { ...data.plan };
+  if (Object.keys(steps).length) plan[day] = steps;
+  else delete plan[day];
+  return { ...data, plan };
+}
+
+/** Add minutes of real conversation to a day (negative takes them off). */
+export function logTalk(data, day, minutes) {
+  if (!isDay(day) || !Number.isFinite(minutes)) return data;
+  const next = Math.max(0, Math.min(MAX_TALK, (data.talks?.[day] ?? 0) + Math.round(minutes)));
+  const talks = { ...data.talks };
+  if (next) talks[day] = next;
+  else delete talks[day];
+  return { ...data, talks };
+}
+
+/** Save a media item as a favorite, or take it off. */
+export function setFav(data, id, on, today) {
+  if (!mediaById.has(id)) return data;
+  const fav = { ...data.fav };
+  if (on) fav[id] = today;
+  else delete fav[id];
+  return { ...data, fav };
 }
 
 /** Take questions off the missed list (no keys: all of them). */

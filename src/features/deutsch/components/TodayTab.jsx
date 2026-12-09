@@ -4,6 +4,7 @@ import { CASES } from "../model/grammar";
 import { accuracy, streak } from "../state/deutschStore";
 import { currentLevel, levelProgress, ltDoneCount, nextUnit } from "../model/progress";
 import { LT_TRACKS } from "../data/languageTransfer";
+import TodayPlan from "./TodayPlan";
 
 function greeting() {
   const h = new Date().getHours();
@@ -55,7 +56,7 @@ function lastDays(days, today, n = 21) {
   return out;
 }
 
-export default function TodayTab({ data, today, onOpenUnit, onOpenLevel, onPractice, onGo, onTool, onMissed }) {
+export default function TodayTab({ data, store, today, onStep, onOpenUnit, onOpenLevel, onPractice, onGo, onTool, onMissed }) {
   const missedCount = Object.keys(data.missed ?? {}).length;
   const starred = Object.keys(data.star ?? {});
   const progress = levelProgress(data);
@@ -71,6 +72,8 @@ export default function TodayTab({ data, today, onOpenUnit, onOpenLevel, onPract
 
   return (
     <div className="df-today">
+      <TodayPlan data={data} store={store} today={today} onStep={onStep} onFahrplan={() => onGo("fahrplan")} />
+
       <section className="df-grid-3">
         <article className="df-card df-next">
           <p className="df-eyebrow">
@@ -126,6 +129,7 @@ export default function TodayTab({ data, today, onOpenUnit, onOpenLevel, onPract
         </article>
       </section>
 
+      <h2 className="df-more-head">More practice, any time</h2>
       <section className="df-quick">
         {missedCount > 0 && (
           <button type="button" className="df-quick-btn is-missed" onClick={onMissed}>

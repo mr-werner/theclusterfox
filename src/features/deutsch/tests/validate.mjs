@@ -26,6 +26,14 @@ import { ROOTS, PREFIXES, PREFIX_TYPES, prefixById, rootByInf, verbForms, nounFo
 import { unitPractice, newCycle, genderQuestion, genderPool } from "../model/drills.js";
 import { TOOLS, GROUPS, LEVEL_IDS, quizMaker, toolCovers, orderPool, textPool, conjItem, numberItem, dealer } from "../model/tools.js";
 
+import { suffixes, heads, HOW } from "../data/endings.js";
+import { CONVERSATIONS, PLACES } from "../data/conversations.js";
+import { MEDIA, KINDS as MEDIA_KINDS, fitsLevel } from "../data/media.js";
+import { dailyPlan, planHistory, stageProgress, WEEK, MINUTES, convoTool, endingOfWeek } from "../model/plan.js";
+import { setPlanStep, logTalk, setFav } from "../state/deutschStore.js";
+import { endingPool } from "../model/drills.js";
+import { heardShare } from "../model/speech.js";
+
 let passed = 0;
 const test = (name, fn) => {
   fn();
@@ -618,6 +626,187 @@ test("prefix drill: questions are answerable, items match the item list, off ite
   const off = Object.fromEntries(kommen.slice(1).map(id => [id, true]));
   for (let i = 0; i < 20; i++) assert.equal(drillQuestion({ kind: "prefix", roots: ["kommen"], off }, rng).item, kommen[0]);
   assert.ok(TOOLS.some(t => t.id === "prefix"));
+});
+
+test("endings: every example fits its rule, exceptions don't, and the noun list agrees", () => {
+  const ids = new Set();
+  const G = { m: "m", f: "f", n: "n" };
+  for (const r of suffixes) {
+    assert.ok(!ids.has(r.id), `duplicate rule ${r.id}`);
+    ids.add(r.id);
+    assert.ok(HOW[r.how], `${r.id}: how`);
+    assert.ok(G[r.gender], `${r.id}: gender`);
+    assert.ok(PATH_LEVELS.some(l => l.id === r.level), `${r.id}: level`);
+    assert.ok(r.words.length >= 6, `${r.id}: at least six examples`);
+    const seen = new Set();
+    for (const w of [...r.words, ...r.except]) {
+      assert.ok(w.de && w.en, `${r.id}: ${w.de} has German and English`);
+      assert.ok(!seen.has(w.de), `${r.id}: ${w.de} listed twice`);
+      seen.add(w.de);
+      const noun = byId(w.de);
+      if (noun && noun.gender !== "pl") assert.equal(noun.gender, w.gender, `${w.de}: endings and the noun list disagree`);
+    }
+    for (const w of r.words) {
+      assert.ok(r.match.test(w.de), `${r.id}: ${w.de} doesn't end in ${r.end}`);
+      assert.equal(w.gender, r.gender, `${r.id}: ${w.de}`);
+    }
+    for (const w of r.except) {
+      assert.notEqual(w.gender, r.gender, `${r.id}: exception ${w.de} has the rule's gender`);
+      assert.ok(w.why, `${r.id}: ${w.de} says why`);
+    }
+  }
+  const headIds = new Set();
+  for (const h of heads) {
+    assert.ok(!headIds.has(h.id), `duplicate head ${h.id}`);
+    headIds.add(h.id);
+    for (const w of [...h.words, ...h.except]) {
+      assert.ok(w.de.toLowerCase().endsWith(h.head.toLowerCase()), `${w.de} ends in ${h.head}`);
+      assert.ok(w.de.length > h.head.length, `${w.de} is a compound`);
+      const noun = byId(w.de);
+      if (noun && noun.gender !== "pl") assert.equal(noun.gender, w.gender, `${w.de}: heads and the noun list disagree`);
+    }
+    for (const w of h.words) assert.equal(w.gender, h.gender, `${w.de} takes ${h.head}'s gender`);
+    for (const w of h.except) assert.notEqual(w.gender, h.gender, `${w.de} is listed as an exception`);
+    const noun = byId(h.head);
+    if (noun && noun.gender !== "pl") assert.equal(noun.gender, h.gender, `${h.head}: head gender matches the noun list`);
+  }
+  assert.ok(suffixes.length >= 30 && heads.length >= 40);
+});
+
+test("endings drill: answerable, listed, filters and off switches work", () => {
+  const rng = seeded(21);
+  const items = new Set(drillItems({ kind: "ending" }).map(i => i.id));
+  assert.equal(items.size, endingPool({}, { all: true }).length);
+  for (let i = 0; i < 800; i++) {
+    const q = drillQuestion({ kind: "ending" }, rng);
+    assert.ok(q.choices.includes(q.answer), q.key);
+    assert.ok(items.has(q.item), `${q.item} is listed`);
+    assert.ok(q.why.length > 10, q.key);
+  }
+  for (let i = 0; i < 50; i++) assert.ok(drillQuestion({ kind: "ending", rules: ["ung"] }, rng).item.startsWith("e:ung"));
+  for (let i = 0; i < 50; i++) assert.ok(drillQuestion({ kind: "ending", set: "heads" }, rng).item.startsWith("k:"));
+  for (let i = 0; i < 50; i++) assert.ok(drillQuestion({ kind: "ending", heads: ["haus"] }, rng).item.startsWith("k:haus:"));
+  const ung = drillItems({ kind: "ending", rules: ["ung"] }).map(i => i.id);
+  const off = Object.fromEntries(ung.slice(1).map(id => [id, "2026-01-01"]));
+  for (let i = 0; i < 20; i++) assert.equal(drillQuestion({ kind: "ending", rules: ["ung"], off }, rng).item, ung[0]);
+  assert.equal(drillQuestion({ kind: "ending", maxLevel: "A1", set: "suffixes" }, rng).kind, "ending");
+  assert.ok(TOOLS.some(t => t.id === "endings") && TOOLS.some(t => t.id === "endings-long"));
+});
+
+test("conversations: every place has some, roles alternate sensibly, lines are complete", () => {
+  const ids = new Set();
+  const places = new Set(PLACES.map(p => p.id));
+  for (const c of CONVERSATIONS) {
+    assert.ok(!ids.has(c.id), `duplicate conversation ${c.id}`);
+    ids.add(c.id);
+    assert.ok(places.has(c.place), `${c.id}: place`);
+    assert.ok(["A1", "A2", "B1", "B2", "C1"].includes(c.level), `${c.id}: level`);
+    assert.ok(c.roles.a?.length === 2 && c.roles.b?.length === 2, `${c.id}: roles`);
+    assert.ok(c.lines.length >= 7, `${c.id}: at least seven lines`);
+    for (const [r, de, en] of c.lines) {
+      assert.ok(r === "a" || r === "b", `${c.id}: role ${r}`);
+      assert.ok(de?.trim() && en?.trim(), `${c.id}: ${de}`);
+      assert.ok(/[.!?…:]$/.test(de.trim()), `${c.id}: "${de}" ends with punctuation`);
+    }
+    for (const r of ["a", "b"]) assert.ok(c.lines.filter(l => l[0] === r).length >= 3, `${c.id}: ${r} has at least three lines`);
+    assert.ok(convoTool(c.id).length <= 80 && /^[a-z0-9:_-]+$/.test(convoTool(c.id)), `${c.id}: id works as a tool id`);
+  }
+  for (const p of PLACES) assert.ok(CONVERSATIONS.some(c => c.place === p.id), `${p.id} has a conversation`);
+  assert.ok(CONVERSATIONS.length >= 30);
+});
+
+test("media: ids, kinds, levels and links are sound", () => {
+  const ids = new Set();
+  const kinds = new Set(MEDIA_KINDS.map(k => k.id));
+  const L = ["A1", "A2", "B1", "B2", "C1"];
+  for (const m of MEDIA) {
+    assert.ok(!ids.has(m.id), `duplicate media ${m.id}`);
+    ids.add(m.id);
+    assert.ok(kinds.has(m.kind), `${m.id}: kind`);
+    assert.ok(L.indexOf(m.levels[0]) >= 0 && L.indexOf(m.levels[0]) <= L.indexOf(m.levels[1]), `${m.id}: levels`);
+    assert.ok(m.url || m.href || m.app || m.songs, `${m.id}: has somewhere to go`);
+    if (m.url) assert.ok(m.url.startsWith("https://"), `${m.id}: https`);
+    if (m.href) assert.ok(m.href.startsWith("/"), `${m.id}: in-site link`);
+    if (m.embed?.yt) assert.ok(/^(PL|UU)[\w-]{10,}$/.test(m.embed.yt), `${m.id}: playlist id`);
+    if (m.embed?.audio) assert.ok(m.embed.audio.startsWith("https://"), `${m.id}: stream`);
+    assert.ok(m.blurb, `${m.id}: blurb`);
+  }
+  for (const l of L) assert.ok(MEDIA.filter(m => fitsLevel(m, l) && m.watch).length >= 6, `${l}: enough to listen to`);
+  for (const k of kinds) assert.ok(MEDIA.some(m => m.kind === k), `${k} has items`);
+});
+
+test("daily plan: every weekday, length and level gives valid, openable steps", () => {
+  const toolIds = new Set(TOOLS.map(t => t.id));
+  const days = ["2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12"];
+  const datas = [emptyData(), normalizeData({ ...emptyData(), missed: Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => [`k${i}`, { n: 1, ok: 0, d: "2026-12-01", q: {} }])) })];
+  for (const base of datas) {
+    for (const minutes of MINUTES) {
+      for (const level of [null, "A1", "B1", "C1"]) {
+        const data = { ...base, prefs: { ...base.prefs, minutes, level } };
+        for (const day of days) {
+          const plan = dailyPlan(data, day);
+          assert.ok(plan.steps.length >= 3, `${day} ${minutes}: at least three steps`);
+          assert.equal(new Set(plan.steps.map(s => s.id)).size, plan.steps.length, "step ids unique");
+          for (const s of plan.steps) {
+            assert.ok(/^[a-z]{2,12}$/.test(s.id), s.id);
+            assert.ok(s.title && s.minutes > 0, s.id);
+            const g = s.go;
+            if (g.tool && !g.practice) assert.ok(toolIds.has(g.tool), `${g.tool} is a tool`);
+            if (g.convo) assert.ok(CONVERSATIONS.some(c => c.id === g.convo), g.convo);
+            if (g.media) assert.ok(MEDIA.some(m => m.id === g.media), g.media);
+            if (g.unit) assert.ok(UNITS.some(u => u.id === g.unit), g.unit);
+            if (g.practice) assert.ok(drillQuestion(g.practice, seeded(1)), "practice drill makes questions");
+            assert.ok(g.tool || g.convo || g.media || g.tab || g.practice, `${s.id} opens something`);
+          }
+          if (minutes >= 30) assert.ok(plan.steps.some(s => s.kind === "speak"), "every day of 30+ minutes has speaking");
+        }
+      }
+    }
+  }
+  assert.equal(WEEK.length, 7);
+  assert.ok(endingOfWeek("A1", "2026-12-09"));
+});
+
+test("daily plan: progress is remembered and counted", () => {
+  let d = emptyData();
+  d = setPlanStep(d, "2026-12-09", "speak", true);
+  d = setPlanStep(d, "2026-12-09", "listen", true);
+  d = setPlanStep(d, "2026-12-09", "listen", false);
+  d = setPlanStep(d, "2026-12-09", "Bad Id!", true);
+  assert.deepEqual(d.plan, { "2026-12-09": { speak: 1 } });
+  d = logTalk(d, "2026-12-09", 30);
+  d = logTalk(d, "2026-12-09", -15);
+  assert.equal(d.talks["2026-12-09"], 15);
+  d = setFav(d, "tandem", true, "2026-12-09");
+  d = setFav(d, "nope", true, "2026-12-09");
+  assert.deepEqual(Object.keys(d.fav), ["tandem"]);
+  const back = normalizeData(JSON.parse(JSON.stringify({ ...d, prefs: { ...d.prefs, minutes: 60, level: "B1" } })));
+  assert.deepEqual(back.plan, d.plan);
+  assert.deepEqual(back.talks, d.talks);
+  assert.deepEqual(back.fav, d.fav);
+  assert.equal(back.prefs.minutes, 60);
+  assert.equal(back.prefs.level, "B1");
+  assert.equal(normalizeData({ prefs: { minutes: 45, level: "Z9" } }).prefs.minutes, 30);
+  assert.equal(normalizeData({ prefs: { level: "Z9" } }).prefs.level, null);
+  const hist = planHistory(d, "2026-12-09", 7);
+  assert.equal(hist.length, 7);
+  assert.equal(hist[6].done, 1);
+  assert.equal(hist[6].talk, 15);
+  // A finished conversation ticks the speaking step by itself.
+  const plan = dailyPlan(d, "2026-12-08");
+  const speakStep = plan.steps.find(s => s.id === "speak" && s.go.convo);
+  if (speakStep) {
+    const after = recordAnswer(d, { skill: "speak", kind: "convo", tool: convoTool(speakStep.go.convo) }, true, "2026-12-08");
+    assert.ok(dailyPlan(after, "2026-12-08").steps.find(s => s.id === "speak").done);
+  }
+  for (const s of stageProgress(d)) assert.ok(s.share >= 0 && s.share <= 1, s.level);
+  assert.ok(stageProgress(logTalk(d, "2026-12-09", 600)).find(s => s.level === "A2").parts.find(p => p.id === "talk").have >= 2);
+});
+
+test("speech: share of a line heard", () => {
+  assert.equal(heardShare(["guten morgen vier brötchen bitte"], "Guten Morgen! Vier Brötchen, bitte."), 1);
+  assert.equal(heardShare(["guten morgen"], "Guten Morgen! Vier Brötchen, bitte."), 0.4);
+  assert.equal(heardShare([], "Hallo"), 0);
 });
 
 console.log(`DeutschFuchs: ${passed} checks passed.`);

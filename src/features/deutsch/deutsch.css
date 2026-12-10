@@ -1594,3 +1594,9 @@
   .df-convo-first { white-space: normal; }
 }
 .df-week li.is-future { opacity: 0.55; }
+.df-convo-start { margin-top: 12px; }
+.df-plan-more { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--df-line); }
+.df-plan-more h3 { font-size: 1.1rem; margin-bottom: 4px; }
+.df-plan-more > .df-muted { margin: 0 0 10px; }
+.df-plan-check.is-extra { cursor: default; border-style: dashed; }
+.df-plan-step.is-extra.is-done .df-plan-check { background: var(--df-ok); border-color: var(--df-ok); color: #06291c; border-style: solid; }

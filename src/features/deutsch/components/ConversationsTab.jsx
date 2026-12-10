@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft, Beer, BedDouble, Briefcase, Check, Coffee, Croissant, Dumbbell, Eye, House, Landmark, Lightbulb, Mail, MapPin, Mic, PartyPopper, Phone, Pill, Play,
+  ArrowLeft, ArrowRight, Beer, BedDouble, Briefcase, Check, Coffee, Croissant, Dumbbell, Eye, House, Landmark, Lightbulb, Mail, MapPin, Mic, PartyPopper, Phone, Pill, Play,
   RotateCcw, Scissors, Shirt, ShoppingCart, Square, Stethoscope, TrainFront, UtensilsCrossed, Volume2, X,
 } from "lucide-react";
 
@@ -164,12 +164,12 @@ function Conversation({ convo, data, store, today, onBack }) {
   );
 }
 
-function Bubble({ convo, line, me, showEn, rate, playing, children }) {
+function Bubble({ convo, line, me, showEn, rate, playing, onSay, children }) {
   const [role, de, en] = line;
   return (
     <li className={`df-bubble ${role === me ? "is-me" : ""} ${playing ? "is-playing" : ""}`}>
       <small className="df-bubble-who" lang="de">{convo.roles[role][0]}</small>
-      <button type="button" className="df-bubble-text" onClick={() => speak(de, rate)} title="Listen" lang="de">
+      <button type="button" className="df-bubble-text" onClick={() => (onSay ? onSay() : speak(de, rate))} title="Listen" lang="de">
         {de} <Volume2 size={14} aria-hidden="true" />
       </button>
       {showEn && <small className="df-bubble-en">{en}</small>}
@@ -182,6 +182,7 @@ function ReadThrough({ convo, me, showEn, rate }) {
   const [at, setAt] = useState(-1);
   const stop = useRef(null);
   useEffect(() => () => stop.current?.(), []);
+  // Called from the tap itself, so phones allow the sound.
   const playFrom = i => {
     stop.current?.();
     if (i >= convo.lines.length) {
@@ -207,11 +208,23 @@ function ReadThrough({ convo, me, showEn, rate }) {
             <Square size={14} aria-hidden="true" /> Stop
           </button>
         )}
-        <small className="df-muted">Tip: play it, then shadow it: pause after each line and say it with the same rhythm.</small>
+        <small className="df-muted">Tap any line to hear it. Then shadow it: pause after each line and say it with the same rhythm.</small>
       </div>
       <ol className="df-bubbles">
         {convo.lines.map((line, i) => (
-          <Bubble key={i} convo={convo} line={line} me={me} showEn={showEn} rate={rate} playing={i === at} />
+          <Bubble
+            key={i}
+            convo={convo}
+            line={line}
+            me={me}
+            showEn={showEn}
+            rate={rate}
+            playing={i === at}
+            onSay={() => {
+              halt();
+              speak(line[1], rate);
+            }}
+          />
         ))}
       </ol>
     </section>
@@ -219,12 +232,14 @@ function ReadThrough({ convo, me, showEn, rate }) {
 }
 
 function RolePlay({ convo, me, other, showEn, rate, onAnswer }) {
+  const [started, setStarted] = useState(false);
   const [i, setI] = useState(0);
   const [results, setResults] = useState({});
   const [revealed, setRevealed] = useState(false);
   const [hint, setHint] = useState(false);
   const [heard, setHeard] = useState(null);
   const [listening, setListening] = useState(false);
+  const [talking, setTalking] = useState(false);
   const stopSpeak = useRef(null);
   const stopListen = useRef(null);
   const endRef = useRef(null);
@@ -238,34 +253,53 @@ function RolePlay({ convo, me, other, showEn, rate, onAnswer }) {
     stopListen.current?.();
   }, []);
 
-  // The other person's lines play by themselves, then move on.
   useEffect(() => {
-    if (done || mine) return undefined;
-    stopSpeak.current = speakThen(line[1], () => setI(n => n + 1), rate);
-    return () => stopSpeak.current?.();
-  }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (started) endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [i, revealed, started]);
 
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [i, revealed]);
+  // Moves to line n. The other person's lines are spoken straight away,
+  // from the tap that got us here (phones only play sound started by a
+  // tap), and move on by themselves when the voice finishes.
+  const goTo = n => {
+    stopSpeak.current?.();
+    setI(n);
+    setRevealed(false);
+    setHint(false);
+    setHeard(null);
+    const next = lines[n];
+    if (!next || next[0] === me) {
+      setTalking(false);
+      return;
+    }
+    setTalking(true);
+    stopSpeak.current = speakThen(next[1], () => goTo(n + 1), rate);
+  };
+  const start = () => {
+    setStarted(true);
+    setResults({});
+    goTo(0);
+  };
+  const say = text => {
+    stopSpeak.current?.();
+    setTalking(false);
+    speak(text, rate);
+  };
 
   const grade = ok => {
     onAnswer(ok);
     setResults(r => ({ ...r, [i]: ok }));
-    setRevealed(false);
-    setHint(false);
-    setHeard(null);
-    setI(n => n + 1);
+    goTo(i + 1);
   };
   const reveal = () => {
     setRevealed(true);
-    speak(line[1], rate);
+    say(line[1]);
   };
   const record = () => {
     if (listening) {
       stopListen.current?.();
       return;
     }
+    stopSpeak.current?.();
     setHeard(null);
     setListening(true);
     let last = [];
@@ -281,13 +315,6 @@ function RolePlay({ convo, me, other, showEn, rate, onAnswer }) {
       onError: () => setListening(false),
     });
   };
-  const restart = () => {
-    stopSpeak.current?.();
-    setResults({});
-    setRevealed(false);
-    setHeard(null);
-    setI(0);
-  };
 
   const mineCount = lines.filter(l => l[0] === me).length;
   const right = Object.values(results).filter(Boolean).length;
@@ -296,73 +323,81 @@ function RolePlay({ convo, me, other, showEn, rate, onAnswer }) {
   return (
     <section className="df-card">
       <p className="df-muted">
-        You're <b lang="de">{convo.roles[me][0]}</b> ({convo.roles[me][1]}). The app plays <span lang="de">{convo.roles[other][0]}</span>. When it's your turn, say your line out loud, then check it.
+        You're <b lang="de">{convo.roles[me][0]}</b> ({convo.roles[me][1]}). The app plays <span lang="de">{convo.roles[other][0]}</span>. When it's your turn, say your line out loud, then check it. Tap any line to hear it again.
       </p>
-      <ol className="df-bubbles">
-        {lines.slice(0, Math.min(i, lines.length)).map((l, k) => (
-          <Bubble key={k} convo={convo} line={l} me={me} showEn={showEn} rate={rate}>
-            {l[0] === me && results[k] !== undefined && (
-              <small className={`df-bubble-mark ${results[k] ? "is-ok" : "is-miss"}`}>{results[k] ? <Check size={12} /> : <X size={12} />}</small>
-            )}
-          </Bubble>
-        ))}
-        {!done && !mine && (
-          <li className="df-bubble is-playing">
-            <small className="df-bubble-who" lang="de">{convo.roles[line[0]][0]}</small>
-            <span className="df-bubble-text" lang="de">{line[1]}</span>
-            {showEn && <small className="df-bubble-en">{line[2]}</small>}
-          </li>
-        )}
-        {!done && mine && (
-          <li className="df-bubble is-me is-turn">
-            <small className="df-bubble-who">Your turn: say this in German</small>
-            <span className="df-bubble-prompt">{line[2]}</span>
-            {hint && !revealed && <span className="df-bubble-hint" lang="de">{firstWords}</span>}
-            {heard && (
-              <small className="df-bubble-heard">
-                Heard: “{heard.text}” {heard.share > 0 && `· ${Math.round(heard.share * 100)}% of the words`}
-              </small>
-            )}
-            {revealed && (
-              <button type="button" className="df-bubble-text" onClick={() => speak(line[1], rate)} lang="de">
-                {line[1]} <Volume2 size={14} aria-hidden="true" />
-              </button>
-            )}
-            <div className="df-row df-turn-actions">
-              {canListen() && (
-                <button type="button" className={`df-btn ${listening ? "is-recording" : "is-primary"}`} onClick={record}>
-                  <Mic size={16} aria-hidden="true" /> {listening ? "Stop" : heard ? "Say it again" : "Say it"}
+      {!started ? (
+        <button type="button" className="df-btn is-primary df-convo-start" onClick={start}>
+          <Play size={16} aria-hidden="true" /> Start the conversation
+        </button>
+      ) : (
+        <ol className="df-bubbles">
+          {lines.slice(0, Math.min(i, lines.length)).map((l, k) => (
+            <Bubble key={k} convo={convo} line={l} me={me} showEn={showEn} rate={rate} onSay={() => say(l[1])}>
+              {l[0] === me && results[k] !== undefined && (
+                <small className={`df-bubble-mark ${results[k] ? "is-ok" : "is-miss"}`}>{results[k] ? <Check size={12} /> : <X size={12} />}</small>
+              )}
+            </Bubble>
+          ))}
+          {!done && !mine && (
+            <Bubble convo={convo} line={line} me={me} showEn={showEn} rate={rate} playing={talking} onSay={() => goTo(i)}>
+              <div className="df-row df-turn-actions">
+                <button type="button" className="df-btn is-small is-ghost" onClick={() => goTo(i + 1)}>
+                  Next <ArrowRight size={14} aria-hidden="true" />
+                </button>
+              </div>
+            </Bubble>
+          )}
+          {!done && mine && (
+            <li className="df-bubble is-me is-turn">
+              <small className="df-bubble-who">Your turn: say this in German</small>
+              <span className="df-bubble-prompt">{line[2]}</span>
+              {hint && !revealed && <span className="df-bubble-hint" lang="de">{firstWords}</span>}
+              {heard && (
+                <small className="df-bubble-heard">
+                  Heard: “{heard.text}” {heard.share > 0 && `· ${Math.round(heard.share * 100)}% of the words`}
+                </small>
+              )}
+              {revealed && (
+                <button type="button" className="df-bubble-text" onClick={() => say(line[1])} lang="de">
+                  {line[1]} <Volume2 size={14} aria-hidden="true" />
                 </button>
               )}
-              {!revealed && !hint && (
-                <button type="button" className="df-btn is-ghost" onClick={() => setHint(true)}>
-                  Hint
-                </button>
-              )}
-              {!revealed ? (
-                <button type="button" className="df-btn" onClick={reveal}>
-                  <Eye size={16} aria-hidden="true" /> Show the German
-                </button>
-              ) : (
-                <>
-                  <button type="button" className="df-btn is-ok" onClick={() => grade(true)}>
-                    <Check size={16} aria-hidden="true" /> I said it
+              <div className="df-row df-turn-actions">
+                {canListen() && (
+                  <button type="button" className={`df-btn ${listening ? "is-recording" : "is-primary"}`} onClick={record}>
+                    <Mic size={16} aria-hidden="true" /> {listening ? "Stop" : heard ? "Say it again" : "Say it"}
                   </button>
-                  <button type="button" className="df-btn is-ghost" onClick={() => grade(false)}>
-                    <X size={16} aria-hidden="true" /> Not yet
+                )}
+                {!revealed && !hint && (
+                  <button type="button" className="df-btn is-ghost" onClick={() => setHint(true)}>
+                    Hint
                   </button>
-                </>
-              )}
-            </div>
-          </li>
-        )}
-      </ol>
+                )}
+                {!revealed ? (
+                  <button type="button" className="df-btn" onClick={reveal}>
+                    <Eye size={16} aria-hidden="true" /> Show the German
+                  </button>
+                ) : (
+                  <>
+                    <button type="button" className="df-btn is-ok" onClick={() => grade(true)}>
+                      <Check size={16} aria-hidden="true" /> I said it
+                    </button>
+                    <button type="button" className="df-btn is-ghost" onClick={() => grade(false)}>
+                      <X size={16} aria-hidden="true" /> Not yet
+                    </button>
+                  </>
+                )}
+              </div>
+            </li>
+          )}
+        </ol>
+      )}
       <div ref={endRef} />
-      {done && (
+      {started && done && (
         <div className="df-convo-done-box">
           <h3>Geschafft! {right} of {mineCount} lines on your own.</h3>
           <p className="df-muted">{right === mineCount ? "Try it at normal speed without the English next, or switch roles." : "Play it again: the second run is where it sticks."}</p>
-          <button type="button" className="df-btn is-primary" onClick={restart}>
+          <button type="button" className="df-btn is-primary" onClick={start}>
             <RotateCcw size={16} aria-hidden="true" /> Again
           </button>
         </div>

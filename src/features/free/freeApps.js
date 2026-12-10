@@ -468,6 +468,7 @@ const categories = [
       { name: "TV Perú", alt: "Netflix", url: "https://www.tvperu.gob.pe/", mark: "TP", color: "#d91023", description: "Peru's public broadcaster, with live channels, news and cultural programs online." },
       { name: "Kan", alt: "Netflix", url: "https://www.kan.org.il/", mark: "KN", color: "#0038b8", description: "Israel's public broadcaster, with free series, documentaries, news and live channels." },
       { name: "Pakistan Television", alt: "Netflix", url: "https://ptv.com.pk/", mark: "PT", color: "#01411c", description: "PTV, Pakistan's public broadcaster, with live channels, dramas and news online." },
+      { name: "BTV", alt: "Netflix", url: "https://www.btv.gov.bd/", mark: "BT", color: "#006a4e", description: "Bangladesh Television, the public broadcaster, with live channels, news and dramas." },
     ],
   },
   {
@@ -581,6 +582,7 @@ const categories = [
       { name: "Radio Nacional del Perú", alt: "Spotify", url: "https://www.radionacional.gob.pe/", mark: "RN", color: "#d91023", description: "Peru's public radio station, streaming live news, music and culture." },
       { name: "Kan Radio", alt: "Spotify", url: "https://www.kan.org.il/radio/", mark: "KR", color: "#0038b8", description: "Israel's public radio stations and podcasts, including Kan Bet, Kan 88 and Kan Gimel." },
       { name: "Radio Pakistan", alt: "Spotify", url: "https://www.radio.gov.pk/", mark: "RP", color: "#01411c", description: "Pakistan's public radio, streaming live news, music and regional stations." },
+      { name: "Bangladesh Betar", alt: "Spotify", url: "https://betar.gov.bd/", mark: "BB", color: "#006a4e", description: "Bangladesh's public radio, streaming live news, music and regional stations." },
     ],
   },
   {
@@ -659,6 +661,7 @@ const categories = [
       { name: "InstaPay", alt: "bank accounts with fees", url: "https://www.instapay.eg/", mark: "IP", color: "#4b2a85", description: "Egypt's national instant payment app for free transfers between bank accounts." },
       { name: "Yape", alt: "bank transfers with fees", url: "https://www.yape.com.pe/", mark: "YA", color: "#742284", description: "Peru's most popular payment app, for free instant transfers to friends and shops." },
       { name: "Easypaisa", alt: "bank transfers with fees", url: "https://easypaisa.com.pk/", mark: "EP", color: "#3cb54a", description: "Pakistan's popular mobile wallet for free money transfers, bill payments and shopping." },
+      { name: "bKash", alt: "bank transfers with fees", url: "https://www.bkash.com/", mark: "bK", color: "#e2136e", description: "Bangladesh's most widely used mobile wallet for sending money, paying bills and shopping." },
     ],
   },
   {
@@ -855,6 +858,8 @@ const categories = [
       { name: "Campus IL", alt: "Coursera", url: "https://campus.gov.il/", mark: "CI", color: "#0038b8", description: "Israel's national digital learning platform, with free online courses from universities and colleges." },
       { name: "Taleemabad", alt: "paid tutoring", url: "https://taleemabad.com/", mark: "TA", color: "#2f80ed", description: "Free animated lessons for young learners, made in Pakistan and aligned with its national curriculum." },
       { name: "Sabaq", alt: "Khan Academy", url: "https://www.sabaq.pk/", mark: "SB", color: "#0f8a5f", description: "Thousands of free video lessons in Urdu and English for school subjects in Pakistan." },
+      { name: "Muktopaath", alt: "Coursera", url: "https://muktopaath.gov.bd/", mark: "MP", color: "#006a4e", description: "Bangladesh's free government e-learning platform, with skills and professional courses in Bangla." },
+      { name: "10 Minute School", alt: "paid tutoring", url: "https://10minuteschool.com/", mark: "10", color: "#e6262d", description: "Bangladesh's largest online school, with free video lessons for school subjects and skills." },
     ],
   },
   {

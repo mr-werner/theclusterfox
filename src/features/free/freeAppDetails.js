@@ -567,6 +567,11 @@ export const freeAppDetails = {
   "Taleemabad": { note: "Free lessons; some school and teacher programs are paid." },
   "Sabaq": { note: "Free lessons from a non-profit foundation." },
   "Urdu Lughat": { note: "Free public dictionary from Pakistan's Urdu Dictionary Board." },
+  "BTV": { note: "Free public TV livestreams and programs." },
+  "Bangladesh Betar": { note: "Live public radio, available worldwide." },
+  "bKash": { limits: ["region"], note: "Free to send to other bKash users with a Bangladeshi phone number; cash-out has fees." },
+  "Muktopaath": { note: "Free public courses from Bangladesh's a2i programme, with free certificates." },
+  "10 Minute School": { limits: ["freeTier"], note: "Many free lessons; full courses and live classes are paid." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -974,4 +979,9 @@ export const freeAppCountries = {
   "Taleemabad": "Pakistan",
   "Sabaq": "Pakistan",
   "Urdu Lughat": "Pakistan",
+  "BTV": "Bangladesh",
+  "Bangladesh Betar": "Bangladesh",
+  "bKash": "Bangladesh",
+  "Muktopaath": "Bangladesh",
+  "10 Minute School": "Bangladesh",
 };

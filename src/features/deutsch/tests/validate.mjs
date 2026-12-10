@@ -29,7 +29,7 @@ import { TOOLS, GROUPS, LEVEL_IDS, quizMaker, toolCovers, orderPool, textPool, c
 import { suffixes, heads, HOW } from "../data/endings.js";
 import { CONVERSATIONS, PLACES } from "../data/conversations.js";
 import { MEDIA, KINDS as MEDIA_KINDS, fitsLevel } from "../data/media.js";
-import { dailyPlan, planHistory, stageProgress, WEEK, MINUTES, convoTool, endingOfWeek } from "../model/plan.js";
+import { extraSteps, dailyPlan, planHistory, stageProgress, WEEK, MINUTES, convoTool, endingOfWeek } from "../model/plan.js";
 import { setPlanStep, logTalk, setFav } from "../state/deutschStore.js";
 import { endingPool } from "../model/drills.js";
 import { heardShare } from "../model/speech.js";
@@ -801,6 +801,34 @@ test("daily plan: progress is remembered and counted", () => {
   }
   for (const s of stageProgress(d)) assert.ok(s.share >= 0 && s.share <= 1, s.level);
   assert.ok(stageProgress(logTalk(d, "2026-12-09", 600)).find(s => s.level === "A2").parts.find(p => p.id === "talk").have >= 2);
+});
+
+test("keep going: more steps beyond the plan, all openable and not repeating the plan", () => {
+  const toolIds = new Set(TOOLS.map(t => t.id));
+  for (const day of ["2026-12-07", "2026-12-09", "2026-12-12"]) {
+    for (const level of [null, "A2", "B2"]) {
+      const data = { ...emptyData(), prefs: { ...emptyData().prefs, level } };
+      const plan = dailyPlan(data, day);
+      const extra = extraSteps(data, day, { plan });
+      assert.ok(extra.length >= 4, `${day} ${level}: enough extra steps`);
+      assert.equal(new Set(extra.map(s => s.id)).size, extra.length);
+      const planTargets = new Set(plan.steps.map(s => s.go.unit ?? s.go.convo ?? s.go.media).filter(Boolean));
+      for (const s of extra) {
+        const g = s.go;
+        const target = g.unit ?? g.convo ?? g.media;
+        if (target) assert.ok(!planTargets.has(target), `${target} is already in the plan`);
+        if (g.tool && !g.practice) assert.ok(toolIds.has(g.tool), g.tool);
+        if (g.unit) assert.ok(UNITS.some(u => u.id === g.unit));
+        if (g.practice) assert.ok(drillQuestion(g.practice, seeded(2)));
+      }
+      assert.ok(extra.some(s => s.go.unit), "the next unit is always on offer");
+    }
+  }
+  // Passing a unit moves the offer on.
+  const d0 = emptyData();
+  const first = extraSteps(d0, "2026-12-09").find(s => s.go.unit).go.unit;
+  const d1 = recordUnit(d0, first, 10, 10, "2026-12-09", 8);
+  assert.notEqual(extraSteps(d1, "2026-12-09").find(s => s.go.unit).go.unit, first);
 });
 
 test("speech: share of a line heard", () => {

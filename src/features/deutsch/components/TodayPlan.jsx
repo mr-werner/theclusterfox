@@ -1,7 +1,7 @@
-import { useEffect } from "react";
-import { RotateCcw, ArrowRight, BookOpenText, Check, CircleX, Ear, Headphones, MessagesSquare, Mic, PenLine, Shapes, Sparkles, Tv, Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Plus, RotateCcw, ArrowRight, BookOpenText, Check, CircleX, Ear, Headphones, MessagesSquare, Mic, PenLine, Shapes, Sparkles, Tv, Users } from "lucide-react";
 
-import { MINUTES, dailyPlan } from "../model/plan";
+import { MINUTES, dailyPlan, extraSteps } from "../model/plan";
 
 const ICONS = { review: RotateCcw, fix: CircleX, learn: BookOpenText, speak: MessagesSquare, talk: Users, words: Shapes, input: Ear, media: Tv, listen: Headphones, lt: Headphones, write: PenLine, say: Mic };
 
@@ -20,6 +20,9 @@ export default function TodayPlan({ data, store, today, onStep, onFahrplan }) {
   }, [autoKey, today]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const next = plan.steps.find(s => !s.done);
+  const extra = extraSteps(data, today, { plan, level: plan.level });
+  const [more, setMore] = useState(false);
+  const showMore = more || done === total;
 
   return (
     <section className="df-card df-plan" aria-labelledby="df-plan-title">
@@ -82,6 +85,38 @@ export default function TodayPlan({ data, store, today, onStep, onFahrplan }) {
         })}
       </ol>
       <p className="df-muted df-plan-foot">Steps tick themselves when the app sees you finish them. Tick the rest yourself.</p>
+
+      <div className="df-plan-more">
+        {showMore ? (
+          <>
+            <h3>{done === total ? "Want more? Keep going at your own pace" : "Keep going at your own pace"}</h3>
+            <p className="df-muted">Go as fast as you like: the next units on your path, more conversations and more to listen to. Passing a unit check moves your path (and tomorrow's plan) forward.</p>
+            <ol className="df-plan-steps">
+              {extra.map(s => {
+                const Icon = ICONS[s.kind] ?? Sparkles;
+                return (
+                  <li key={s.id} className={`df-plan-step is-extra ${s.done ? "is-done" : ""}`}>
+                    <span className="df-plan-check is-extra" aria-hidden="true">{s.done ? <Check size={16} /> : <Plus size={14} />}</span>
+                    <span className="df-plan-icon"><Icon size={18} aria-hidden="true" /></span>
+                    <span className="df-plan-body">
+                      <b>{s.title}</b>
+                      <small>{s.detail}</small>
+                    </span>
+                    <span className="df-plan-min">{s.minutes} min</span>
+                    <button type="button" className="df-btn is-small" onClick={() => onStep(s.go)}>
+                      {s.done ? "Again" : "Start"} <ArrowRight size={14} aria-hidden="true" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </>
+        ) : (
+          <button type="button" className="df-link" onClick={() => setMore(true)}>
+            <Plus size={14} aria-hidden="true" /> Want to go faster? Show more to do today
+          </button>
+        )}
+      </div>
     </section>
   );
 }

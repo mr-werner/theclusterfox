@@ -16,7 +16,7 @@
 import { CONVERSATIONS } from "../data/conversations.js";
 import { MEDIA, fitsLevel } from "../data/media.js";
 import { suffixes } from "../data/endings.js";
-import { LEVELS } from "../data/path.js";
+import { LEVELS, UNITS } from "../data/path.js";
 import { levelProgress, currentLevel, nextUnit } from "./progress.js";
 
 export const convoTool = id => `convo:${id}`;
@@ -147,6 +147,51 @@ export function dailyPlan(data, today, opts = {}) {
   const marks = data.plan?.[today] ?? {};
   return { level, minutes, day, steps: steps.map(s => ({ ...s, done: Boolean(s.auto || marks[s.id]) })) };
 }
+
+/**
+ * More to do after today's plan, for going at your own pace: the next
+ * units on the path, more conversations, another thing to listen to and
+ * the next ending. Same step shape as dailyPlan (ids start with "x").
+ */
+export function extraSteps(data, today, opts = {}) {
+  const level = opts.level ?? planLevel(data);
+  const plan = opts.plan ?? dailyPlan(data, today, { level });
+  const inPlan = new Set(plan.steps.map(s => s.go.unit ?? s.go.convo ?? s.go.media).filter(Boolean));
+  const n = dayNumber(today);
+  const out = [];
+
+  const planUnit = plan.steps.some(s => s.go.unit);
+  const units = UNITS.filter(u => !data.units[u.id]?.passed && !inPlan.has(u.id)).slice(0, 2);
+  units.forEach((u, i) => {
+    const touched = data.units[u.id]?.last === today || toolToday(data, `unit:${u.id}`, today);
+    out.push({ id: `xunit${i}`, kind: "learn", title: `${i === 0 ? (planUnit ? "After that" : "Next unit") : "Then"}: ${u.title}`, detail: `${u.level} · ${u.goal}`, minutes: 15, go: { tab: "path", unit: u.id }, done: touched });
+  });
+
+  const convos = convosFor(level);
+  const fresh = convos.filter(c => !inPlan.has(c.id) && (!data.tools?.[convoTool(c.id)] || data.tools[convoTool(c.id)].d === today));
+  const pool = fresh.length ? fresh : convos.filter(c => !inPlan.has(c.id));
+  for (let k = 0; k < Math.min(2, pool.length); k++) {
+    const c = rotate(pool, n + k);
+    if (out.some(s => s.go.convo === c.id)) continue;
+    out.push({ id: `xconvo${k}`, kind: "speak", title: `Gespräch: ${c.title}`, detail: `${c.level} · Role-play it, then switch roles.`, minutes: 5, go: { convo: c.id }, done: toolToday(data, convoTool(c.id), today) });
+  }
+
+  const media = mediaFor(level).filter(m => !inPlan.has(m.id));
+  const m = rotate(media, n + 1);
+  if (m) out.push({ id: "xlisten", kind: "listen", title: `Listen: ${m.title}`, detail: m.use, minutes: 15, go: { media: m.id }, done: false });
+
+  const rule = endingOfWeek(level, addDaysIso(today, 7));
+  if (rule) out.push({ id: "xending", kind: "words", title: `Ending: ${rule.end} → ${{ m: "der", f: "die", n: "das" }[rule.gender]}`, detail: rule.tip, minutes: 5, go: { practice: { kind: "ending", rules: [rule.id] }, title: `Endungen: ${rule.end}`, tool: "endings-more" }, done: toolToday(data, "endings-more", today) });
+
+  out.push({ id: "xsay", kind: "speak", title: "Say it in German", detail: "English in, spoken German out. As many as you like.", minutes: 10, go: { tool: "speak-say" }, done: toolToday(data, "speak-say", today) });
+  return out;
+}
+
+const addDaysIso = (iso, k) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + k);
+  return d.toISOString().slice(0, 10);
+};
 
 /** How many plan steps were done on each of the last n days, oldest first (end: the last day shown). */
 export function planHistory(data, today, n = 7, end = today) {

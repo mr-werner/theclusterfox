@@ -17,6 +17,21 @@ export const PERSONS = [
   { id: "sie", label: "sie / Sie" },
 ];
 
+// The pronoun a drill shows for a person. sie can be she or they, and Sie
+// is formal you, so those always say which one is meant; ihr (you all) too,
+// since ihr is also "her".
+const CUES = {
+  er: ["er", "sie (she)", "es"],
+  ihr: ["ihr (you all)"],
+  sie: ["sie (they)", "Sie (you, formal)"],
+};
+export const pronounCue = (id, rng = Math.random) => {
+  const options = CUES[id] ?? [id];
+  return options[Math.floor(rng() * options.length)];
+};
+/** The pronoun as spoken or typed, without the (she)/(they) note. */
+export const barePronoun = cue => cue.replace(/\s*\(.*\)$/, "");
+
 export const verbs = [
   { inf: "sein", en: "to be", present: ["bin", "bist", "ist", "sind", "seid", "sind"], prat: "war", part: "gewesen", aux: "s", level: "A1" },
   { inf: "haben", en: "to have", present: ["habe", "hast", "hat", "haben", "habt", "haben"], prat: "hatte", part: "gehabt", aux: "h", level: "A1" },

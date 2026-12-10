@@ -9,7 +9,7 @@
 // the question isn't a sentence. say is the finished German to read aloud.
 
 import { nouns, nounsById, GENDER_NAME, LEVELS as NOUN_LEVELS } from "../data/nouns.js";
-import { verbs, PERSONS, verbsByInf } from "../data/verbs.js";
+import { verbs, PERSONS, verbsByInf, pronounCue, barePronoun } from "../data/verbs.js";
 import { SHIFTS } from "../data/sounds.js";
 import { ROOTS, prefixById, verbForms, nounForms } from "../data/prefixes.js";
 import { UNITS, unitsById, CHECK_LENGTH } from "../data/path.js";
@@ -486,7 +486,7 @@ export function verbQuestion(cfg = {}, rng = Math.random) {
     const distract = uniq([naive[personIndex], ...forms, ...naive].filter(f => f && f !== answer));
     const choices = shuffle([answer, ...shuffle(distract, rng).slice(0, 3)], rng);
     const person = PERSONS[personIndex];
-    const pronoun = person.id === "er" ? pick(["er", "sie", "es"], rng) : person.id === "sie" ? pick(["sie", "Sie"], rng) : person.label;
+    const pronoun = pronounCue(person.id, rng);
     return {
       key: `verb:${tenseId}:${verb.inf}:${person.id}`,
       item: `v:${verb.inf}`,
@@ -498,8 +498,8 @@ export function verbQuestion(cfg = {}, rng = Math.random) {
       gloss: `${verb.inf} = ${verb.en}`,
       choices,
       answer,
-      why: `${verb.inf} in the ${tense.en}: ${forms.map((f, i) => `${PERSONS[i].id === "er" ? "er" : PERSONS[i].id} ${f}`).join(" · ")}`,
-      say: `${pronoun} ${answer}`,
+      why: `${verb.inf} in the ${tense.en}: ${forms.map((f, i) => `${PERSONS[i].id === "er" ? "er/sie/es" : PERSONS[i].id === "sie" ? "sie/Sie" : PERSONS[i].id} ${f}`).join(" · ")}`,
+      say: `${barePronoun(pronoun)} ${answer}`,
     };
   }
   return null;

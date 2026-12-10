@@ -8,7 +8,7 @@ import { UNITS, LEVELS as PATH_LEVELS, CHECK_LENGTH } from "../data/path.js";
 import { LT_TRACKS, soundcloudEmbed } from "../data/languageTransfer.js";
 import { determiner, nounForm, genderClue, ADJ_ENDINGS, RELATIVE, contract } from "../model/grammar.js";
 import { present, prateritum, perfekt } from "../model/conjugate.js";
-import { CASE_TEMPLATES, GENERATORS, drillQuestion, unitCheck } from "../model/drills.js";
+import { CASE_TEMPLATES, GENERATORS, drillQuestion, unitCheck, verbQuestion } from "../model/drills.js";
 import { emptyData, normalizeData, recordAnswer, recordUnit, setTrackDone, streak, nextOpenTrack } from "../state/deutschStore.js";
 import { levelProgress, nextUnit } from "../model/progress.js";
 import { SENTENCES, RULES } from "../data/sentences.js";
@@ -835,6 +835,18 @@ test("speech: share of a line heard", () => {
   assert.equal(heardShare(["guten morgen vier brötchen bitte"], "Guten Morgen! Vier Brötchen, bitte."), 1);
   assert.equal(heardShare(["guten morgen"], "Guten Morgen! Vier Brötchen, bitte."), 0.4);
   assert.equal(heardShare([], "Hallo"), 0);
+});
+
+test("verb drills never show a bare sie", () => {
+  const ok = new Set(["ich", "du", "er", "sie (she)", "es", "wir", "ihr (you all)", "sie (they)", "Sie (you, formal)"]);
+  for (let i = 0; i < 400; i++) {
+    const rng = seeded(i + 1);
+    const c = conjItem("C1", rng);
+    assert.ok(ok.has(c.person), c.person);
+    const q = verbQuestion({ tenses: ["pres", "perf"] }, seeded(i + 7));
+    assert.ok(ok.has(q.before.trim()), q.before);
+    assert.ok(!q.say.includes("("), q.say);
+  }
 });
 
 console.log(`DeutschFuchs: ${passed} checks passed.`);

@@ -6,7 +6,7 @@ import { LEVELS, UNITS } from "../data/path.js";
 import { SENTENCES, RULES } from "../data/sentences.js";
 import { TEXTS } from "../data/reading.js";
 import { nounsById } from "../data/nouns.js";
-import { verbs, PERSONS } from "../data/verbs.js";
+import { verbs, PERSONS, pronounCue } from "../data/verbs.js";
 import { drillQuestion, isOn, pick, shuffle, unitPractice } from "./drills.js";
 import { tenseById } from "./conjugate.js";
 import { numberWords, yearWords } from "./answers.js";
@@ -148,7 +148,7 @@ export function conjItem(level, rng = Math.random, off = null) {
   const tense = tenseById[tenseId];
   const forms = tense.fn(verb);
   const p = Math.floor(rng() * PERSONS.length);
-  const person = PERSONS[p].id === "er" ? pick(["er", "sie", "es"], rng) : PERSONS[p].id === "sie" ? pick(["sie (they)", "Sie"], rng) : PERSONS[p].label;
+  const person = pronounCue(PERSONS[p].id, rng);
   return {
     id: `c:${verb.inf}:${tenseId}:${p}`,
     item: `v:${verb.inf}`,

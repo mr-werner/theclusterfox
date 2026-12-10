@@ -69,6 +69,9 @@ export function bindBody(positions, partIndex, parts) {
   // How much of a shrug each vertex takes: the shoulders and the top of the
   // traps rise, the neck and the chest below stay.
   const shrug = new Float32Array(n);
+  // How much of a twist each trunk vertex takes: none at the pelvis, all of
+  // it from the chest up.
+  const spine = new Float32Array(n);
   // 1 for the fingers and 2 for the thumb, which close round a handle.
   const digit = new Uint8Array(n);
   const kind = parts.map(p => {
@@ -99,6 +102,7 @@ export function bindBody(positions, partIndex, parts) {
     const side = p.x >= 0 ? 0 : 1;
     const seg = s => segId(side, s);
     shrug[v] = smooth(0.04, 0.13, Math.abs(p.x)) * smooth(1.18, 1.32, p.y);
+    spine[v] = k === 3 ? 0 : smooth(0.9, 1.2, p.y);
     if (k === 3) continue;
     if (k === 1) {
       const w = smooth(0.12, 0.175, Math.abs(p.x)) * smooth(1.05, 1.18, p.y);
@@ -126,7 +130,7 @@ export function bindBody(positions, partIndex, parts) {
     else if (p.y > ankleY + 0.04) set(v, seg(SEG.shin), seg(SEG.shin), 0);
     else set(v, seg(SEG.shin), seg(SEG.foot), smooth(ankleY + 0.04, ankleY - 0.03, p.y));
   }
-  return { segA, segB, blend, twist, digit, shrug };
+  return { segA, segB, blend, twist, digit, shrug, spine };
 }
 
 // ---- The grip ------------------------------------------------------------
@@ -210,6 +214,7 @@ function frameRotation(fromDir, fromSide, toDir, toSide) {
 const X = new Vector3(1, 0, 0);
 const Z = new Vector3(0, 0, 1);
 const rotX = a => new Quaternion().setFromAxisAngle(X, a);
+const rotY = a => new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), a);
 // (f, u) in the side-on plane to world, x given.
 const world = ([f, u], x = 0) => new Vector3(x, u, f);
 
@@ -228,7 +233,11 @@ export function makeBody({ pose: poseName } = {}) {
     const s2 = solveBody(poseName, depth, rep);
     const q = new Array(1 + 2 * PER_SIDE);
     const at = new Array(1 + 2 * PER_SIDE); // world position of each segment's root
-    q[0] = rotX(s2.lean);
+    // The trunk leans side on. A twist turns the chest about the spine
+    // while the pelvis stays put: q[0] is the chest, pelvis the hips (the
+    // skin blends between them up the spine).
+    const pelvis = rotX(s2.lean);
+    q[0] = s2.twist ? pelvis.clone().multiply(rotY(s2.twist)) : pelvis;
     at[0] = world(s2.hip);
     const place = (seg, restPoint) => restPoint.clone().sub(rootRest(seg)).applyQuaternion(q[seg]).add(at[seg]);
 
@@ -241,7 +250,7 @@ export function makeBody({ pose: poseName } = {}) {
       const thigh = segId(side, SEG.thigh);
       const shin = segId(side, SEG.shin);
       const foot = segId(side, SEG.foot);
-      const hip = place(0, j.hip);
+      const hip = j.hip.clone().sub(rootRest(0)).applyQuaternion(pelvis).add(at[0]);
       const want = world(leg.ankle, j.hip.x + out * (leg.width ?? 0));
       const toAnkle = want.clone().sub(hip);
       const d = Math.min(toAnkle.length(), thighLen + shinLen - 1e-4);
@@ -339,7 +348,7 @@ export function makeBody({ pose: poseName } = {}) {
     const knees = [0, 1].map(s => at[segId(s, SEG.shin)]);
     const ankles = [0, 1].map(s => at[segId(s, SEG.foot)]);
     const hips = [0, 1].map(s => at[segId(s, SEG.thigh)]);
-    return { q, at, sides, knees, ankles, hips, lift, gear: gearFor(s2, sides, q[0]), flat: s2 };
+    return { q, pelvis, at, sides, knees, ankles, hips, lift, gear: gearFor(s2, sides, q[0]), flat: s2 };
   }
 
   // Where the camera looks: the middle of the box the body moves through.
@@ -432,8 +441,9 @@ function gearFor(flat, sides, trunkQ) {
 
 /** Moves every vertex (and normal) into the pose. Writes into outPos/outNorm. */
 export function skinBody(rest, restNormals, binding, posed, outPos, outNorm) {
-  const { segA, segB, blend, twist, digit, shrug } = binding;
-  const { q: quats, at, sides, lift } = posed;
+  const { segA, segB, blend, twist, digit, shrug, spine } = binding;
+  const { q: quats, at, sides, lift, pelvis } = posed;
+  const twisting = pelvis && spine && !pelvis.equals(quats[0]);
   const shrugging = lift && shrug && lift.lengthSq() > 1e-8;
   const n = rest.length / 3;
   const roots = quats.map((_, seg) => rootRest(seg));
@@ -443,7 +453,10 @@ export function skinBody(rest, restNormals, binding, posed, outPos, outNorm) {
   const p = new Vector3();
   const nrm = new Vector3();
   // A forearm part-way along turns part of the way to the hand.
+  let spineAt = 1;
   const segQuat = (seg, t, out) => {
+    // A twisted trunk: the pelvis's turn, blending to the chest's up the spine.
+    if (seg === 0 && twisting) return out.copy(pelvis).slerp(quats[0], spineAt);
     if (seg !== 0 && kindOf(seg) === SEG.fore) {
       const s = sides[sideOf(seg)];
       if (s.twistAxis && t > 0) return out.setFromAxisAngle(s.twistAxis, s.twistAngle * t).multiply(quats[seg]);
@@ -458,6 +471,7 @@ export function skinBody(rest, restNormals, binding, posed, outPos, outNorm) {
     const b = segB[v];
     const w = blend[v];
     const t = twist ? twist[v] : 0;
+    if (twisting) spineAt = spine[v];
     if (digit && digit[v] && sides[p.x >= 0 ? 0 : 1].gripping) {
       // Close the hand, on the left hand's numbers.
       const flip = p.x < 0;

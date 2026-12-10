@@ -1012,6 +1012,135 @@ function superman() {
   };
 }
 
+// ---- Floor core: lying or sitting on the floor. The trunk is one piece
+// from the hips to the head, so a crunch tips it up from the hips (a real
+// one curls the upper spine) and `twist` turns it about the spine (3D only;
+// + turns the chest toward the near side), for the bicycle crunch and the
+// Russian twist.
+const CORE_HIP = [0, 0.13];
+// Lying flat: the shoulder joint a back's thickness off the floor.
+const FLAT = -Math.acos((LEN.backThick - CORE_HIP[1]) / LEN.trunk);
+const CORE_STANCE = { width: 0.07, kneeOut: 0.05, toes: deg(4) };
+// The 3D model's shoulder joint, out from the spine (bodyRig.js).
+const SHOULDER_X = 0.168;
+
+// A leg lying along its own line: the thigh `up` above the floor (pointing
+// toward the feet), the knee bent by `bend`, the toes softly pointed.
+const liftedLeg = (up, bend = 0) => {
+  const thigh = deg(90) + up;
+  const shin = -thigh + bend;
+  return { thigh, shin, foot: shin + deg(22), ...CORE_STANCE };
+};
+
+// An arm whose hand sits at (fwd, up, x) from the shoulder in the trunk's
+// frame (x out from that shoulder), with the trunk turned by `twist` and the
+// hand carried round the spine by `handTwist`. out: 1 near arm, −1 far.
+function twistArm(shoulder, lean, out, at, twist = 0, handTwist = twist, pole = [0, -1, 0.5]) {
+  const turnY = (a, x, z) => [x * Math.cos(a) + z * Math.sin(a), -x * Math.sin(a) + z * Math.cos(a)];
+  const sx = out * SHOULDER_X;
+  const [hx, hz] = turnY(handTwist, sx + out * at.x, at.fwd);
+  const [qx, qz] = turnY(twist, sx, 0);
+  const [px, pz] = turnY(handTwist - twist, out * pole[2], pole[0]);
+  return { wrist: trunkPoint(shoulder, lean, hz - qz, at.up), side: out * (hx - qx), pole: [pz, pole[1], out * px], poleIn: "trunk" };
+}
+
+// Fingertips by the ears, elbows out to the sides.
+const handsByEars = (shoulder, lean, twist = 0) =>
+  [1, -1].map(out => twistArm(shoulder, lean, out, { fwd: -0.01, up: 0.13, x: -0.075 }, twist, twist, [0.15, 0.1, 1]));
+
+// Crunch: lying, knees bent, feet flat; the shoulders curl up off the floor
+// (depth 1) and lower.
+function crunch() {
+  const hip = CORE_HIP;
+  const leg = legTo(hip, [0.48, LEN.ankle], 0, CORE_STANCE);
+  return d => {
+    const lean = lerp(FLAT, deg(-60), ease(d));
+    const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+    return { lean, hip, legs: [leg, leg], arms: handsByEars(shoulder, lean), gear: [], props: [] };
+  };
+}
+
+// Dead bug: lying, arms up at the ceiling, knees bent over the hips. One
+// arm reaches back past the head while the other side's leg straightens
+// toward the floor (depth 1), then they come back; rep.stride swaps sides
+// (0: near arm, far leg).
+function deadBug() {
+  const hip = CORE_HIP;
+  const lean = FLAT;
+  const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+  const tabletop = liftedLeg(deg(90), deg(90));
+  const long = liftedLeg(deg(5), deg(1));
+  const legAt = t => {
+    const thigh = lerp(tabletop.thigh, long.thigh, t);
+    const shin = lerp(tabletop.shin, long.shin, t);
+    return { thigh, shin, foot: shin + deg(22), ...CORE_STANCE };
+  };
+  const armAt = t => swingArm(shoulder, lean, { from: [1, 0.02, 0.02], to: [0.16, 1, 0.04], reach: 0.97, pole: [0, -1, 0.3], poleTo: [-1, -0.1, 0.4] }, t);
+  return (d, rep = {}) => {
+    const reach = rep.stride ? 1 : 0;
+    const legs = [legAt(reach === 1 ? d : 0), legAt(reach === 0 ? d : 0)];
+    const arms = [armAt(reach === 0 ? d : 0), armAt(reach === 1 ? d : 0)];
+    return { lean, hip, legs, arms, gear: [], props: [] };
+  };
+}
+
+// Lying leg raise: hands flat under the hips, legs straight. Depth 0 is
+// legs pointing at the ceiling, depth 1 lowered to just off the floor,
+// where the abs work hardest to hold the back down.
+function legRaise() {
+  const hip = CORE_HIP;
+  const lean = FLAT;
+  const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+  const a = { wrist: [shoulder[0] + REACH * 0.93, 0.045], side: 0.01 };
+  return d => {
+    const leg = liftedLeg(lerp(deg(86), deg(6), ease(d)), deg(2));
+    return { lean, hip, legs: [leg, leg], arms: [a, a], gear: [], props: [] };
+  };
+}
+
+// Bicycle crunch: shoulders held off the floor, hands by the ears. One knee
+// pulls in as the other leg straightens out low, and the chest turns to
+// bring the opposite elbow to the bent knee (depth 1); rep.stride swaps
+// sides (0: near knee in).
+function bicycleCrunch() {
+  const hip = CORE_HIP;
+  const tuck = liftedLeg(deg(112), deg(132));
+  const out = liftedLeg(deg(28), deg(4));
+  const mid = { thigh: (tuck.thigh + out.thigh) / 2, shin: (tuck.shin + out.shin) / 2 };
+  const legAt = (to, t) => {
+    const thigh = lerp(mid.thigh, to.thigh, t);
+    const shin = lerp(mid.shin, to.shin, t);
+    return { thigh, shin, foot: shin + deg(22), ...CORE_STANCE };
+  };
+  return (d, rep = {}) => {
+    const t = ease(d);
+    const way = rep.stride ? -1 : 1;
+    const lean = lerp(deg(-64), deg(-56), t);
+    const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+    const twist = way * deg(34) * t;
+    const legs = way > 0 ? [legAt(tuck, t), legAt(out, t)] : [legAt(out, t), legAt(tuck, t)];
+    return { lean, hip, twist, legs, arms: handsByEars(shoulder, lean, twist), gear: [], props: [] };
+  };
+}
+
+// Russian twist: sitting back with knees bent and heels down, hands together
+// in front. The chest turns to one side, the hands sweeping further round to
+// beside the hip (depth 1), and back; rep.stride turns the other way.
+function russianTwist() {
+  const hip = [0, 0.14];
+  const lean = deg(-40);
+  const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+  const leg = legTo(hip, [0.52, LEN.ankle], deg(-8), CORE_STANCE);
+  return (d, rep = {}) => {
+    const t = ease(d);
+    const way = rep.stride ? -1 : 1;
+    const twist = way * deg(30) * t;
+    const hands = way * deg(68) * t;
+    const arms = [1, -1].map(o => twistArm(shoulder, lean, o, { fwd: 0.28, up: -0.34, x: -0.15 }, twist, hands, [-0.2, -1, 0.7]));
+    return { lean, hip, twist, legs: [leg, leg], arms, gear: [], props: [] };
+  };
+}
+
 // Heights for the lying poses: the shoulder joint sits about a back's
 // thickness above whatever the upper back rests on.
 const FLOOR_SHOULDER = [-0.98, LEN.backThick];
@@ -1197,6 +1326,12 @@ export const POSES = {
   wristCurl: wristCurl(),
   towelWring: towelWring(),
   superman: superman(),
+
+  crunch: crunch(),
+  deadBug: deadBug(),
+  legRaise: legRaise(),
+  bicycleCrunch: bicycleCrunch(),
+  russianTwist: russianTwist(),
 };
 
 /**
@@ -1234,7 +1369,7 @@ export function solveBody(name, depth, rep) {
     }
     return { shoulder, wrist, side: a.side, pole, elbow, elbowOut: out, thumb, wristBend: a.wristBend ?? 0 };
   });
-  return { lean: spec.lean, hip: spec.hip, shoulder, shrug: spec.shrug ?? 0, legs, arms, gear: spec.gear, props: spec.props, travel: spec.travel, front: trunkFront(spec.lean), up: trunkUp(spec.lean) };
+  return { lean: spec.lean, twist: spec.twist ?? 0, hip: spec.hip, shoulder, shrug: spec.shrug ?? 0, legs, arms, gear: spec.gear, props: spec.props, travel: spec.travel, front: trunkFront(spec.lean), up: trunkUp(spec.lean) };
 }
 
 // Two-bone reach in 3D: (f, u, out) with the shoulder at out = 0. Returns

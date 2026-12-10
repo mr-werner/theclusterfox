@@ -11,8 +11,8 @@ const shift = (pts, [dx, dy]) => pts.map(([x, y]) => [x + dx, y + dy]);
 
 // Muscles with no outline of their own colour a neighbour's: the rear
 // shoulder sits behind the side shoulder, so the back of the shoulder shows
-// whichever works harder.
-const ALSO = { sideDelt: "rearDelt" };
+// whichever works harder. The hip flexors show on the front of the thigh.
+const ALSO = { sideDelt: "rearDelt", quads: "hipFlexors" };
 const levelOf = (efforts, muscle) => Math.max(efforts[muscle] ?? 0, efforts[ALSO[muscle]] ?? 0);
 const pickOf = (efforts, muscle) => ((efforts[ALSO[muscle]] ?? 0) > (efforts[muscle] ?? 0) ? ALSO[muscle] : muscle);
 

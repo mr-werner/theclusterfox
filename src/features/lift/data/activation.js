@@ -47,6 +47,10 @@ const CATALOGUE = Object.fromEntries([
   { id: "adductors", name: "Inner thigh", detail: "Adductors", group: "glutes", role: "mover", peak: 0.3, match: /adductor (longus|brevis|magnus|minimus)|gracilis|pectineus/ },
   // The back of the shoulder and the rotator cuff behind it, for pulls.
   { id: "rearDelt", name: "Rear shoulder", detail: "Posterior deltoid", group: "shoulders", role: "mover", peak: 0.3, match: /spinal part of (left|right) deltoid|infraspinatus|teres minor/ },
+  // The muscles that lift the thigh: deep in the hip, with the front of the
+  // quads (rectus femoris). LiftFox has no group for them; they sit with the
+  // quads, whose outline the 2D view shares with them.
+  { id: "hipFlexors", name: "Hip flexors", detail: "Iliopsoas and rectus femoris", group: "quads", role: "mover", peak: 0.3, match: /psoas major|iliacus|rectus femoris/ },
 ].map(m => [m.id, m]));
 
 // A muscle list from { id: peak } (movers) and { id: peak } (braces).
@@ -1159,6 +1163,73 @@ export const MOVEMENTS = {
       { lats: 0.15, sideDelt: 0.12, calves: 0.1 },
     ),
   },
+
+  // ---- Floor core. Peaks lean on the abdominal EMG comparisons that rank
+  // these moves (Escamilla et al. 2006; the ACE-funded San Diego State
+  // study, Anders 2001, which put the bicycle crunch first for both the
+  // rectus abdominis and the obliques); the numbers themselves are rounded
+  // estimates, not one study's values.
+
+  // Knees bent, so the hip flexors stay fairly quiet and the abs do the curl.
+  crunch: {
+    name: "Crunch",
+    rig: "body",
+    rigOptions: { pose: "crunch" },
+    cycleMs: 2800,
+    liftFirst: true,
+    phases: ["Curling up", "Squeeze", "Lowering", "Shoulders down"],
+    muscles: musclesOf({ abs: 0.62, obliques: 0.35 }, { hipFlexors: 0.12 }),
+  },
+
+  // The abs and obliques hold the lower back flat while an arm and the
+  // opposite leg reach away; the hip flexors lower and lift the leg.
+  // Estimates.
+  deadBug: {
+    name: "Dead bug",
+    rig: "body",
+    rigOptions: { pose: "deadBug" },
+    cycleMs: 3600,
+    alternate: true,
+    phases: ["Reaching out", "Hold", "Bringing back", "Tabletop"],
+    muscles: musclesOf({ hipFlexors: 0.32, frontDelt: 0.15 }, { abs: 0.4, obliques: 0.36 }),
+  },
+
+  // Straight legs make a long lever: the hip flexors lift them and the abs
+  // stop the pelvis tipping, hardest with the legs low.
+  legRaise: {
+    name: "Lying leg raise",
+    rig: "body",
+    rigOptions: { pose: "legRaise" },
+    cycleMs: 4000,
+    phases: ["Lowering", "Legs low", "Raising", "Legs up"],
+    muscles: musclesOf({ abs: 0.58, hipFlexors: 0.55, obliques: 0.42 }, { lats: 0.1, triceps: 0.08 }),
+  },
+
+  // Each rep turns one elbow toward the other knee: the obliques lead, the
+  // abs hold the shoulders up, the hip flexors pull the knee in.
+  bicycleCrunch: {
+    name: "Bicycle crunch",
+    rig: "body",
+    rigOptions: { pose: "bicycleCrunch" },
+    cycleMs: 2200,
+    alternate: true,
+    liftFirst: true,
+    phases: ["Twisting in", "Elbow to knee", "Switching", "Switching"],
+    muscles: musclesOf({ obliques: 0.8, abs: 0.72, hipFlexors: 0.4 }),
+  },
+
+  // Sitting back, the abs and hip flexors hold the lean while the obliques
+  // turn the chest side to side. Estimates.
+  russianTwist: {
+    name: "Russian twist",
+    rig: "body",
+    rigOptions: { pose: "russianTwist" },
+    cycleMs: 2400,
+    alternate: true,
+    liftFirst: true,
+    phases: ["Turning", "Hands by the hip", "Turning back", "Facing front"],
+    muscles: musclesOf({ obliques: 0.6 }, { abs: 0.45, hipFlexors: 0.32, lowerBack: 0.15 }),
+  },
 };
 
 // Which exercises have muscle data so far. New ones are added five a day,
@@ -1240,6 +1311,11 @@ export const BY_EXERCISE = {
   "wrist-curl": "wristCurl",
   "towel-wring": "towelWring",
   superman: "superman",
+  crunch: "crunch",
+  "dead-bug": "deadBug",
+  "leg-raise": "legRaise",
+  "bicycle-crunch": "bicycleCrunch",
+  "russian-twist": "russianTwist",
 };
 export const movementFor = exercise => MOVEMENTS[BY_EXERCISE[exercise?.id]] ?? null;
 

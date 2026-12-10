@@ -51,7 +51,7 @@ const smooth = (a, b, x) => {
 
 // Which parts move with an arm. Hands and forearms are always arm; these
 // torso muscles attach to the upper arm, so their outer ends follow it.
-const ARM_PART = /deltoid|biceps brachii|brachialis|coracobrachialis|triceps|anconeus|brachioradialis|carpi|digitorum superficialis|digitorum profundus|extensor digitorum|pollicis|digiti minimi|indicis|pronator|supinator|palmaris|lumbrical|interosse|humerus|radius|ulna|scaphoid|lunate|triquetr|pisiform|trapezium|trapezoid|capitate|hamate|metacarpal|phalanx|thenar|of (left|right) hand|finger|thumb/;
+const ARM_PART = /deltoid|biceps brachii|brachialis|coracobrachialis|triceps|anconeus|brachioradialis|carpi|digitorum superficialis|digitorum profundus|extensor digitorum|pollicis|digiti minimi|indicis|pronator|supinator|palmaris|lumbrical|interosse|humerus|radius|ulna|scaphoid|lunate|triquetr|pisiform|trapezium|trapezoid|capitate|hamate|metacarpal|phalanx|thenar|of (left|right) (hand|wrist)|finger|thumb/;
 const REACHES_ARM = /pectoralis major|latissimus|teres major|subscapularis|infraspinatus|supraspinatus|teres minor/;
 
 /** Is this part (by name and box) part of an arm? */

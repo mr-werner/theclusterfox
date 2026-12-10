@@ -83,7 +83,10 @@ function armBones(arm, gripLen = 17) {
  * The 2D body for a pose from bodyPoses.js. pose(depth, rep) gives the near
  * and far bones, the head, weights and the neck; view is the drawing's frame.
  */
-export function makeBody2d({ pose: poseName } = {}) {
+export function makeBody2d({ pose: name, pose2d } = {}) {
+  // A pose side on can't show (a side plank faces the viewer) has a 2D
+  // stand-in of its own.
+  const poseName = pose2d ?? name;
   function pose(depth, rep) {
     const b = solveBody(poseName, depth, rep);
     const hip = m2cm(b.hip);

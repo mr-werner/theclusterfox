@@ -1230,6 +1230,74 @@ export const MOVEMENTS = {
     phases: ["Turning", "Hands by the hip", "Turning back", "Facing front"],
     muscles: musclesOf({ obliques: 0.6 }, { abs: 0.45, hipFlexors: 0.32, lowerBack: 0.15 }),
   },
+
+  // ---- Hanging and standing core. EMG comparisons of ab moves rank the
+  // hanging knee raise and the cable crunch near the top for the rectus
+  // abdominis and obliques (Escamilla et al. 2006); the side bridge leads
+  // for the obliques and works the glute medius hard (Ekstrom et al. 2007).
+  // The numbers are rounded estimates, not one study's values.
+
+  // The hip flexors lift the knees and the abs curl the pelvis up after
+  // them; the grip and the lats hold you on the bar.
+  hangingKneeRaise: {
+    name: "Hanging knee raise",
+    rig: "body",
+    rigOptions: { pose: "hangingKneeRaise" },
+    cycleMs: 3200,
+    liftFirst: true,
+    phases: ["Knees up", "Squeeze", "Lowering", "Hanging"],
+    muscles: musclesOf({ abs: 0.62, hipFlexors: 0.55, obliques: 0.45 }, { forearms: 0.5, lats: 0.3, traps: 0.15 }),
+  },
+
+  // The abs curl the chest down against the rope; the lats help pull it.
+  // The hips stay still, so the hip flexors do little.
+  cableCrunch: {
+    name: "Cable crunch",
+    rig: "body",
+    rigOptions: { pose: "cableCrunch" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Curling down", "Squeeze", "Coming up", "Tall"],
+    muscles: musclesOf({ abs: 0.72, obliques: 0.45 }, { lats: 0.2, forearms: 0.15 }),
+  },
+
+  // A hold on one forearm: the lower side's obliques and the hip's glute
+  // medius keep the body from sagging; the shoulder holds you up.
+  sidePlank: {
+    name: "Side plank",
+    rig: "body",
+    rigOptions: { pose: "sidePlank", pose2d: "sidePlank2d" },
+    hold: 0,
+    cycleMs: 4000,
+    muscles: musclesOf({}, { obliques: 0.62, glutes: 0.55, lowerBack: 0.35, abs: 0.3, sideDelt: 0.3, adductors: 0.2, serratus: 0.2 }),
+  },
+
+  // Pressing out lengthens the band's lever, so the obliques and abs work
+  // hardest with the arms straight, stopping the turn. Estimates.
+  pallofPress: {
+    name: "Pallof press",
+    rig: "body",
+    rigOptions: { pose: "pallofPress" },
+    cycleMs: 3200,
+    liftFirst: true,
+    phases: ["Pressing out", "Hold", "Bringing in", "At the chest"],
+    muscles: musclesOf({ obliques: 0.48, abs: 0.32, frontDelt: 0.25 }, { glutes: 0.15, pecMajor: 0.12 }),
+  },
+
+  // The obliques lower and lift the trunk sideways, the hamstrings and
+  // glutes control the hinge, and the bell side's shoulder holds the weight
+  // overhead. Estimates.
+  kbWindmill: {
+    name: "Kettlebell windmill",
+    rig: "body",
+    rigOptions: { pose: "kbWindmill", oneArm: true },
+    cycleMs: 4200,
+    phases: ["Lowering", "Bottom", "Standing up", "Top"],
+    muscles: oneSide(
+      musclesOf({ obliques: 0.55, hamstrings: 0.38, glutes: 0.35 }, { sideDelt: 0.35, frontDelt: 0.3, traps: 0.25, triceps: 0.2, lowerBack: 0.3, abs: 0.25 }),
+      ["sideDelt", "frontDelt", "triceps"],
+    ),
+  },
 };
 
 // Which exercises have muscle data so far. New ones are added five a day,
@@ -1316,6 +1384,11 @@ export const BY_EXERCISE = {
   "leg-raise": "legRaise",
   "bicycle-crunch": "bicycleCrunch",
   "russian-twist": "russianTwist",
+  "hanging-knee-raise": "hangingKneeRaise",
+  "cable-crunch": "cableCrunch",
+  "side-plank": "sidePlank",
+  "pallof-press": "pallofPress",
+  "kb-windmill": "kbWindmill",
 };
 export const movementFor = exercise => MOVEMENTS[BY_EXERCISE[exercise?.id]] ?? null;
 

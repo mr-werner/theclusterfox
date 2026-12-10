@@ -42,6 +42,8 @@ A daily scheduled Claude session does the work. This file is its checklist.
    right muscles going red.
 6. Open one pull request titled "LiftFox muscle views: <batch note's first
    words>" listing the five exercises, with the screenshots described.
+7. Merge that pull request yourself (squash) once its checks pass, so the
+   next day starts from it. If a check fails, fix it on the branch first.
 
 If a batch's new rig is too big for one day, ship the 2D views for all five
 and the 3D for as many as look right; the next day finishes the rest before

@@ -15,44 +15,76 @@ function germanVoice() {
 
 export const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
 
+function utterance(text, rate) {
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "de-DE";
+  u.rate = rate;
+  const v = germanVoice();
+  if (v) u.voice = v;
+  return u;
+}
+
+// The utterance playing now. Keeping a reference stops Chrome from
+// garbage-collecting it mid-sentence, which loses its end event.
+let current = null;
+
+/**
+ * Stops whatever is playing and plays u. Chrome sometimes drops an
+ * utterance queued in the same tick as cancel(), so after stopping
+ * something we wait a moment. With nothing playing we speak right away,
+ * which keeps the tap's "user gesture" that iPhones need to allow sound.
+ */
+function play(u) {
+  const synth = window.speechSynthesis;
+  const busy = synth.speaking || synth.pending;
+  current = u;
+  synth.cancel();
+  if (synth.paused) synth.resume();
+  if (busy) setTimeout(() => current === u && synth.speak(u), 80);
+  else synth.speak(u);
+}
+
 export function speak(text, rate = 0.95) {
   if (!canSpeak() || !text) return;
   try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "de-DE";
-    u.rate = rate;
-    const v = germanVoice();
-    if (v) u.voice = v;
-    window.speechSynthesis.speak(u);
+    play(utterance(text, rate));
   } catch {
     // No voice available: stay quiet.
   }
 }
 
-/** Reads text aloud and calls onEnd when it's done (or right away with no voice). Returns a stop function. */
+/**
+ * Reads text aloud and calls onEnd when it has finished. Being cut off by
+ * another sentence (or the returned stop function) doesn't count as
+ * finishing. With no speech at all, onEnd comes after a short pause.
+ */
 export function speakThen(text, onEnd, rate = 0.95) {
   if (!canSpeak() || !text) {
     const t = setTimeout(() => onEnd?.(), 400);
     return () => clearTimeout(t);
   }
   let stopped = false;
+  let u = null;
   try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "de-DE";
-    u.rate = rate;
-    const v = germanVoice();
-    if (v) u.voice = v;
-    u.onend = () => !stopped && onEnd?.();
-    u.onerror = () => !stopped && onEnd?.();
-    window.speechSynthesis.speak(u);
+    u = utterance(text, rate);
+    u.onend = () => {
+      if (!stopped && current === u) onEnd?.();
+    };
+    u.onerror = e => {
+      if (stopped || current !== u || e?.error === "interrupted" || e?.error === "canceled") return;
+      onEnd?.();
+    };
+    play(u);
   } catch {
-    setTimeout(() => onEnd?.(), 400);
+    const t = setTimeout(() => onEnd?.(), 400);
+    return () => clearTimeout(t);
   }
   return () => {
     stopped = true;
-    window.speechSynthesis?.cancel();
+    if (current === u) {
+      current = null;
+      window.speechSynthesis?.cancel();
+    }
   };
 }
 

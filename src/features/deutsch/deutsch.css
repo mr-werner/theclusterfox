@@ -1594,3 +1594,4 @@
   .df-convo-first { white-space: normal; }
 }
 .df-week li.is-future { opacity: 0.55; }
+.df-convo-start { margin-top: 12px; }

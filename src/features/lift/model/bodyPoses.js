@@ -1141,6 +1141,139 @@ function russianTwist() {
   };
 }
 
+// ---- Hanging and standing core.
+
+// Hanging knee raise: hanging from the bar with straight arms; the knees
+// pull up past the hips (depth 1) and lower. The pelvis curls up, so the
+// trunk tips back a little and the hips come forward under the bar.
+function hangingKneeRaise() {
+  const wrist = [0.02, BAR_U - 0.05];
+  const side = 0.12;
+  const low = Math.sqrt(REACH ** 2 * 0.97 - side * side);
+  const shoulder = [0.02, wrist[1] - low];
+  const a = { wrist, side, pole: [0, -0.6, 1], poleIn: "trunk", thumb: OVERHAND };
+  const stance = { width: 0.02, kneeOut: 0.03, toes: deg(4) };
+  return d => {
+    const t = ease(d);
+    const lean = lerp(0, deg(-14), t);
+    const hip = sub(shoulder, mul(trunkUp(lean), LEN.trunk));
+    const thigh = lerp(deg(6), deg(104), t);
+    const shin = lerp(deg(10), deg(14), t);
+    const leg = { thigh, shin, foot: shin + deg(30), ...stance };
+    const fwd = dot(sub(wrist, shoulder), trunkFront(lean));
+    const up = dot(sub(wrist, shoulder), trunkUp(lean));
+    const arm = { ...a, wrist: trunkPoint(shoulder, lean, fwd, up) };
+    return {
+      lean, hip, legs: [leg, leg], arms: [arm, arm], gear: [],
+      props: [{ center: [0.02, BAR_U + 0.005], size: [0.034, 0.034], width: 1.5 }],
+    };
+  };
+}
+
+// Cable crunch: kneeling under a high pulley, a rope held by the head. The
+// hips stay put while the chest curls down toward the knees (depth 1).
+const KNEEL = { width: 0.07, kneeOut: 0.05, toes: deg(4) };
+const kneelingLeg = thigh => ({ thigh, shin: deg(90), foot: deg(168), ...KNEEL });
+function cableCrunch() {
+  const knee = [0, 0.065];
+  const leg = kneelingLeg(deg(14));
+  const hip = sub(knee, mul(thighDir(leg.thigh), LEN.thigh));
+  const pulley = [0.86, 2.0];
+  return d => {
+    const lean = lerp(deg(22), deg(84), ease(d));
+    const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+    const arm = { wrist: trunkPoint(shoulder, lean, 0.07, 0.12), side: -0.1, pole: [1, -0.35, 0.5], poleIn: "trunk", thumb: [-1, 0, 0] };
+    return {
+      lean, hip, legs: [leg, leg], arms: [arm, arm],
+      gear: [{ kind: "cable", at: "hands", from: pulley }],
+      props: [{ center: [1.0, 1.05], size: [0.22, 2.1], width: 0.5 }],
+    };
+  };
+}
+
+// Side plank. The pose is built lying on the back (the near forearm out to
+// the side, the far arm out the other way) and `roll` tells the 3D rig to
+// roll it onto the near side and tip it up until the near elbow and the
+// feet both rest on the floor; the far arm then points at the ceiling.
+// Side on, the 2D drawing can't show a body turned to face it, so it draws
+// sidePlank2d: the same straight line from the feet to the shoulder, the
+// near forearm on the floor under the shoulder, the far arm up.
+function sidePlank() {
+  const hip = [0, 0.3];
+  const lean = deg(-90);
+  const leg = { thigh: deg(90), shin: deg(-90), foot: deg(-80), width: -0.035, kneeOut: 0, toes: 0 };
+  return () => {
+    const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+    const arms = [
+      { wrist: trunkPoint(shoulder, lean, LEN.fore * 0.98, 0), side: LEN.upper, pole: [0, 0, 1], poleIn: "trunk" },
+      { wrist: shoulder, side: REACH * 0.97, pole: [0, -1, 0], poleIn: "trunk" },
+    ];
+    return { lean, hip, legs: [leg, leg], arms, roll: true, gear: [], props: [] };
+  };
+}
+function sidePlank2d() {
+  // The feet on their edges, seen flat: the ankle a foot's height up.
+  const ankle = [-0.78, LEN.ankle + 0.01];
+  const rise = 0.32 - ankle[1];
+  const long = LEN.thigh + LEN.shin + LEN.trunk;
+  const tilt = Math.asin(rise / long);
+  const along = [Math.cos(tilt), Math.sin(tilt)];
+  const hip = add(ankle, mul(along, LEN.thigh + LEN.shin));
+  const lean = deg(90) - tilt;
+  const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+  const leg = legTo(hip, ankle, deg(2), { width: 0.02, kneeOut: 0, toes: 0 });
+  return () => ({
+    lean, hip, legs: [leg, leg],
+    arms: [
+      { wrist: [shoulder[0] + 0.07, shoulder[1] - LEN.upper + 0.005], side: LEN.fore * 0.96, pole: [0, -1, 0.05] },
+      { wrist: [shoulder[0], shoulder[1] + REACH * 0.97], side: 0, pole: [-1, 0, 0] },
+    ],
+    gear: [], props: [],
+  });
+}
+
+// Pallof press: standing side on to a band tied at chest height (out past
+// the near side), both hands on it at the chest. The hands press straight
+// out (depth 1) and come back; the trunk stops the band turning it.
+function pallofPress() {
+  const leg = { thigh: deg(12), shin: deg(12), foot: 0, width: 0.1, kneeOut: 0.08, toes: deg(8) };
+  const hip = hipFromAnkle([0, LEN.ankle], leg);
+  const lean = deg(4);
+  const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+  return d => {
+    const k = ease(d);
+    const a = {
+      wrist: trunkPoint(shoulder, lean, lerp(0.13, REACH * 0.93, k), lerp(-0.2, -0.13, k)),
+      side: lerp(-0.13, -0.155, k),
+      pole: [lerp(-0.3, 0, k), -1, 0.6], poleIn: "trunk", thumb: [0, 1, 0],
+    };
+    return { lean, hip, legs: [leg, leg], arms: [a, a], gear: [{ kind: "bandline", at: "hands", from: [0.3, 1.3], x: 0.95 }], props: [] };
+  };
+}
+
+// Kettlebell windmill: feet wide, the bell held straight up in the near
+// hand. The hips push back and the trunk tips forward while the chest turns
+// toward the bell (depth 1), so the near shoulder rises and the far hand
+// slides down toward the floor; the bell arm stays pointing at the ceiling.
+function kbWindmill() {
+  const stance = { width: 0.17, kneeOut: 0.1, toes: deg(24) };
+  return d => {
+    const t = ease(d);
+    const lean = lerp(deg(4), deg(68), t);
+    const twist = lerp(0, deg(46), t);
+    // The hips slide back with the legs nearly straight (the near one
+    // straighter), the far knee softening.
+    const back = lerp(0, -0.13, t);
+    // (In 3D the feet are out wide, so the leg's reach takes that too.)
+    const hip = [back, LEN.ankle + Math.sqrt((LEN.thigh + LEN.shin - 0.012) ** 2 - back ** 2 - stance.width ** 2)];
+    const legs = [legTo(hip, [0, LEN.ankle], 0, stance), legTo(hip, [lerp(0, 0.06, t), LEN.ankle], 0, { ...stance, kneeOut: 0.3 })];
+    const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+    const bell = { wrist: [shoulder[0], shoulder[1] + REACH * 0.97], side: 0, pole: [-1, 0, 0.2], thumb: [0, 0, -1] };
+    const free = { wrist: [shoulder[0] + 0.02, shoulder[1] - REACH * 0.95], side: 0.02, pole: [-1, 0, 0.2] };
+    return { lean, hip, twist, legs, arms: [bell, free], gear: [{ kind: "kettlebell", at: "near" }], props: [] };
+  };
+}
+
 // Heights for the lying poses: the shoulder joint sits about a back's
 // thickness above whatever the upper back rests on.
 const FLOOR_SHOULDER = [-0.98, LEN.backThick];
@@ -1332,6 +1465,13 @@ export const POSES = {
   legRaise: legRaise(),
   bicycleCrunch: bicycleCrunch(),
   russianTwist: russianTwist(),
+
+  hangingKneeRaise: hangingKneeRaise(),
+  cableCrunch: cableCrunch(),
+  sidePlank: sidePlank(),
+  sidePlank2d: sidePlank2d(),
+  pallofPress: pallofPress(),
+  kbWindmill: kbWindmill(),
 };
 
 /**
@@ -1369,7 +1509,7 @@ export function solveBody(name, depth, rep) {
     }
     return { shoulder, wrist, side: a.side, pole, elbow, elbowOut: out, thumb, wristBend: a.wristBend ?? 0 };
   });
-  return { lean: spec.lean, twist: spec.twist ?? 0, hip: spec.hip, shoulder, shrug: spec.shrug ?? 0, legs, arms, gear: spec.gear, props: spec.props, travel: spec.travel, front: trunkFront(spec.lean), up: trunkUp(spec.lean) };
+  return { lean: spec.lean, twist: spec.twist ?? 0, roll: spec.roll ?? false, hip: spec.hip, shoulder, shrug: spec.shrug ?? 0, legs, arms, gear: spec.gear, props: spec.props, travel: spec.travel, front: trunkFront(spec.lean), up: trunkUp(spec.lean) };
 }
 
 // Two-bone reach in 3D: (f, u, out) with the shoulder at out = 0. Returns

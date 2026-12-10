@@ -15,7 +15,7 @@ import { makeBody, bindBody } from '../anatomy3d/bodyRig.js';
 
 const pushup = MOVEMENTS.pushup;
 assert.equal(movementFor(exercisesById.get('push-up')), pushup);
-assert.equal(movementFor(exercisesById.get('hanging-knee-raise')), null, 'later batches wait for their own data');
+assert.equal(movementFor(exercisesById.get('bird-dog')), null, 'later batches wait for their own data');
 
 // Every muscle belongs to a real LiftFox group and matches parts in the 3D model.
 const index = JSON.parse(fs.readFileSync(new URL('../../../../public/anatomy/index.json', import.meta.url)));
@@ -159,6 +159,7 @@ for (const depth of [0, 1]) {
     'kb-curl': 'biceps', 'towel-curl': 'biceps', 'overhead-db-extension': 'triceps', 'skull-crusher': 'triceps', 'cable-pushdown': 'triceps',
     'band-pushdown': 'triceps', 'bench-dip': 'triceps', 'wrist-curl': 'forearms', 'towel-wring': 'forearms', superman: 'lowerBack',
     crunch: 'abs', 'dead-bug': 'abs', 'leg-raise': 'abs', 'bicycle-crunch': 'obliques', 'russian-twist': 'obliques',
+    'hanging-knee-raise': 'abs', 'cable-crunch': 'abs', 'side-plank': 'obliques', 'pallof-press': 'obliques', 'kb-windmill': 'obliques',
   };
   for (const [id, leader] of Object.entries(batch)) {
     const movement = movementFor(exercisesById.get(id));
@@ -183,10 +184,12 @@ for (const depth of [0, 1]) {
     const r3 = makeBody(movement.rigOptions);
     const r2 = makeBody2d(movement.rigOptions);
     const floorCore = ['crunch', 'deadBug', 'legRaise', 'bicycleCrunch', 'russianTwist'].includes(key);
-    const lying = floorCore || /bridge|thrust|walkout|benchPress|floorPress|closeGrip|dbFly|skullCrusher/i.test(key);
-    const hanging = /pullUp|chinUp|deadHang/i.test(key);
+    const lying = floorCore || key === 'sidePlank' || /bridge|thrust|walkout|benchPress|floorPress|closeGrip|dbFly|skullCrusher/i.test(key);
+    const hanging = /pullUp|chinUp|deadHang|hangingKneeRaise/i.test(key);
+    // Kneeling: the knees rest on the floor.
+    const kneeling = key === 'cableCrunch';
     // Presses and pulls hold the body still and move the hands.
-    const handsMove = !floorCore && /Press|closeGrip|Ohp|Pulldown|dbRow|barbellRow|seatedCableRow|bandRow|kbRow|machineRow|Raise|Fly|PullApart|facePull|Curl|Extension|skullCrusher|Pushdown/.test(key);
+    const handsMove = !floorCore && key !== 'hangingKneeRaise' && /Press|closeGrip|Ohp|Pulldown|dbRow|barbellRow|seatedCableRow|bandRow|kbRow|machineRow|Raise|Fly|PullApart|facePull|Curl|Extension|skullCrusher|Pushdown/.test(key);
     // Long but not lying down: framed by length, shoulders up off the floor.
     const reclined = ['dbRow', 'invertedRow', 'proneYRaise', 'superman'].includes(key);
     // Only the hands move at the wrist; checked on their own below.
@@ -203,13 +206,14 @@ for (const depth of [0, 1]) {
         assert(Math.abs(s.elbow.distanceTo(s.wrist) - foreLen) < 1e-6, `${key}: forearm length`);
         assert(Math.abs(p.hips[side].distanceTo(p.knees[side]) - 0.425) < 0.003, `${key}: thigh length`);
         assert(Math.abs(p.knees[side].distanceTo(p.ankles[side]) - 0.395) < 0.003, `${key}: shin length`);
-        assert(p.knees[side].y > 0.1 && p.hips[side].y > 0.1, `${key}: knee or hip through the floor at ${depth}`);
+        assert(p.knees[side].y > (kneeling ? 0.04 : 0.1) && p.hips[side].y > 0.1, `${key}: knee or hip through the floor at ${depth}`);
         assert(s.wrist.y > 0.02, `${key}: hand through the floor`);
       }
       // The near ankle lands where the side-on pose puts it, and stays on the
       // floor unless the move walks or jumps.
       const a2 = p.flat.legs[0].ankle;
-      assert(Math.abs(p.ankles[0].y - a2[1]) < 0.01 && Math.abs(p.ankles[0].z - a2[0]) < 0.01, `${key}: ankle off its spot`);
+      // (The side plank is rolled onto its side after, so its ankle moves.)
+      if (key !== 'sidePlank') assert(Math.abs(p.ankles[0].y - a2[1]) < 0.01 && Math.abs(p.ankles[0].z - a2[0]) < 0.01, `${key}: ankle off its spot`);
       if (!movement.jump && !hanging && !['hamstringWalkout', 'walkingLunge', 'farmerCarry', 'dips', 'towelCurl', 'superman', 'deadBug', 'legRaise', 'bicycleCrunch'].includes(key)) assert(p.ankles[0].distanceTo(firstAnkle) < 0.01, `${key}: the planted foot slides at ${depth}`);
       if (lying) assert(p.flat.shoulder[1] < 0.6, `${key}: shoulders should be down`);
       // 2D: every joint above the floor and inside the frame.
@@ -225,9 +229,9 @@ for (const depth of [0, 1]) {
         }
       }
     }
-    if (!movement.hold && !wristOnly) {
+    if (movement.hold == null && !wristOnly) {
       // Standing moves move the shoulders; lying ones the hips (or the feet).
-      const part = p => (handsMove ? p.sides[0].wrist : key === 'farmerCarry' ? p.ankles[1] : lying || reclined ? (key === 'hamstringWalkout' ? p.ankles[0] : key === 'superman' || key === 'crunch' ? p.sides[0].shoulder : ['deadBug', 'legRaise', 'bicycleCrunch'].includes(key) ? p.ankles[1] : key === 'russianTwist' ? p.sides[0].grip : p.hips[0]) : p.sides[0].shoulder);
+      const part = p => (handsMove ? p.sides[0].wrist : key === 'farmerCarry' || key === 'hangingKneeRaise' ? p.ankles[1] : lying || reclined ? (key === 'hamstringWalkout' ? p.ankles[0] : key === 'superman' || key === 'crunch' ? p.sides[0].shoulder : ['deadBug', 'legRaise', 'bicycleCrunch'].includes(key) ? p.ankles[1] : key === 'russianTwist' ? p.sides[0].grip : p.hips[0]) : p.sides[0].shoulder);
       const moved = part(r3.pose(0, {})).distanceTo(part(r3.pose(1, {})));
       // A shrug is a short lift: the shoulders rise about 5 cm.
       assert(moved > (/Shrug/.test(key) ? 0.04 : 0.1), `${key}: barely moves (${moved.toFixed(3)} m)`);
@@ -422,6 +426,37 @@ for (const depth of [0, 1]) {
       assert(turned.sides[0].grip.distanceTo(turned.sides[1].grip) < 0.2, 'russian twist: hands together');
       assert(mid.ankles[0].distanceTo(turned.ankles[0]) < 0.01 && mid.hips[0].y > 0.1, 'russian twist: feet and seat stay put');
     }
+  }
+  // Batch 17, hanging and standing core. The knee raise lifts the knees past
+  // the hips with the hands on the bar; the cable crunch curls the chest
+  // down with the hips and knees still; the side plank rests on the near
+  // forearm and the feet, its far arm up; the Pallof press pushes the hands
+  // straight out from the chest; the windmill keeps the bell up while the
+  // near shoulder rises and the far hand drops.
+  {
+    const kr = makeBody({ pose: 'hangingKneeRaise' });
+    const [h0, h1] = [kr.pose(0, {}), kr.pose(1, {})];
+    assert(h0.knees[0].y < h0.hips[0].y - 0.3 && h1.knees[0].y > h1.hips[0].y, 'knee raise: knees come up past the hips');
+    assert(h0.sides[0].wrist.distanceTo(h1.sides[0].wrist) < 0.01 && h0.sides[0].shoulder.distanceTo(h1.sides[0].shoulder) < 0.02, 'knee raise: arms stay straight on the bar');
+    const cc = makeBody({ pose: 'cableCrunch' });
+    const [c0, c1] = [cc.pose(0, {}), cc.pose(1, {})];
+    assert(c0.hips[0].distanceTo(c1.hips[0]) < 0.005 && c0.knees[0].distanceTo(c1.knees[0]) < 0.005, 'cable crunch: hips and knees stay put');
+    assert(c1.sides[0].shoulder.y < c0.sides[0].shoulder.y - 0.3, 'cable crunch: the chest curls down');
+    for (const p of [c0, c1]) assert(p.sides[0].wrist.distanceTo(p.sides[0].shoulder) < 0.35 && p.ankles[0].y < 0.1, 'cable crunch: hands by the head, shins on the floor');
+    const sp = makeBody({ pose: 'sidePlank' }).pose(0, {});
+    assert(Math.abs(sp.sides[0].elbow.y - 0.05) < 0.01 && Math.abs(sp.ankles[0].y - 0.05) < 0.01, 'side plank: on the near forearm and the feet');
+    assert(Math.abs(sp.sides[0].wrist.y - 0.05) < 0.02 && sp.sides[0].wrist.x > sp.sides[0].elbow.x + 0.15, 'side plank: forearm along the floor, out in front');
+    assert(sp.sides[1].wrist.y > sp.sides[1].shoulder.y + 0.4 && sp.sides[1].shoulder.y > sp.sides[0].shoulder.y + 0.2, 'side plank: on the near side, far arm up');
+    assert(sp.hips[0].y > 0.15 && sp.hips[0].y < sp.sides[0].shoulder.y, 'side plank: hips up in a straight line');
+    const pp = makeBody({ pose: 'pallofPress' });
+    const [p0, p1] = [pp.pose(0, {}), pp.pose(1, {})];
+    assert(p1.sides[0].wrist.z > p0.sides[0].wrist.z + 0.25 && Math.abs(p1.sides[0].wrist.y - p0.sides[0].wrist.y) < 0.1, 'pallof press: hands straight out');
+    assert(p1.sides[0].grip.distanceTo(p1.sides[1].grip) < 0.12, 'pallof press: hands together');
+    const wm = makeBody({ pose: 'kbWindmill' });
+    const [w0, w1] = [wm.pose(0, {}), wm.pose(1, {})];
+    for (const p of [w0, w1]) assert(p.sides[0].wrist.y > p.sides[0].shoulder.y + 0.45, 'windmill: the bell stays overhead');
+    assert(w1.sides[0].shoulder.y > w1.sides[1].shoulder.y + 0.15 && w1.sides[1].wrist.y < w0.sides[1].wrist.y - 0.3, 'windmill: near shoulder up, far hand down');
+    assert(w0.ankles[0].distanceTo(w1.ankles[0]) < 0.01, 'windmill: feet stay put');
   }
   // Dips: hands stay on the bars while the shoulders drop; flys open wide.
   {

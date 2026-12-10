@@ -345,6 +345,11 @@ export function makeBody({ pose: poseName } = {}) {
       return { shoulder, elbow, wrist, grip, handle, armDir: dir, twistAxis, twistAngle, gripping: Boolean(arm.thumb) };
     });
 
+    // A side plank: the pose is built lying on the back, then rolled onto
+    // the near side and tipped up about the near ankle until the near elbow
+    // is as low as it, both resting on the floor.
+    if (s2.roll) rollOntoSide(q, at, sides, [pelvis, lift]);
+
     const knees = [0, 1].map(s => at[segId(s, SEG.shin)]);
     const ankles = [0, 1].map(s => at[segId(s, SEG.foot)]);
     const hips = [0, 1].map(s => at[segId(s, SEG.thigh)]);
@@ -375,6 +380,51 @@ export function makeBody({ pose: poseName } = {}) {
 
   const walks = pose(0, {}).flat.travel != null;
   return { pose, props, focus, height, length, upright: height > length, gearKinds, walks, bind: bindBody, skin: skinBody };
+}
+
+// Roll a posed body (lying on its back, head toward −z) onto its near
+// side, then tip it up about the near ankle until the near elbow comes down
+// to the ankle's height, and set both on the floor. Everything is turned in
+// place: segment turns and roots, the arms' points and directions, and the
+// extra turns (the pelvis) and vectors (a shrug's lift) passed in.
+const REST_ON_FLOOR = 0.05;
+function rollOntoSide(q, at, sides, [pelvis, lift]) {
+  const roll = new Quaternion().setFromAxisAngle(Z, -Math.PI / 2);
+  const ankle = at[segId(0, SEG.foot)].clone().applyQuaternion(roll);
+  const elbow = sides[0].elbow.clone().applyQuaternion(roll);
+  // Tip up about x through the ankle: solve for the elbow's height.
+  const v = elbow.clone().sub(ankle);
+  const heightAt = a => v.y * Math.cos(a) - v.z * Math.sin(a);
+  let lo = -Math.PI / 3;
+  let hi = Math.PI / 3;
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    if (heightAt(mid) < 0) lo = mid;
+    else hi = mid;
+  }
+  const turn = rotX((lo + hi) / 2).multiply(roll);
+  const shift = new Vector3(0, REST_ON_FLOOR, 0).sub(ankle.clone().applyQuaternion(rotX((lo + hi) / 2)));
+  const done = new Set();
+  const point = p => {
+    if (!p || done.has(p)) return;
+    done.add(p);
+    p.applyQuaternion(turn).add(shift);
+  };
+  const vector = d => {
+    if (!d || done.has(d)) return;
+    done.add(d);
+    d.applyQuaternion(turn);
+  };
+  for (let i = 0; i < q.length; i++) {
+    q[i] = turn.clone().multiply(q[i]);
+    point(at[i]);
+  }
+  pelvis.premultiply(turn);
+  vector(lift);
+  for (const s of sides) {
+    for (const p of [s.shoulder, s.elbow, s.wrist, s.grip]) point(p);
+    for (const d of [s.handle, s.armDir, s.twistAxis]) vector(d);
+  }
 }
 
 // The weights, placed in the hands or where the pose says. A weight lies

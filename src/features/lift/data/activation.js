@@ -1298,6 +1298,74 @@ export const MOVEMENTS = {
       ["sideDelt", "frontDelt", "triceps"],
     ),
   },
+
+  // ---- Back and hamstrings. The bird dog works the lumbar multifidus and
+  // the glutes at moderate levels (Ekstrom et al. 2007); a 45° back
+  // extension pushes the spinal erectors past half of their max with the
+  // hamstrings and glutes behind them; the Nordic curl is among the hardest
+  // hamstring moves measured, near its max on the way down; lying leg curls
+  // work the hamstrings with the calves (gastrocnemius) helping bend the
+  // knee. The numbers are rounded estimates, not one study's values.
+
+  // An arm and the opposite leg reach away: the back and glutes lift and
+  // hold the leg, the front shoulder and traps the arm, and the abs and
+  // obliques stop the hips tipping.
+  birdDog: {
+    name: "Bird dog",
+    rig: "body",
+    rigOptions: { pose: "birdDog" },
+    cycleMs: 3800,
+    alternate: true,
+    liftFirst: true,
+    phases: ["Reaching out", "Hold", "Bringing back", "Hands and knees"],
+    muscles: musclesOf({ lowerBack: 0.46, glutes: 0.42, hamstrings: 0.25, frontDelt: 0.28, traps: 0.22 }, { obliques: 0.3, abs: 0.2 }),
+  },
+
+  // The spinal erectors lift the trunk back to straight, with the glutes
+  // and hamstrings straightening the hips.
+  backExtension: {
+    name: "Back extension",
+    rig: "body",
+    rigOptions: { pose: "backExtension" },
+    cycleMs: 3600,
+    phases: ["Lowering", "Bottom", "Raising", "Straight"],
+    muscles: musclesOf({ lowerBack: 0.62, hamstrings: 0.45, glutes: 0.38 }, { traps: 0.15, calves: 0.1 }),
+  },
+
+  // The hamstrings brake the body's fall about the knees; the glutes and
+  // back keep the hips straight so the hamstrings can't cheat.
+  nordicCurl: {
+    name: "Nordic curl",
+    rig: "body",
+    rigOptions: { pose: "nordicCurl" },
+    cycleMs: 5200,
+    liftFirst: true,
+    phases: ["Lowering slowly", "Catch", "Pushing back up", "Tall"],
+    muscles: musclesOf({ hamstrings: 0.9, calves: 0.3 }, { glutes: 0.38, lowerBack: 0.32, abs: 0.22 }),
+  },
+
+  // A band is light at the start and heaviest with the heels up.
+  bandLegCurl: {
+    name: "Band leg curl",
+    rig: "body",
+    rigOptions: { pose: "bandLegCurl" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Curling", "Squeeze", "Lowering", "Legs long"],
+    muscles: musclesOf({ hamstrings: 0.55, calves: 0.28 }, { glutes: 0.12, lowerBack: 0.1 }),
+  },
+
+  // The machine keeps the load on the whole way; the hands hold the
+  // handles to keep the hips down.
+  machineLegCurl: {
+    name: "Leg curl",
+    rig: "body",
+    rigOptions: { pose: "machineLegCurl" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Curling", "Squeeze", "Lowering", "Legs long"],
+    muscles: musclesOf({ hamstrings: 0.75, calves: 0.35 }, { glutes: 0.12, forearms: 0.15, lowerBack: 0.1 }),
+  },
 };
 
 // Which exercises have muscle data so far. New ones are added five a day,
@@ -1389,6 +1457,11 @@ export const BY_EXERCISE = {
   "side-plank": "sidePlank",
   "pallof-press": "pallofPress",
   "kb-windmill": "kbWindmill",
+  "bird-dog": "birdDog",
+  "back-extension": "backExtension",
+  "nordic-curl": "nordicCurl",
+  "band-leg-curl": "bandLegCurl",
+  "machine-leg-curl": "machineLegCurl",
 };
 export const movementFor = exercise => MOVEMENTS[BY_EXERCISE[exercise?.id]] ?? null;
 

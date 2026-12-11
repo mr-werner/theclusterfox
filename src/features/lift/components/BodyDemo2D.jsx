@@ -52,7 +52,7 @@ function Gear({ kind, at, path, pivot, from }) {
       </g>
     );
   }
-  if (kind === "lever") {
+  if (kind === "lever" || kind === "roller") {
     return (
       <g className="lp-gear lp-gear-lever">
         <line className="lp-lever" x1={pivot[0]} y1={pivot[1]} x2={at[0]} y2={at[1]} />

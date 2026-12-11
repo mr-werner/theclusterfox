@@ -15,7 +15,7 @@ import { makeBody, bindBody } from '../anatomy3d/bodyRig.js';
 
 const pushup = MOVEMENTS.pushup;
 assert.equal(movementFor(exercisesById.get('push-up')), pushup);
-assert.equal(movementFor(exercisesById.get('bird-dog')), null, 'later batches wait for their own data');
+assert.equal(movementFor(exercisesById.get('leg-press')), null, 'later batches wait for their own data');
 
 // Every muscle belongs to a real LiftFox group and matches parts in the 3D model.
 const index = JSON.parse(fs.readFileSync(new URL('../../../../public/anatomy/index.json', import.meta.url)));
@@ -160,6 +160,7 @@ for (const depth of [0, 1]) {
     'band-pushdown': 'triceps', 'bench-dip': 'triceps', 'wrist-curl': 'forearms', 'towel-wring': 'forearms', superman: 'lowerBack',
     crunch: 'abs', 'dead-bug': 'abs', 'leg-raise': 'abs', 'bicycle-crunch': 'obliques', 'russian-twist': 'obliques',
     'hanging-knee-raise': 'abs', 'cable-crunch': 'abs', 'side-plank': 'obliques', 'pallof-press': 'obliques', 'kb-windmill': 'obliques',
+    'bird-dog': 'lowerBack', 'back-extension': 'lowerBack', 'nordic-curl': 'hamstrings', 'band-leg-curl': 'hamstrings', 'machine-leg-curl': 'hamstrings',
   };
   for (const [id, leader] of Object.entries(batch)) {
     const movement = movementFor(exercisesById.get(id));
@@ -184,14 +185,15 @@ for (const depth of [0, 1]) {
     const r3 = makeBody(movement.rigOptions);
     const r2 = makeBody2d(movement.rigOptions);
     const floorCore = ['crunch', 'deadBug', 'legRaise', 'bicycleCrunch', 'russianTwist'].includes(key);
-    const lying = floorCore || key === 'sidePlank' || /bridge|thrust|walkout|benchPress|floorPress|closeGrip|dbFly|skullCrusher/i.test(key);
+    const legCurl = ['bandLegCurl', 'machineLegCurl'].includes(key);
+    const lying = floorCore || legCurl || key === 'sidePlank' || /bridge|thrust|walkout|benchPress|floorPress|closeGrip|dbFly|skullCrusher/i.test(key);
     const hanging = /pullUp|chinUp|deadHang|hangingKneeRaise/i.test(key);
     // Kneeling: the knees rest on the floor.
-    const kneeling = key === 'cableCrunch';
+    const kneeling = ['cableCrunch', 'birdDog', 'nordicCurl'].includes(key);
     // Presses and pulls hold the body still and move the hands.
-    const handsMove = !floorCore && key !== 'hangingKneeRaise' && /Press|closeGrip|Ohp|Pulldown|dbRow|barbellRow|seatedCableRow|bandRow|kbRow|machineRow|Raise|Fly|PullApart|facePull|Curl|Extension|skullCrusher|Pushdown/.test(key);
+    const handsMove = !floorCore && !legCurl && !['hangingKneeRaise', 'nordicCurl', 'backExtension'].includes(key) && /Press|closeGrip|Ohp|Pulldown|dbRow|barbellRow|seatedCableRow|bandRow|kbRow|machineRow|Raise|Fly|PullApart|facePull|Curl|Extension|skullCrusher|Pushdown/.test(key);
     // Long but not lying down: framed by length, shoulders up off the floor.
-    const reclined = ['dbRow', 'invertedRow', 'proneYRaise', 'superman'].includes(key);
+    const reclined = ['dbRow', 'invertedRow', 'proneYRaise', 'superman', 'birdDog', 'backExtension', 'nordicCurl'].includes(key);
     // Only the hands move at the wrist; checked on their own below.
     const wristOnly = ['wristCurl', 'towelWring'].includes(key);
     const reps = [0, 0.25, 0.5, 0.75, 1].map(depth => ({ depth, rep: {} }));
@@ -214,7 +216,7 @@ for (const depth of [0, 1]) {
       const a2 = p.flat.legs[0].ankle;
       // (The side plank is rolled onto its side after, so its ankle moves.)
       if (key !== 'sidePlank') assert(Math.abs(p.ankles[0].y - a2[1]) < 0.01 && Math.abs(p.ankles[0].z - a2[0]) < 0.01, `${key}: ankle off its spot`);
-      if (!movement.jump && !hanging && !['hamstringWalkout', 'walkingLunge', 'farmerCarry', 'dips', 'towelCurl', 'superman', 'deadBug', 'legRaise', 'bicycleCrunch'].includes(key)) assert(p.ankles[0].distanceTo(firstAnkle) < 0.01, `${key}: the planted foot slides at ${depth}`);
+      if (!movement.jump && !hanging && !['hamstringWalkout', 'walkingLunge', 'farmerCarry', 'dips', 'towelCurl', 'superman', 'deadBug', 'legRaise', 'bicycleCrunch', 'bandLegCurl', 'machineLegCurl'].includes(key)) assert(p.ankles[0].distanceTo(firstAnkle) < 0.01, `${key}: the planted foot slides at ${depth}`);
       if (lying) assert(p.flat.shoulder[1] < 0.6, `${key}: shoulders should be down`);
       // 2D: every joint above the floor and inside the frame.
       const [vx, vy, vw, vh] = r2.view;
@@ -231,7 +233,7 @@ for (const depth of [0, 1]) {
     }
     if (movement.hold == null && !wristOnly) {
       // Standing moves move the shoulders; lying ones the hips (or the feet).
-      const part = p => (handsMove ? p.sides[0].wrist : key === 'farmerCarry' || key === 'hangingKneeRaise' ? p.ankles[1] : lying || reclined ? (key === 'hamstringWalkout' ? p.ankles[0] : key === 'superman' || key === 'crunch' ? p.sides[0].shoulder : ['deadBug', 'legRaise', 'bicycleCrunch'].includes(key) ? p.ankles[1] : key === 'russianTwist' ? p.sides[0].grip : p.hips[0]) : p.sides[0].shoulder);
+      const part = p => (handsMove ? p.sides[0].wrist : key === 'farmerCarry' || key === 'hangingKneeRaise' ? p.ankles[1] : lying || reclined ? (key === 'hamstringWalkout' ? p.ankles[0] : ['superman', 'crunch', 'backExtension'].includes(key) ? p.sides[0].shoulder : ['deadBug', 'legRaise', 'bicycleCrunch', 'birdDog'].includes(key) ? p.ankles[1] : legCurl ? p.ankles[0] : key === 'russianTwist' ? p.sides[0].grip : p.hips[0]) : p.sides[0].shoulder);
       const moved = part(r3.pose(0, {})).distanceTo(part(r3.pose(1, {})));
       // A shrug is a short lift: the shoulders rise about 5 cm.
       assert(moved > (/Shrug/.test(key) ? 0.04 : 0.1), `${key}: barely moves (${moved.toFixed(3)} m)`);
@@ -458,6 +460,46 @@ for (const depth of [0, 1]) {
     assert(w1.sides[0].shoulder.y > w1.sides[1].shoulder.y + 0.15 && w1.sides[1].wrist.y < w0.sides[1].wrist.y - 0.3, 'windmill: near shoulder up, far hand down');
     assert(w0.ankles[0].distanceTo(w1.ankles[0]) < 0.01, 'windmill: feet stay put');
   }
+  // Batch 18, back and hamstrings. The bird dog reaches one arm and the
+  // other side's leg out level with the back, the hips still; the back
+  // extension bends at the hips with the feet and hips fixed; the Nordic
+  // curl tips the straight body forward about the knees; the leg curls
+  // bring the heels up toward the glutes with the thighs still, the band
+  // or the machine's roller following the ankles.
+  {
+    const bd = makeBody({ pose: 'birdDog' });
+    for (const stride of [0, 1]) {
+      const [lo, hi] = [bd.pose(0, { stride }), bd.pose(1, { stride })];
+      const [arm, leg] = stride ? [1, 0] : [0, 1];
+      for (const p of [lo, hi]) assert(p.knees[1 - leg].y < 0.1 && p.sides[1 - arm].wrist.y < 0.1, `bird dog: on one hand and one knee (rep ${stride})`);
+      assert(Math.abs(hi.ankles[leg].y - hi.hips[leg].y) < 0.12 && hi.ankles[leg].z < hi.hips[leg].z - 0.7, `bird dog: the leg reaches back level (rep ${stride})`);
+      assert(Math.abs(hi.sides[arm].wrist.y - hi.sides[arm].shoulder.y) < 0.12 && hi.sides[arm].wrist.z > hi.sides[arm].shoulder.z + 0.4, `bird dog: the arm reaches forward level (rep ${stride})`);
+      assert(lo.hips[0].distanceTo(hi.hips[0]) < 0.005, 'bird dog: the hips stay put');
+      assert(!lo.sides[0].gripping, 'bird dog: open hands');
+    }
+    const be = makeBody({ pose: 'backExtension' });
+    const [e0, e1] = [be.pose(0, {}), be.pose(1, {})];
+    assert(e0.hips[0].distanceTo(e1.hips[0]) < 0.005 && e0.ankles[0].distanceTo(e1.ankles[0]) < 0.005, 'back extension: hips and feet stay on the bench');
+    assert(e1.sides[0].shoulder.y < e0.sides[0].shoulder.y - 0.5 && e1.sides[0].shoulder.y > 0.15, 'back extension: lowers toward the floor');
+    const nc = makeBody({ pose: 'nordicCurl' });
+    const [n0, n1] = [nc.pose(0, {}), nc.pose(1, {})];
+    assert(n0.knees[0].distanceTo(n1.knees[0]) < 0.02 && n0.ankles[0].distanceTo(n1.ankles[0]) < 0.005, 'nordic curl: knees and heels stay put');
+    assert(n1.sides[0].shoulder.y < n0.sides[0].shoulder.y - 0.4 && n1.sides[0].shoulder.z > n0.sides[0].shoulder.z + 0.5, 'nordic curl: the body tips forward');
+    for (const p of [n0, n1]) {
+      // Side on (the joints sit at different widths).
+      const side = v => v.clone().sub(p.knees[0]).setX(0).normalize();
+      assert(side(p.hips[0]).dot(side(p.sides[0].shoulder)) > 0.99, 'nordic curl: straight from the knees to the shoulders');
+    }
+    for (const key of ['bandLegCurl', 'machineLegCurl']) {
+      const lc = makeBody({ pose: key });
+      const [l0, l1] = [lc.pose(0, {}), lc.pose(1, {})];
+      assert(l0.knees[0].distanceTo(l1.knees[0]) < 0.02 && l0.hips[0].distanceTo(l1.hips[0]) < 0.005, `${key}: thighs stay still`);
+      assert(l1.ankles[0].y > l0.ankles[0].y + 0.3 && l1.ankles[0].distanceTo(l1.hips[0]) < 0.5, `${key}: heels curl up toward the glutes`);
+      const g = l1.gear[0];
+      const to = key === 'bandLegCurl' ? g.handle : g.position;
+      assert(to.distanceTo(l1.ankles[0].clone().add(l1.ankles[1]).multiplyScalar(0.5)) < 0.15, `${key}: the band or roller follows the ankles`);
+    }
+  }
   // Dips: hands stay on the bars while the shoulders drop; flys open wide.
   {
     const d3 = makeBody({ pose: 'dips' });
@@ -491,7 +533,8 @@ for (const depth of [0, 1]) {
   for (const [key, m] of Object.entries(MOVEMENTS)) {
     if (m.rig !== 'body') continue;
     const flat = solveBodyFor(m.rigOptions.pose, 0.5, {});
-    const holds = flat.gear.length > 0 || flat.props.some(p => p.size[0] < 0.05 && p.size[1] < 0.05);
+    // (Gear on the legs, like a band round the ankles, isn't held.)
+    const holds = flat.gear.some(g => !g.feet) || (key === 'machineLegCurl') || flat.props.some(p => p.size[0] < 0.05 && p.size[1] < 0.05);
     if (!holds || key === 'gobletSquat' || key === 'overheadDbExtension') continue;
     const hands = m.rigOptions.oneArm ? [0] : [0, 1];
     for (const side of hands) assert(flat.arms[side].thumb, `${key}: hand ${side} should grip`);

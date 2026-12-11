@@ -267,6 +267,8 @@ export default class MuscleStage {
       if (!mesh) return;
       if (g.levers) {
         g.levers.forEach((l, k) => placeLever(mesh.children[k], l));
+      } else if (g.kind === "roller") {
+        placeRoller(mesh, g);
       } else if (g.points) {
         placeBand(mesh, g.points);
       } else if (g.positions) {
@@ -456,6 +458,14 @@ function gearMesh(kind) {
       lever.add(arm, handle);
       group.add(lever);
     }
+  } else if (kind === "roller") {
+    // A leg machine's padded roller (unit wide, stretched to fit) on two arms.
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1, 20), new THREE.MeshStandardMaterial({ color: 0x24201f, roughness: 0.85, metalness: 0.05 }));
+    pad.rotation.z = Math.PI / 2;
+    const roller = new THREE.Group();
+    roller.add(pad);
+    group.add(roller);
+    for (let k = 0; k < 2; k++) group.add(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 12), metal()));
   } else if (kind === "band") {
     // Rebuilt each frame to follow the hands (see placeBand).
     const band = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0xe0a21b, roughness: 0.6, metalness: 0 }));
@@ -484,6 +494,19 @@ function placeLever(lever, { from, to, handle }) {
   arm.quaternion.setFromUnitVectors(UP, span.normalize());
   grip.position.copy(to);
   grip.quaternion.setFromUnitVectors(UP, handle.clone().normalize());
+}
+
+// The roller across the legs and its two arms down from the pivot.
+function placeRoller(group, { position, arms, width }) {
+  const [roller, ...sides] = group.children;
+  roller.position.copy(position);
+  roller.scale.set(width, 1, 1);
+  arms.forEach(({ from, to }, k) => {
+    const span = to.clone().sub(from);
+    sides[k].position.copy(from).addScaledVector(span, 0.5);
+    sides[k].scale.set(1, span.length(), 1);
+    sides[k].quaternion.setFromUnitVectors(UP, span.normalize());
+  });
 }
 
 // A flat band through the points, as a thin tube.

@@ -342,7 +342,7 @@ export function makeBody({ pose: poseName } = {}) {
         grip = mirrorX(HANDLE_REST).sub(j.wrist).applyQuaternion(qHand).add(wrist);
         handle = mirrorX(HANDLE_ALONG).applyQuaternion(qHand);
       }
-      return { shoulder, elbow, wrist, grip, handle, armDir: dir, twistAxis, twistAngle, gripping: Boolean(arm.thumb) };
+      return { shoulder, elbow, wrist, grip, handle, armDir: dir, twistAxis, twistAngle, gripping: Boolean(arm.thumb) && !arm.open };
     });
 
     // A side plank: the pose is built lying on the back, then rolled onto
@@ -353,7 +353,7 @@ export function makeBody({ pose: poseName } = {}) {
     const knees = [0, 1].map(s => at[segId(s, SEG.shin)]);
     const ankles = [0, 1].map(s => at[segId(s, SEG.foot)]);
     const hips = [0, 1].map(s => at[segId(s, SEG.thigh)]);
-    return { q, pelvis, at, sides, knees, ankles, hips, lift, gear: gearFor(s2, sides, q[0]), flat: s2 };
+    return { q, pelvis, at, sides, knees, ankles, hips, lift, gear: gearFor(s2, sides, q[0], ankles), flat: s2 };
   }
 
   // Where the camera looks: the middle of the box the body moves through.
@@ -430,7 +430,7 @@ function rollOntoSide(q, at, sides, [pelvis, lift]) {
 // The weights, placed in the hands or where the pose says. A weight lies
 // along x when it isn't turned; a gripped handle turns to run through the fist.
 const along = dir => new Quaternion().setFromUnitVectors(X, dir.clone().normalize());
-function gearFor(flat, sides, trunkQ) {
+function gearFor(flat, sides, trunkQ, ankles) {
   return flat.gear.map(g => {
     const mid = sides[0].grip.clone().add(sides[1].grip).multiplyScalar(0.5);
     const gripping = sides.every(s => s.handle);
@@ -438,6 +438,7 @@ function gearFor(flat, sides, trunkQ) {
     let quaternion = new Quaternion();
     if (g.at === "hands") position = mid;
     else if (g.at === "near") position = sides[0].grip.clone();
+    else if (g.at === "ankles") position = ankles[0].clone().add(ankles[1]).multiplyScalar(0.5);
     else position = world(g.at);
     if (g.kind === "kettlebell") position = (g.at === "near" ? sides[0].grip : mid).clone().add(sides[0].armDir.clone().multiplyScalar(0.12));
     // A weight that hangs straight down from the hands (held by the horns,
@@ -455,7 +456,7 @@ function gearFor(flat, sides, trunkQ) {
       // A cable, band or towel from its anchor (out to the side by x, or the far
       // hand) to the handle in one hand or both: the mesh is a unit-long
       // line along y, stretched and turned to fit.
-      const end = g.at === "near" ? sides[0].grip : g.at === "far" ? sides[1].grip : mid;
+      const end = g.at === "near" ? sides[0].grip : g.at === "far" ? sides[1].grip : g.at === "ankles" ? position : mid;
       const from = g.between ? sides[1].grip.clone() : world(g.from, g.x ?? 0);
       const span = end.clone().sub(from);
       out.position = from.clone().add(span.clone().multiplyScalar(0.5));
@@ -470,6 +471,13 @@ function gearFor(flat, sides, trunkQ) {
     if (g.kind === "lever") {
       // Each lever hangs from the pivot, out at the hand's side, to its handle.
       out.levers = sides.map(s => ({ from: world(g.pivot, s.grip.x), to: s.grip.clone(), handle: s.handle?.clone() ?? new Vector3(1, 0, 0) }));
+    }
+    if (g.kind === "roller") {
+      // A machine's padded roller across both legs, on an arm each side
+      // from the pivot beside the knees.
+      out.position = world(g.at, 0);
+      out.arms = [1, -1].map(k => ({ from: world(g.pivot, k * g.x), to: world(g.at, k * g.x) }));
+      out.width = 2 * g.x;
     }
     if (g.kind === "band") {
       // Hand, under the arm, round the back to the other side and out to

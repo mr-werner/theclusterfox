@@ -1274,6 +1274,148 @@ function kbWindmill() {
   };
 }
 
+// ---- Back and hamstrings.
+
+// Bird dog: on hands and knees, hands under the shoulders and knees under
+// the hips. One arm reaches forward and the other side's leg straightens
+// back (depth 1), both to about the height of the back, then they come
+// back down; rep.stride swaps sides (0: near arm, far leg). The hips stay
+// level. Flat hands: the wrist bent back, fingers forward, palm down.
+function birdDog() {
+  const knee = [0, 0.065];
+  const hip = sub(knee, mul(thighDir(0), LEN.thigh));
+  const wristU = 0.05;
+  const shoulderU = wristU + REACH * 0.97;
+  const lean = deg(90) - Math.asin((shoulderU - hip[1]) / LEN.trunk);
+  const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+  const planted = [shoulder[0] + 0.02, wristU];
+  const down = sub(planted, shoulder);
+  const [a0, r0] = [Math.atan2(down[0], -down[1]), len(down)];
+  const armAt = t => {
+    const k = ease(t);
+    const a = lerp(a0, deg(96), k);
+    const r = lerp(r0, REACH * 0.97, k);
+    return {
+      wrist: add(shoulder, mul([Math.sin(a), -Math.cos(a)], r)), side: lerp(0, 0.02, k),
+      pole: lerp3([-1, 0, 0.3], [0, -1, 0.3], k), thumb: [0, 0, -1], open: true, wristBend: lerp(deg(-88), 0, k),
+    };
+  };
+  const legAt = t => {
+    const k = ease(t);
+    return { thigh: lerp(0, deg(-93), k), shin: lerp(deg(90), deg(93), k), foot: lerp(deg(168), deg(110), k), ...KNEEL };
+  };
+  return (d, rep = {}) => {
+    const near = rep.stride ? 0 : d;
+    const far = rep.stride ? d : 0;
+    return { lean, hip, legs: [legAt(far), legAt(near)], arms: [armAt(near), armAt(far)], gear: [], props: [] };
+  };
+}
+
+// Back extension on a 45° bench: the feet on the plate under a roller, the
+// pad across the top of the thighs. The body lowers forward from a straight
+// line (depth 0) by bending at the hips, about a right angle, and comes back
+// up. Hands by the ears.
+const BACK_EXT_LINE = deg(45);
+function backExtension() {
+  const ankle = [0, 0.2];
+  const shin = BACK_EXT_LINE;
+  const leg = { thigh: -shin, shin, foot: shin, width: 0.04, kneeOut: 0.02, toes: deg(4) };
+  const hip = add(ankle, mul([Math.sin(BACK_EXT_LINE), Math.cos(BACK_EXT_LINE)], LEN.thigh + LEN.shin));
+  // Along the leg (toward the hip) and out of its front (down and forward).
+  const up = [Math.sin(BACK_EXT_LINE), Math.cos(BACK_EXT_LINE)];
+  const front = [Math.cos(BACK_EXT_LINE), -Math.sin(BACK_EXT_LINE)];
+  const pad = add(add(hip, mul(up, -0.17)), mul(front, 0.13));
+  const plate = add(ankle, mul(up, -0.085));
+  const roller = add(add(ankle, mul(up, 0.06)), mul(front, -0.08));
+  const props = [
+    { center: pad, size: [0.08, 0.34], width: 0.4, tilt: BACK_EXT_LINE },
+    { center: plate, size: [0.3, 0.025], width: 0.45, tilt: BACK_EXT_LINE },
+    { center: roller, size: [0.07, 0.07], width: 0.4 },
+    // The frame: a beam along the floor from the plate to under the pad.
+    { center: [(plate[0] + pad[0]) / 2, 0.03], size: [pad[0] - plate[0] + 0.1, 0.06], width: 0.3 },
+    { center: [pad[0] + 0.05, (pad[1] - 0.1) / 2], size: [0.06, pad[1] - 0.1], width: 0.3 },
+  ];
+  return d => {
+    const lean = lerp(BACK_EXT_LINE, BACK_EXT_LINE + deg(88), ease(d));
+    const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+    return { lean, hip, legs: [leg, leg], arms: handsByEars(shoulder, lean), gear: [], props };
+  };
+}
+
+// Nordic curl: kneeling tall on a pad, the heels hooked under a roller.
+// The body stays straight from the knees to the head and tips forward
+// about the knees (depth 1, as far as you can hold it), the hands coming
+// down ready to catch, then comes back up.
+function nordicCurl() {
+  const knee = [0, 0.065];
+  const leg0 = kneelingLeg(0);
+  const ankle = add(knee, mul(shinDir(leg0.shin), LEN.shin));
+  return d => {
+    const k = ease(d);
+    const tip = lerp(deg(4), deg(64), k);
+    const leg = kneelingLeg(-tip);
+    const hip = sub(knee, mul(thighDir(leg.thigh), LEN.thigh));
+    const lean = tip;
+    const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+    // Hands in front of the chest, reaching down toward the floor at the bottom.
+    const a = {
+      wrist: trunkPoint(shoulder, lean, lerp(0.22, 0.36, k), lerp(-0.12, 0.1, k)), side: lerp(-0.07, -0.02, k),
+      pole: [lerp(-0.3, -0.6, k), -1, 0.45], poleIn: "trunk",
+    };
+    return {
+      lean, hip, legs: [leg, leg], arms: [a, a], gear: [],
+      props: [
+        { center: [ankle[0] + 0.01, ankle[1] + 0.085], size: [0.08, 0.08], width: 0.45 },
+        { center: [-0.12, 0.012], size: [0.62, 0.024], width: 0.5 },
+      ],
+    };
+  };
+}
+
+// Leg curls: lying face down, the thighs still, the heels curling up toward
+// the glutes (depth 1) and lowering. The band curl is on the floor, the
+// forearms folded under the chin and a band from a low anchor behind to the
+// ankles; the machine curl is on its pad, the hands on its handles, a
+// padded roller on the back of the ankles swinging from a pivot beside the
+// knees.
+function legCurl(o) {
+  const hip = [0, o.hipU];
+  const lean = deg(88);
+  const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+  const stance = { width: 0.05, kneeOut: 0, toes: deg(4) };
+  const rest = legTo(hip, add(hip, [-(LEN.thigh + LEN.shin) * 0.9995, -0.025]), deg(150), stance);
+  const knee = add(hip, mul(thighDir(rest.thigh), LEN.thigh));
+  return d => {
+    const k = ease(d);
+    const shin = lerp(rest.shin, o.top, k);
+    const leg = { ...rest, shin, foot: shin + lerp(rest.foot - rest.shin, deg(14), k) };
+    const ankle = add(knee, mul(shinDir(shin), LEN.shin));
+    const spec = { lean, hip, legs: [leg, leg], gear: [], props: [] };
+    if (o.machine) {
+      // The roller sits on the back of the shins just above the heels.
+      const back = [-Math.cos(shin), Math.sin(shin)];
+      const pad = add(add(ankle, mul(shinDir(shin), -0.06)), mul(back, 0.075));
+      const a = { wrist: trunkPoint(shoulder, lean, 0.22, 0.12), side: 0.06, pole: [0.2, -0.3, 1], poleIn: "trunk", thumb: [0, 0, -1] };
+      spec.arms = [a, a];
+      spec.gear.push({ kind: "roller", at: pad, pivot: knee, x: 0.2, feet: true });
+      const top = hip[1] - 0.125;
+      spec.props.push(
+        { center: [0.18, top - 0.03], size: [1.0, 0.06], width: 0.36 },
+        { center: [0.18, (top - 0.06) / 2], size: [0.12, top - 0.06], width: 0.3 },
+        { center: [knee[0], (knee[1] - 0.04) / 2], size: [0.08, knee[1] - 0.04], width: 0.5 },
+        // A handle each side of the front of the pad.
+        ...[-1, 1].map(x => ({ center: [a.wrist[0], a.wrist[1]], size: [0.035, 0.035], width: 0.04, x: x * 0.24 })),
+      );
+    } else {
+      // Forearms folded under the chin, elbows out.
+      const a = { wrist: trunkPoint(shoulder, lean, 0.075, 0.24), side: -0.11, pole: [0.2, 0.25, 1], poleIn: "trunk" };
+      spec.arms = [a, a];
+      spec.gear.push({ kind: "bandline", at: "ankles", from: [knee[0] - 0.85, 0.1], feet: true });
+    }
+    return spec;
+  };
+}
+
 // Heights for the lying poses: the shoulder joint sits about a back's
 // thickness above whatever the upper back rests on.
 const FLOOR_SHOULDER = [-0.98, LEN.backThick];
@@ -1472,6 +1614,12 @@ export const POSES = {
   sidePlank2d: sidePlank2d(),
   pallofPress: pallofPress(),
   kbWindmill: kbWindmill(),
+
+  birdDog: birdDog(),
+  backExtension: backExtension(),
+  nordicCurl: nordicCurl(),
+  bandLegCurl: legCurl({ hipU: 0.13, top: deg(198) }),
+  machineLegCurl: legCurl({ hipU: 0.56, top: deg(204), machine: true }),
 };
 
 /**
@@ -1507,7 +1655,7 @@ export function solveBody(name, depth, rep) {
       const t = add(mul(trunkFront(spec.lean), a.thumb[0]), mul(trunkUp(spec.lean), a.thumb[1]));
       thumb = [t[0], t[1], a.thumb[2]];
     }
-    return { shoulder, wrist, side: a.side, pole, elbow, elbowOut: out, thumb, wristBend: a.wristBend ?? 0 };
+    return { shoulder, wrist, side: a.side, pole, elbow, elbowOut: out, thumb, open: a.open ?? false, wristBend: a.wristBend ?? 0 };
   });
   return { lean: spec.lean, twist: spec.twist ?? 0, roll: spec.roll ?? false, hip: spec.hip, shoulder, shrug: spec.shrug ?? 0, legs, arms, gear: spec.gear, props: spec.props, travel: spec.travel, front: trunkFront(spec.lean), up: trunkUp(spec.lean) };
 }

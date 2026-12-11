@@ -469,6 +469,8 @@ const categories = [
       { name: "Kan", alt: "Netflix", url: "https://www.kan.org.il/", mark: "KN", color: "#0038b8", description: "Israel's public broadcaster, with free series, documentaries, news and live channels." },
       { name: "Pakistan Television", alt: "Netflix", url: "https://ptv.com.pk/", mark: "PT", color: "#01411c", description: "PTV, Pakistan's public broadcaster, with live channels, dramas and news online." },
       { name: "BTV", alt: "Netflix", url: "https://www.btv.gov.bd/", mark: "BT", color: "#006a4e", description: "Bangladesh Television, the public broadcaster, with live channels, news and dramas." },
+      { name: "Rupavahini", alt: "Netflix", url: "https://www.rupavahini.lk/", mark: "RV", color: "#8d153a", description: "Sri Lanka's public broadcaster, with live Sinhala and Tamil channels, news and teledramas." },
+      { name: "ITN", alt: "Netflix", url: "https://www.itn.lk/", mark: "IT", color: "#e31e24", description: "Sri Lanka's state-owned Independent Television Network, with live TV and programs online." },
     ],
   },
   {
@@ -583,6 +585,7 @@ const categories = [
       { name: "Kan Radio", alt: "Spotify", url: "https://www.kan.org.il/radio/", mark: "KR", color: "#0038b8", description: "Israel's public radio stations and podcasts, including Kan Bet, Kan 88 and Kan Gimel." },
       { name: "Radio Pakistan", alt: "Spotify", url: "https://www.radio.gov.pk/", mark: "RP", color: "#01411c", description: "Pakistan's public radio, streaming live news, music and regional stations." },
       { name: "Bangladesh Betar", alt: "Spotify", url: "https://betar.gov.bd/", mark: "BB", color: "#006a4e", description: "Bangladesh's public radio, streaming live news, music and regional stations." },
+      { name: "SLBC", alt: "Spotify", url: "https://www.slbc.lk/", mark: "SL", color: "#8d153a", description: "The Sri Lanka Broadcasting Corporation, Asia's oldest radio station, streaming live in Sinhala, Tamil and English." },
     ],
   },
   {
@@ -860,6 +863,7 @@ const categories = [
       { name: "Sabaq", alt: "Khan Academy", url: "https://www.sabaq.pk/", mark: "SB", color: "#0f8a5f", description: "Thousands of free video lessons in Urdu and English for school subjects in Pakistan." },
       { name: "Muktopaath", alt: "Coursera", url: "https://muktopaath.gov.bd/", mark: "MP", color: "#006a4e", description: "Bangladesh's free government e-learning platform, with skills and professional courses in Bangla." },
       { name: "10 Minute School", alt: "paid tutoring", url: "https://10minuteschool.com/", mark: "10", color: "#e6262d", description: "Bangladesh's largest online school, with free video lessons for school subjects and skills." },
+      { name: "e-Thaksalawa", alt: "paid tutoring", url: "https://www.ethaksalawa.moe.gov.lk/", mark: "eT", color: "#8d153a", description: "Sri Lanka's free national e-learning portal, with lessons for every grade in Sinhala, Tamil and English." },
     ],
   },
   {
@@ -907,6 +911,7 @@ const categories = [
       { name: "Goroh", alt: "paid dictionaries", url: "https://goroh.pp.ua/", mark: "Го", color: "#0057b7", description: "Free Ukrainian dictionary with meanings, word forms, synonyms and stress marks." },
       { name: "KBBI", alt: "paid dictionaries", url: "https://kbbi.kemdikbud.go.id/", mark: "KB", color: "#c8102e", description: "The official Indonesian dictionary from the national Language Development Agency." },
       { name: "Urdu Lughat", alt: "paid dictionaries", url: "https://udb.gov.pk/", mark: "UL", color: "#01411c", description: "The Urdu Dictionary Board's free online edition of its 22-volume historical Urdu dictionary." },
+      { name: "Madura Online", alt: "paid dictionaries", url: "https://www.maduraonline.com/", mark: "MO", color: "#f59e0b", description: "A free English–Sinhala dictionary made in Sri Lanka, online and as an app." },
     ],
   },
 ];

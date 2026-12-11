@@ -572,6 +572,11 @@ export const freeAppDetails = {
   "bKash": { limits: ["region"], note: "Free to send to other bKash users with a Bangladeshi phone number; cash-out has fees." },
   "Muktopaath": { note: "Free public courses from Bangladesh's a2i programme, with free certificates." },
   "10 Minute School": { limits: ["freeTier"], note: "Many free lessons; full courses and live classes are paid." },
+  "Rupavahini": { note: "Free public TV livestreams and programs." },
+  "ITN": { limits: ["ads"], note: "Free state-owned TV with ads." },
+  "SLBC": { note: "Live public radio, available worldwide." },
+  "e-Thaksalawa": { note: "Free public platform from Sri Lanka's Ministry of Education." },
+  "Madura Online": { limits: ["ads"], note: "Free with ads." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -984,4 +989,9 @@ export const freeAppCountries = {
   "bKash": "Bangladesh",
   "Muktopaath": "Bangladesh",
   "10 Minute School": "Bangladesh",
+  "Rupavahini": "Sri Lanka",
+  "ITN": "Sri Lanka",
+  "SLBC": "Sri Lanka",
+  "e-Thaksalawa": "Sri Lanka",
+  "Madura Online": "Sri Lanka",
 };

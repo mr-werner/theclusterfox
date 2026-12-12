@@ -136,6 +136,12 @@ function squat(o) {
       const a = { wrist: trunkPoint(shoulder, lean, 0.19, -0.17), side: -0.135, pole: [0.25, -1, 0.35], poleIn: "trunk" };
       spec.arms = [a, a];
       spec.gear.push({ kind: "dumbbell", at: "hands", along: "trunk" });
+    } else if (o.arms === "kbGoblet") {
+      // A kettlebell held by its horns at the chest, the bell hanging below
+      // the hands, palms in and thumbs up.
+      const a = { wrist: trunkPoint(shoulder, lean, 0.2, -0.15), side: -0.1, pole: [0.25, -1, 0.35], poleIn: "trunk", thumb: [0, 1, 0] };
+      spec.arms = [a, a];
+      spec.gear.push({ kind: "kettlebell", at: "hands", drop: 0.02 });
     } else if (o.arms === "bar") {
       const bar = trunkPoint(hip, lean, -0.075, 0.455);
       const a = { wrist: bar, side: 0.2, pole: [-0.35, -1, 0.5], poleIn: "trunk", thumb: OVERHAND };
@@ -1416,6 +1422,126 @@ function legCurl(o) {
   };
 }
 
+// ---- Leg machines and kickbacks.
+
+// Leg press on a 45° sled: lying back on the seat's sloping pad, the feet
+// flat on the sled's plate. The plate runs up and down its rail; the knees
+// bend toward the chest (depth 1, about a right angle) and press back out
+// short of locking. The hands hold the handles beside the seat.
+const SLED = deg(45);
+function legPress() {
+  const hip = [0, 0.5];
+  const lean = deg(-48);
+  const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+  const rail = [Math.sin(SLED), Math.cos(SLED)];
+  // The soles face up the rail: the foot is tipped back until "down" for
+  // the foot points along it.
+  const foot = -(Math.PI - SLED);
+  const soleDown = turn([0, -1], foot);
+  const toes = turn([1, 0], foot);
+  const stance = { width: 0.1, kneeOut: 0.22, toes: deg(10) };
+  const ankleAt = s => add(add(hip, [0.06, 0.12]), mul(rail, s));
+  const plateAt = s => add(add(ankleAt(s), mul(soleDown, 0.085)), mul(toes, 0.05));
+  // The rail under the plate, from below the bottom to past the top.
+  const [lo, hi] = [plateAt(0.25), plateAt(0.85)];
+  const under = [Math.cos(SLED), -Math.sin(SLED)];
+  const railMid = add(mul(add(lo, hi), 0.5), mul(under, 0.2));
+  const a = { wrist: trunkPoint(shoulder, lean, 0.1, -0.42), side: 0.15, pole: [-0.2, 0.2, 1], poleIn: "trunk", thumb: [1, 0, 0] };
+  const props = [
+    // Seat and its sloping back pad.
+    { center: [-0.04, (hip[1] - 0.1) / 2], size: [0.42, hip[1] - 0.1], width: 0.46 },
+    { center: trunkPoint(hip, lean, -(LEN.backThick + 0.05), 0.3), size: [0.08, 0.68], width: 0.46, tilt: lean },
+    // The sled's rail, and the frame from the floor up to it.
+    { center: railMid, size: [0.07, 0.95], width: 0.5, tilt: SLED },
+    { center: [railMid[0] - 0.1, (railMid[1] - 0.1) / 2], size: [0.08, railMid[1] - 0.1], width: 0.5 },
+    // A handle each side of the seat.
+    ...[-1, 1].map(x => ({ center: a.wrist, size: [0.035, 0.035], width: 0.04, x: x * 0.33 })),
+  ];
+  return d => {
+    const s = lerp(0.68, 0.45, ease(d));
+    const leg = legTo(hip, ankleAt(s), foot, stance);
+    return {
+      lean, hip, legs: [leg, leg], arms: [a, a], props,
+      gear: [{ kind: "sled", at: plateAt(s), tilt: Math.PI / 2 + foot, feet: true }],
+    };
+  };
+}
+
+// Leg extension: sitting tall on the machine, the back on its pad and the
+// knees at the seat's edge. A padded roller on the front of the shins,
+// just above the ankles, swings up from the pivot beside the knees as the
+// legs straighten (depth 1) and comes back down. Hands on the handles.
+function legExtension() {
+  const hip = [0, 0.56];
+  const lean = deg(-8);
+  const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+  const thigh = deg(86);
+  const knee = add(hip, mul(thighDir(thigh), LEN.thigh));
+  const stance = { width: 0.06, kneeOut: 0.06, toes: deg(4) };
+  const a = { wrist: trunkPoint(shoulder, lean, 0.12, -0.42), side: 0.13, pole: [-0.2, 0.2, 1], poleIn: "trunk", thumb: [1, 0, 0] };
+  const props = [
+    { center: [0.17, hip[1] - 0.125 - 0.03], size: [0.5, 0.06], width: 0.42 },
+    { center: [0.17, (hip[1] - 0.185) / 2], size: [0.12, hip[1] - 0.185], width: 0.3 },
+    { center: trunkPoint(hip, lean, -(LEN.backThick + 0.05), 0.32), size: [0.08, 0.62], width: 0.42, tilt: lean },
+    ...[-1, 1].map(x => ({ center: a.wrist, size: [0.035, 0.035], width: 0.04, x: x * 0.3 })),
+  ];
+  return d => {
+    const shin = lerp(deg(8), deg(-82), ease(d));
+    const leg = { thigh, shin, foot: shin + deg(-6), ...stance };
+    const ankle = add(knee, mul(shinDir(shin), LEN.shin));
+    // The front of the shin, a little above the ankle.
+    const front = [Math.cos(shin), -Math.sin(shin)];
+    const pad = add(add(ankle, mul(shinDir(shin), -0.07)), mul(front, 0.08));
+    return {
+      lean, hip, legs: [leg, leg], arms: [a, a], props,
+      gear: [{ kind: "roller", at: pad, pivot: knee, x: 0.22, feet: true }],
+    };
+  };
+}
+
+// Band glute kickback: on hands and knees (the bird dog's start), a band
+// round both feet. The near leg kicks back and up, nearly straight, until
+// the thigh is a little above the hips (depth 1), against the band from
+// the other foot, then comes back under the hips.
+function bandKickback() {
+  const knee = [0, 0.065];
+  const hip = sub(knee, mul(thighDir(0), LEN.thigh));
+  const wristU = 0.05;
+  const shoulderU = wristU + REACH * 0.97;
+  const lean = deg(90) - Math.asin((shoulderU - hip[1]) / LEN.trunk);
+  const shoulder = add(hip, mul(trunkUp(lean), LEN.trunk));
+  const planted = [shoulder[0] + 0.02, wristU];
+  const hand = { wrist: planted, side: 0, pole: [-1, 0, 0.3], thumb: [0, 0, -1], open: true, wristBend: deg(-88) };
+  const still = kneelingLeg(0);
+  return d => {
+    const k = ease(d);
+    const kick = { thigh: lerp(0, deg(-104), k), shin: lerp(deg(90), deg(110), k), foot: lerp(deg(168), deg(118), k), ...KNEEL };
+    return {
+      lean, hip, legs: [kick, still], arms: [hand, hand], props: [],
+      gear: [{ kind: "bandline", at: "ankles", between: true, feet: true }],
+    };
+  };
+}
+
+// Standing calf raise on the edge of a step: the balls of the feet on the
+// edge, heels hanging off. The heels drop below the step, then the body
+// rises onto the toes (depth 1), pivoting about the balls of the feet.
+const STEP_U = 0.15;
+const BALL = [0.12, -0.06];
+function calfRaise() {
+  const stance = { width: 0.05, kneeOut: 0.04, toes: deg(6) };
+  return d => {
+    const foot = lerp(deg(-20), deg(34), ease(d));
+    const ankle = sub([0, STEP_U], turn(BALL, foot));
+    const leg = { thigh: 0, shin: deg(1), foot, ...stance };
+    const hip = hipFromAnkle(ankle, leg);
+    const lean = deg(2);
+    const spec = { lean, hip, legs: [leg, leg], gear: [], props: [{ center: [0.17, STEP_U / 2], size: [0.34, STEP_U], width: 0.8 }] };
+    armsAtSides(spec);
+    return spec;
+  };
+}
+
 // Heights for the lying poses: the shoulder joint sits about a back's
 // thickness above whatever the upper back rests on.
 const FLOOR_SHOULDER = [-0.98, LEN.backThick];
@@ -1620,6 +1746,12 @@ export const POSES = {
   nordicCurl: nordicCurl(),
   bandLegCurl: legCurl({ hipU: 0.13, top: deg(198) }),
   machineLegCurl: legCurl({ hipU: 0.56, top: deg(204), machine: true }),
+
+  legPress: legPress(),
+  legExtension: legExtension(),
+  bandKickback: bandKickback(),
+  kbGobletSquat: squat({ thigh: deg(100), shin: deg(36), trunk: deg(24), arms: "kbGoblet", stance: { width: 0.09, kneeOut: 0.45, toes: deg(16) } }),
+  calfRaise: calfRaise(),
 };
 
 /**

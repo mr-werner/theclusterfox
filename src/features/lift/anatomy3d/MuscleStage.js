@@ -466,6 +466,9 @@ function gearMesh(kind) {
     roller.add(pad);
     group.add(roller);
     for (let k = 0; k < 2; k++) group.add(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 12), metal()));
+  } else if (kind === "sled") {
+    // A leg press sled's plate: wide and flat, tipped to meet the soles.
+    group.add(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.38, 0.05), plate()));
   } else if (kind === "band") {
     // Rebuilt each frame to follow the hands (see placeBand).
     const band = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0xe0a21b, roughness: 0.6, metalness: 0 }));

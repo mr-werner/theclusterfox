@@ -1761,6 +1761,12 @@
   stroke-linecap: round;
 }
 
+.lp-2d .lp-gear-sled {
+  fill: rgba(30, 26, 26, 0.75);
+  stroke: #6a5f5c;
+  stroke-width: 0.6;
+}
+
 .lp-2d .lp-gear-curlbar circle {
   fill: #5a504d;
 }

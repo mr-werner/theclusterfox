@@ -38,8 +38,12 @@ function Bone({ name, bone, efforts, far, onPick }) {
 // a bell for the kettlebell. A band runs from the hand round the back; a
 // machine's lever swings down from its pivot to the handle; a cable runs
 // from its anchor to the handle.
-function Gear({ kind, at, path, pivot, from }) {
+function Gear({ kind, at, path, pivot, from, tilt }) {
   const r = gearRadius(kind);
+  if (kind === "sled") {
+    // A leg press sled's plate under the feet, tipped up its rail.
+    return <rect className="lp-gear lp-gear-sled" x={at[0] - 2.5} y={at[1] - 18} width={5} height={36} rx={1.2} transform={`rotate(${tilt} ${at[0]} ${at[1]})`} />;
+  }
   if (kind === "band") {
     const pts = [at, ...path].map(p => p.join(",")).join(" ");
     return <polyline className="lp-band" points={pts} />;

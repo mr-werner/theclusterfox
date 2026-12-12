@@ -102,7 +102,9 @@ export function makeBody2d({ pose: name, pose2d } = {}) {
       if (g.drop) return { kind: g.kind, at: add(near.grip, [0, g.drop * 100 + (g.kind === "kettlebell" ? 6 : 0)]) };
       if (g.kind === "kettlebell") return { kind: g.kind, at: add(near.grip, mul(near.dir, 11)) };
       // On the legs: a band to the ankles, a machine's roller on the shins.
-      if (g.at === "ankles") return { kind: g.kind, at: near.shin.from, from: m2cm(g.from) };
+      if (g.at === "ankles") return { kind: g.kind, at: near.shin.from, from: g.between ? far.shin.from : m2cm(g.from), fromFar: g.between };
+      // A leg press sled's plate, tipped like a sloping pad.
+      if (g.kind === "sled") return { kind: g.kind, at: m2cm(g.at), tilt: (g.tilt * 180) / Math.PI };
       if (g.kind === "roller") return { kind: g.kind, at: m2cm(g.at), pivot: m2cm(g.pivot) };
       if (g.kind === "cable" || g.kind === "bandline" || g.kind === "towel") {
         // To one hand or both; from an anchor, or (a band held between the
@@ -181,5 +183,5 @@ export function makeBody2d({ pose: name, pose2d } = {}) {
 
 /** How big each weight is drawn, side on (cm). */
 export function gearRadius(kind) {
-  return kind === "barbell" ? 22.5 : kind === "kettlebell" ? 9 : kind === "bar" || kind === "cable" || kind === "curlbar" ? 1.8 : kind === "bandline" || kind === "towel" ? 0 : kind === "band" || kind === "lever" ? 2.2 : kind === "roller" ? 4.5 : 5.5;
+  return kind === "barbell" ? 22.5 : kind === "kettlebell" ? 9 : kind === "bar" || kind === "cable" || kind === "curlbar" ? 1.8 : kind === "bandline" || kind === "towel" ? 0 : kind === "band" || kind === "lever" ? 2.2 : kind === "roller" ? 4.5 : kind === "sled" ? 22 : 5.5;
 }

@@ -471,6 +471,7 @@ const categories = [
       { name: "BTV", alt: "Netflix", url: "https://www.btv.gov.bd/", mark: "BT", color: "#006a4e", description: "Bangladesh Television, the public broadcaster, with live channels, news and dramas." },
       { name: "Rupavahini", alt: "Netflix", url: "https://www.rupavahini.lk/", mark: "RV", color: "#8d153a", description: "Sri Lanka's public broadcaster, with live Sinhala and Tamil channels, news and teledramas." },
       { name: "ITN", alt: "Netflix", url: "https://www.itn.lk/", mark: "IT", color: "#e31e24", description: "Sri Lanka's state-owned Independent Television Network, with live TV and programs online." },
+      { name: "LRT Mediateka", alt: "Netflix", url: "https://www.lrt.lt/mediateka", mark: "LR", color: "#c8102e", description: "Lithuania's public broadcaster LRT, with free films, series, documentaries and live channels." },
     ],
   },
   {
@@ -586,6 +587,7 @@ const categories = [
       { name: "Radio Pakistan", alt: "Spotify", url: "https://www.radio.gov.pk/", mark: "RP", color: "#01411c", description: "Pakistan's public radio, streaming live news, music and regional stations." },
       { name: "Bangladesh Betar", alt: "Spotify", url: "https://betar.gov.bd/", mark: "BB", color: "#006a4e", description: "Bangladesh's public radio, streaming live news, music and regional stations." },
       { name: "SLBC", alt: "Spotify", url: "https://www.slbc.lk/", mark: "SL", color: "#8d153a", description: "The Sri Lanka Broadcasting Corporation, Asia's oldest radio station, streaming live in Sinhala, Tamil and English." },
+      { name: "LRT Radioteka", alt: "Spotify", url: "https://www.lrt.lt/radioteka", mark: "LR", color: "#c8102e", description: "LRT's public radio stations and an archive of programs and podcasts." },
     ],
   },
   {
@@ -634,6 +636,7 @@ const categories = [
       { name: "BNRM", alt: "Scribd", url: "https://www.bnrm.ma/", mark: "BN", color: "#006233", description: "Morocco's National Library, with free digitized manuscripts, books and periodicals." },
       { name: "Biblioteca Digital BNP", alt: "Scribd", url: "https://bibliotecadigital.bnp.gob.pe/", mark: "BP", color: "#8b1e2d", description: "The National Library of Peru's digital library, with free books, newspapers and historic documents." },
       { name: "National Library of Israel", alt: "Scribd", url: "https://www.nli.org.il/en", mark: "NL", color: "#1d3557", description: "Free digitized books, manuscripts, maps and historic Jewish newspapers from Israel's National Library." },
+      { name: "epaveldas", alt: "Scribd", url: "https://www.epaveldas.lt/", mark: "eP", color: "#6d4c41", description: "Lithuania's digital heritage library, with free books, manuscripts, maps and old newspapers." },
     ],
   },
   {
@@ -864,6 +867,7 @@ const categories = [
       { name: "Muktopaath", alt: "Coursera", url: "https://muktopaath.gov.bd/", mark: "MP", color: "#006a4e", description: "Bangladesh's free government e-learning platform, with skills and professional courses in Bangla." },
       { name: "10 Minute School", alt: "paid tutoring", url: "https://10minuteschool.com/", mark: "10", color: "#e6262d", description: "Bangladesh's largest online school, with free video lessons for school subjects and skills." },
       { name: "e-Thaksalawa", alt: "paid tutoring", url: "https://www.ethaksalawa.moe.gov.lk/", mark: "eT", color: "#8d153a", description: "Sri Lanka's free national e-learning portal, with lessons for every grade in Sinhala, Tamil and English." },
+      { name: "Emokykla", alt: "paid tutoring", url: "https://www.emokykla.lt/", mark: "eM", color: "#006a44", description: "Lithuania's free national portal of school lessons and digital learning resources." },
     ],
   },
   {
@@ -912,6 +916,7 @@ const categories = [
       { name: "KBBI", alt: "paid dictionaries", url: "https://kbbi.kemdikbud.go.id/", mark: "KB", color: "#c8102e", description: "The official Indonesian dictionary from the national Language Development Agency." },
       { name: "Urdu Lughat", alt: "paid dictionaries", url: "https://udb.gov.pk/", mark: "UL", color: "#01411c", description: "The Urdu Dictionary Board's free online edition of its 22-volume historical Urdu dictionary." },
       { name: "Madura Online", alt: "paid dictionaries", url: "https://www.maduraonline.com/", mark: "MO", color: "#f59e0b", description: "A free English–Sinhala dictionary made in Sri Lanka, online and as an app." },
+      { name: "E. kalba", alt: "paid dictionaries", url: "https://ekalba.lt/", mark: "eK", color: "#fdb913", description: "The Lithuanian language institute's free portal of dictionaries, grammar and spelling tools." },
     ],
   },
 ];

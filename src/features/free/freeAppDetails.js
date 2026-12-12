@@ -577,6 +577,11 @@ export const freeAppDetails = {
   "SLBC": { note: "Live public radio, available worldwide." },
   "e-Thaksalawa": { note: "Free public platform from Sri Lanka's Ministry of Education." },
   "Madura Online": { limits: ["ads"], note: "Free with ads." },
+  "LRT Mediateka": { limits: ["region"], note: "Free public TV; some films and sports only play in Lithuania." },
+  "LRT Radioteka": { note: "Live public radio and archives, available worldwide." },
+  "epaveldas": { note: "Free public collections from Lithuania's memory institutions." },
+  "Emokykla": { note: "Free public platform from Lithuania's education agency." },
+  "E. kalba": { note: "Free public resources from the Institute of the Lithuanian Language." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -994,4 +999,9 @@ export const freeAppCountries = {
   "SLBC": "Sri Lanka",
   "e-Thaksalawa": "Sri Lanka",
   "Madura Online": "Sri Lanka",
+  "LRT Mediateka": "Lithuania",
+  "LRT Radioteka": "Lithuania",
+  "epaveldas": "Lithuania",
+  "Emokykla": "Lithuania",
+  "E. kalba": "Lithuania",
 };

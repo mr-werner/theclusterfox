@@ -1,0 +1,15 @@
+{
+  "id": "/limber",
+  "name": "LimberFox",
+  "short_name": "LimberFox",
+  "start_url": "/limber",
+  "scope": "/limber",
+  "display": "standalone",
+  "background_color": "#f5eee3",
+  "theme_color": "#f5eee3",
+  "icons": [
+    { "src": "/apps/limberfox-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/apps/limberfox-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/apps/limberfox-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

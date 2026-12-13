@@ -40,6 +40,7 @@ export const PLAN_LINKS = [
   { app: "climbfox", storageKey: "climbfox-data-v1", load: () => import("../features/climb/model/planLink.js") },
   { app: "pacefox", storageKey: "pacefox-data-v1", load: () => import("../features/pace/model/planLink.js") },
   { app: "leapfox", storageKey: "leapfox-data-v1", load: () => import("../features/leap/model/planLink.js") },
+  { app: "limberfox", storageKey: "limberfox-data-v1", load: () => import("../features/limber/model/planLink.js") },
   { app: "readyfox", storageKey: "readyfox-data-v1", load: () => import("../features/ready/model/planLink.js") },
   { app: "roadfox", storageKey: "roadfox-data-v1", load: () => import("../features/road/model/planLink.js") },
   { app: "tripfox", storageKey: "tripfox-data-v1", load: () => import("../features/trip/model/planLink.js") },

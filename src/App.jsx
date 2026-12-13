@@ -57,6 +57,8 @@ const BeaconPage = lazy(() => import("./features/beacon/BeaconPage"));
 const PacePage = lazy(() => import("./features/pace/PacePage"));
 // LeapFox builds its jump plans in the browser, so it loads on demand too.
 const LeapPage = lazy(() => import("./features/leap/LeapPage"));
+// LimberFox carries its move library and routine player, so it loads on demand too.
+const LimberPage = lazy(() => import("./features/limber/LimberPage"));
 // BodyFox brings three.js and its 3D body, so it loads on demand too.
 const BodyPage = lazy(() => import("./features/body/BodyPage"));
 // ReadyFox carries the Army's full AFT score tables, so it loads on demand too.
@@ -210,6 +212,14 @@ export default function App() {
                 element={
                     <Suspense fallback={null}>
                         <DeutschPage />
+                    </Suspense>
+                }
+            />
+            <Route
+                path="/limber"
+                element={
+                    <Suspense fallback={null}>
+                        <LimberPage />
                     </Suspense>
                 }
             />

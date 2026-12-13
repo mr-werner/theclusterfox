@@ -1438,6 +1438,33 @@ export const MOVEMENTS = {
     phases: ["Rising", "Top", "Lowering", "Heels down"],
     muscles: musclesOf({ calves: 0.82 }, { quads: 0.1, glutes: 0.1, abs: 0.1 }),
   },
+
+  // ---- Calves. The same rise onto the toes with more load: the
+  // gastrocnemius and soleus work near their max either way. Holding
+  // dumbbells adds the grip and the upper traps holding them up; the
+  // machine's yoke loads the spine, so the trunk braces harder instead.
+  // Rounded estimates, not one study's values.
+
+  dbCalfRaise: {
+    name: "Dumbbell calf raise",
+    rig: "body",
+    rigOptions: { pose: "dbCalfRaise" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Rising", "Pause at the top", "Lowering", "Full stretch"],
+    muscles: musclesOf({ calves: 0.86 }, { forearms: 0.3, traps: 0.22, abs: 0.12, quads: 0.1, glutes: 0.1 }),
+  },
+
+  // The shoulders push up into the yoke and the calves lift it.
+  machineCalfRaise: {
+    name: "Machine calf raise",
+    rig: "body",
+    rigOptions: { pose: "machineCalfRaise" },
+    cycleMs: 3200,
+    liftFirst: true,
+    phases: ["Rising", "Top", "Lowering slowly", "Full stretch"],
+    muscles: musclesOf({ calves: 0.88 }, { abs: 0.18, lowerBack: 0.18, traps: 0.15, forearms: 0.12, quads: 0.12, glutes: 0.1 }),
+  },
 };
 
 // Which exercises have muscle data so far. New ones are added five a day,
@@ -1539,6 +1566,8 @@ export const BY_EXERCISE = {
   "band-kickback": "bandKickback",
   "kb-goblet-squat": "kbGobletSquat",
   "calf-raise": "calfRaise",
+  "db-calf-raise": "dbCalfRaise",
+  "machine-calf-raise": "machineCalfRaise",
 };
 export const movementFor = exercise => MOVEMENTS[BY_EXERCISE[exercise?.id]] ?? null;
 

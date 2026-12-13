@@ -1526,18 +1526,35 @@ function bandKickback() {
 // Standing calf raise on the edge of a step: the balls of the feet on the
 // edge, heels hanging off. The heels drop below the step, then the body
 // rises onto the toes (depth 1), pivoting about the balls of the feet.
+// gear "dumbbells": a dumbbell hangs in each hand at the sides. gear
+// "machine": the shoulders sit under the machine's padded yoke (where a
+// back squat's bar rests), the hands on it, and the yoke rides up and down
+// on struts from a column behind.
 const STEP_U = 0.15;
 const BALL = [0.12, -0.06];
-function calfRaise() {
+function calfRaise(o = {}) {
   const stance = { width: 0.05, kneeOut: 0.04, toes: deg(6) };
-  return d => {
+  const lean = deg(2);
+  const body = d => {
     const foot = lerp(deg(-20), deg(34), ease(d));
     const ankle = sub([0, STEP_U], turn(BALL, foot));
     const leg = { thigh: 0, shin: deg(1), foot, ...stance };
-    const hip = hipFromAnkle(ankle, leg);
-    const lean = deg(2);
+    return { leg, hip: hipFromAnkle(ankle, leg) };
+  };
+  const yokeAt = hip => trunkPoint(hip, lean, -0.075, 0.455);
+  const column = yokeAt(body(0).hip)[0] - 0.32;
+  return d => {
+    const { leg, hip } = body(d);
     const spec = { lean, hip, legs: [leg, leg], gear: [], props: [{ center: [0.17, STEP_U / 2], size: [0.34, STEP_U], width: 0.8 }] };
-    armsAtSides(spec);
+    if (o.gear === "machine") {
+      const yoke = yokeAt(hip);
+      const a = { wrist: trunkPoint(hip, lean, -0.03, 0.47), side: 0.12, pole: [-0.35, -1, 0.5], poleIn: "trunk", thumb: OVERHAND };
+      spec.arms = [a, a];
+      spec.gear.push({ kind: "roller", at: yoke, pivot: [column, yoke[1]], x: 0.3 });
+      spec.props.push({ center: [column - 0.04, 1.05], size: [0.08, 2.1], width: 0.5 });
+    } else {
+      armsAtSides(spec, o.gear === "dumbbells");
+    }
     return spec;
   };
 }
@@ -1752,6 +1769,9 @@ export const POSES = {
   bandKickback: bandKickback(),
   kbGobletSquat: squat({ thigh: deg(100), shin: deg(36), trunk: deg(24), arms: "kbGoblet", stance: { width: 0.09, kneeOut: 0.45, toes: deg(16) } }),
   calfRaise: calfRaise(),
+
+  dbCalfRaise: calfRaise({ gear: "dumbbells" }),
+  machineCalfRaise: calfRaise({ gear: "machine" }),
 };
 
 /**

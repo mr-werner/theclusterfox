@@ -472,6 +472,7 @@ const categories = [
       { name: "Rupavahini", alt: "Netflix", url: "https://www.rupavahini.lk/", mark: "RV", color: "#8d153a", description: "Sri Lanka's public broadcaster, with live Sinhala and Tamil channels, news and teledramas." },
       { name: "ITN", alt: "Netflix", url: "https://www.itn.lk/", mark: "IT", color: "#e31e24", description: "Sri Lanka's state-owned Independent Television Network, with live TV and programs online." },
       { name: "LRT Mediateka", alt: "Netflix", url: "https://www.lrt.lt/mediateka", mark: "LR", color: "#c8102e", description: "Lithuania's public broadcaster LRT, with free films, series, documentaries and live channels." },
+      { name: "RTV 365", alt: "Netflix", url: "https://365.rtvslo.si/", mark: "RT", color: "#0057a8", description: "Slovenia's public broadcaster RTV SLO, with free TV shows, films, live channels and radio." },
     ],
   },
   {
@@ -637,6 +638,8 @@ const categories = [
       { name: "Biblioteca Digital BNP", alt: "Scribd", url: "https://bibliotecadigital.bnp.gob.pe/", mark: "BP", color: "#8b1e2d", description: "The National Library of Peru's digital library, with free books, newspapers and historic documents." },
       { name: "National Library of Israel", alt: "Scribd", url: "https://www.nli.org.il/en", mark: "NL", color: "#1d3557", description: "Free digitized books, manuscripts, maps and historic Jewish newspapers from Israel's National Library." },
       { name: "epaveldas", alt: "Scribd", url: "https://www.epaveldas.lt/", mark: "eP", color: "#6d4c41", description: "Lithuania's digital heritage library, with free books, manuscripts, maps and old newspapers." },
+      { name: "dLib", alt: "Scribd", url: "https://www.dlib.si/", mark: "dL", color: "#7a1f2b", description: "The Digital Library of Slovenia, with free books, newspapers, maps and photos from the National Library." },
+      { name: "Biblos", alt: "Kindle Unlimited", url: "https://www.biblos.si/", mark: "Bi", color: "#e85d04", description: "Borrow Slovenian e-books for free with a public library membership." },
     ],
   },
   {
@@ -868,6 +871,7 @@ const categories = [
       { name: "10 Minute School", alt: "paid tutoring", url: "https://10minuteschool.com/", mark: "10", color: "#e6262d", description: "Bangladesh's largest online school, with free video lessons for school subjects and skills." },
       { name: "e-Thaksalawa", alt: "paid tutoring", url: "https://www.ethaksalawa.moe.gov.lk/", mark: "eT", color: "#8d153a", description: "Sri Lanka's free national e-learning portal, with lessons for every grade in Sinhala, Tamil and English." },
       { name: "Emokykla", alt: "paid tutoring", url: "https://www.emokykla.lt/", mark: "eM", color: "#006a44", description: "Lithuania's free national portal of school lessons and digital learning resources." },
+      { name: "E-učbeniki", alt: "paid textbooks", url: "https://eucbeniki.sio.si/", mark: "eU", color: "#0057a8", description: "Slovenia's free interactive e-textbooks for primary and secondary school subjects." },
     ],
   },
   {
@@ -917,6 +921,7 @@ const categories = [
       { name: "Urdu Lughat", alt: "paid dictionaries", url: "https://udb.gov.pk/", mark: "UL", color: "#01411c", description: "The Urdu Dictionary Board's free online edition of its 22-volume historical Urdu dictionary." },
       { name: "Madura Online", alt: "paid dictionaries", url: "https://www.maduraonline.com/", mark: "MO", color: "#f59e0b", description: "A free English–Sinhala dictionary made in Sri Lanka, online and as an app." },
       { name: "E. kalba", alt: "paid dictionaries", url: "https://ekalba.lt/", mark: "eK", color: "#fdb913", description: "The Lithuanian language institute's free portal of dictionaries, grammar and spelling tools." },
+      { name: "Fran", alt: "paid dictionaries", url: "https://fran.si/", mark: "Fr", color: "#1b5e20", description: "The Slovenian Academy's free portal of Slovene dictionaries and language advice." },
     ],
   },
 ];

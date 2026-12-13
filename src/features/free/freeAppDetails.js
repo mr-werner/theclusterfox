@@ -582,6 +582,11 @@ export const freeAppDetails = {
   "epaveldas": { note: "Free public collections from Lithuania's memory institutions." },
   "Emokykla": { note: "Free public platform from Lithuania's education agency." },
   "E. kalba": { note: "Free public resources from the Institute of the Lithuanian Language." },
+  "RTV 365": { limits: ["region"], note: "Free public TV and radio; some films and sports only play in Slovenia." },
+  "dLib": { note: "Free public collections from the National and University Library of Slovenia." },
+  "Biblos": { limits: ["libraryCard"], note: "Free loans with a Slovenian public library membership." },
+  "E-učbeniki": { note: "Free public textbooks from Slovenia's Ministry of Education." },
+  "Fran": { note: "Free public dictionaries from the Slovenian Academy of Sciences and Arts." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1004,4 +1009,9 @@ export const freeAppCountries = {
   "epaveldas": "Lithuania",
   "Emokykla": "Lithuania",
   "E. kalba": "Lithuania",
+  "RTV 365": "Slovenia",
+  "dLib": "Slovenia",
+  "Biblos": "Slovenia",
+  "E-učbeniki": "Slovenia",
+  "Fran": "Slovenia",
 };

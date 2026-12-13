@@ -139,6 +139,47 @@ export async function bodyfox() {
   return { groups: [{ title: "Body parts with notes", items }] };
 }
 
+export async function limberfox() {
+  const { moves = [], TYPES = [], PLACES = {} } = await import("../../limber/data/moves.js");
+  const { AREAS = [] } = await import("../../limber/data/areas.js");
+  const { CHECKS = [] } = await import("../../limber/data/checks.js");
+  const typeName = new Map(TYPES.map(t => [t.id, t.name]));
+  const areaName = new Map(AREAS.map(a => [a.id, a.short]));
+  const dose = d => [d.sets > 1 ? `${d.sets} sets` : null, d.secs ? `${d.secs} s` : `${d.reps} reps`, d.hold ? `${d.hold} s hold` : null, d.perSide ? "each side" : null].filter(Boolean).join(" · ");
+  const items = moves.map(m => ({
+    id: m.id,
+    title: m.name,
+    meta: [dose(m.dose), (PLACES[m.place] ?? m.place).toLowerCase(), `level ${m.level}`, m.areas.map(a => areaName.get(a) ?? a).join(", ")].join(" · "),
+    text: m.tip,
+    list: m.steps,
+    group: m.type,
+    href: `/limber?tab=moves&move=${encodeURIComponent(m.id)}`,
+  }));
+  const areas = AREAS.map(a => ({
+    id: `area-${a.id}`,
+    title: a.name,
+    meta: `${a.open.length} to open it up · ${a.wake.length} to wake it up`,
+    text: a.why,
+    list: a.signs,
+    href: `/limber?tab=areas&area=${encodeURIComponent(a.id)}`,
+  }));
+  const checks = CHECKS.map(c => ({
+    id: `check-${c.id}`,
+    title: c.name,
+    meta: [areaName.get(c.area), c.kind, c.perSide ? "each side" : null].filter(Boolean).join(" · "),
+    text: c.meaning,
+    list: c.how,
+    href: `/limber?tab=checks&check=${encodeURIComponent(c.id)}`,
+  }));
+  return {
+    groups: [
+      { title: "Problem areas", items: areas },
+      { title: "Self-checks", items: checks },
+      ...groupBy(items, i => i.group, k => typeName.get(k) ?? cap(k)),
+    ],
+  };
+}
+
 export async function leapfox() {
   const { drills = [], KINDS = [] } = await import("../../leap/data/drills.js");
   const { GOALS = [] } = await import("../../leap/data/goals.js");

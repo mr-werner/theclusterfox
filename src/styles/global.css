@@ -50,6 +50,7 @@
   --beaconfox: #ffb020;
   --pacefox: #ff4d8d;
   --leapfox: #d4ff3a;
+  --limberfox: #d95d39;
   --deutschfox: #ffcc33;
   --readyfox: #c8b26a;
   --medicfox: #5b9dff;
@@ -568,6 +569,18 @@ select {
       145deg,
       #e9ff8a,
       #9ad400
+    );
+}
+
+.app-icon--limberfox {
+  color: #fffaf3;
+
+  background:
+    linear-gradient(
+      145deg,
+      #f0a067,
+      #d95d39 55%,
+      #9c3a20
     );
 }
 

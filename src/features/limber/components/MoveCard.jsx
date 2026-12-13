@@ -3,7 +3,9 @@ import { ChevronDown, Dumbbell, ExternalLink } from "lucide-react";
 
 import { GEAR, PLACES, typeById } from "../data/moves";
 import { doseText, itemFor } from "../model/routine";
+import { motionFor } from "../model/motion";
 import { MuscleMap } from "./BodyFigure";
+import LimberDemo from "./LimberDemo";
 
 export function TypePill({ type }) {
   const t = typeById.get(type);
@@ -11,8 +13,10 @@ export function TypePill({ type }) {
 }
 
 export function MoveHow({ move }) {
+  const motion = motionFor(move.id);
   return (
     <div className="lb-how">
+      {motion && <LimberDemo key={move.id} movement={motion} name={move.name} />}
       <ol>
         {move.steps.map(s => (
           <li key={s}>{s}</li>
@@ -35,10 +39,10 @@ export function MoveHow({ move }) {
           )}
         </dl>
       )}
-      <MuscleMap stretch={move.stretch} work={move.work} />
+      {!motion && <MuscleMap stretch={move.stretch} work={move.work} />}
       {move.lift && (
         <Link to={`/lift?tab=library&ex=${encodeURIComponent(move.lift)}`} className="lb-link">
-          <Dumbbell size={14} aria-hidden="true" /> See it move in LiftFox <ExternalLink size={13} aria-hidden="true" />
+          <Dumbbell size={14} aria-hidden="true" /> {motion ? "More on it in LiftFox" : "See it move in LiftFox"} <ExternalLink size={13} aria-hidden="true" />
         </Link>
       )}
     </div>

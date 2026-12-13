@@ -12,6 +12,9 @@ import { spotsFor } from "../model/spots.js";
 import { exercisesById } from "../../lift/data/exercises.js";
 import { muscles } from "../../lift/data/muscles.js";
 import * as catalog from "../../dev/catalog/loaders.js";
+import { CALM_THEME, MOTIONS, limberEfforts, tone } from "../model/motion.js";
+import { repFor } from "../../lift/data/activation.js";
+import { solveBody } from "../../lift/model/bodyPoses.js";
 
 let passed = 0;
 const test = async (name, fn) => {
@@ -210,6 +213,36 @@ await test("the dev catalog lists every move, area and check", async () => {
   const { groups } = await catalog.limberfox();
   const count = groups.reduce((s, g) => s + g.items.length, 0);
   assert.equal(count, moves.length + AREAS.length + CHECKS.length);
+});
+
+await test("every animated move is a real move with a pose that solves", () => {
+  const finite = (o, path) => {
+    if (typeof o === "number") assert.ok(Number.isFinite(o), `${path} is not a number`);
+    else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) finite(v, `${path}.${k}`);
+  };
+  for (const [id, m] of Object.entries(MOTIONS)) {
+    assert.ok(movesById.has(id), `${id}: no such move`);
+    assert.ok(m.muscles.length, `${id}: no muscles`);
+    for (const mu of m.muscles) assert.ok(mu.name && mu.match instanceof RegExp, `${id}: unknown muscle ${mu.id}`);
+    for (const pose of [m.rigOptions.pose, m.rigOptions.pose2d].filter(Boolean)) {
+      for (const depth of [0, 0.5, 1]) for (const stride of [0, 1]) finite(solveBody(pose, depth, { depth, stride, at: 0.5 }), `${id} ${pose} @${depth}`);
+    }
+  }
+});
+
+await test("demo timing and colours stay in range", () => {
+  for (const m of Object.values(MOTIONS)) {
+    for (let ms = 0; ms < 2 * m.cycleMs; ms += m.cycleMs / 10) {
+      const rep = repFor(m, ms);
+      assert.ok(rep.depth >= 0 && rep.depth <= 1 && rep.label, `${m.id}: bad rep at ${ms}`);
+      for (const [mid, v] of Object.entries(limberEfforts(m, rep))) {
+        assert.ok(v >= 0 && v <= 1, `${m.id} ${mid}: ${v}`);
+        const slot = CALM_THEME.slotValue(m.muscles.find(x => x.id === mid), v);
+        assert.ok(slot >= 0 && slot <= 3);
+      }
+    }
+  }
+  assert.match(tone("stretch", 1), /^rgb\(\d+ \d+ \d+\)$/);
 });
 
 console.log(`LimberFox: ${passed} checks passed`);

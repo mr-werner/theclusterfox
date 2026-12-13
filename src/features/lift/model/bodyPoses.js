@@ -1817,3 +1817,14 @@ function reach3d(shoulder, wrist2, side, pole) {
     out: e[2],
   };
 }
+
+// The building blocks above, for apps that add poses of their own
+// (LimberFox's stretches): they register into POSES, so both the 2D view
+// and the 3D rig pick them up by name.
+export const POSE_KIT = {
+  LEN, REACH, deg, lerp, add, sub, mul, len, norm, ease, clamp01, lerp3, slerp3, unit,
+  trunkUp, trunkFront, thighDir, shinDir, ankleUp, legFrom, hipFromAnkle, legTo,
+  straightArm, trunkPoint, swingArm, twistArm, rowArm, liftedLeg, handsByEars, armsAtSides,
+  squat, hinge, bridge, split, press, standSwing, baseSwing, BASES,
+  SQUAT_STANCE, HIP_STANCE, FREE_LEG, CORE_HIP, FLAT, CORE_STANCE, KNEEL, FLOOR_SHOULDER, OVERHAND, UNDERHAND,
+};

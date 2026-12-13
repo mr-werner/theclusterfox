@@ -1,60 +1,61 @@
-/* LimberFox identity: a cork yoga mat on a sunlit wooden floor. Warm linen
-   paper, clay-orange for what you stretch, moss green for what you
-   strengthen, an editorial serif for headings over a friendly sans. Light,
-   like the end of a workday by a window. */
+/* LimberFox identity: a quiet studio in early morning light. Pale sage
+   linen, dusty blue for what you stretch, soft green for what you
+   strengthen, an editorial serif for headings over a friendly sans. Calm
+   and unhurried, nothing that shouts. */
 @import url("https://fonts.googleapis.com/css2?family=Gloock&family=Rethink+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap");
 
 .appbar[data-app="limberfox"] {
-  --ab-bg: rgba(245, 238, 227, 0.92);
-  --ab-fg: #2b211c;
-  --ab-muted: #7c6c60;
-  --ab-line: rgba(43, 33, 28, 0.1);
-  --ab-accent: #d95d39;
-  --ab-accent-ink: #fffaf3;
+  --ab-bg: rgba(240, 244, 239, 0.92);
+  --ab-fg: #26302c;
+  --ab-muted: #6b7770;
+  --ab-line: rgba(38, 48, 44, 0.1);
+  --ab-accent: #4f7f6f;
+  --ab-accent-ink: #fbfcf9;
   --ab-font: "Gloock", Georgia, serif;
   --ab-name-size: 1.32rem;
   --ab-name-weight: 400;
   --ab-name-spacing: 0.01em;
   --ab-name-case: none;
   --ab-radius: 999px;
-  --ab-menu-bg: #fffaf3;
+  --ab-menu-bg: #fbfcf9;
 }
 
 .lb {
-  --lb-bg: #f5eee3;
-  --lb-surface: #fffaf3;
-  --lb-surface-2: #efe5d6;
-  --lb-line: rgba(43, 33, 28, 0.1);
-  --lb-text: #2b211c;
-  --lb-muted: #7c6c60;
-  --lb-accent: #d95d39;
-  --lb-accent-dark: #a9411f;
-  --lb-accent-ink: #fffaf3;
-  --lb-moss: #3f7d63;
+  --lb-bg: #f0f4ef;
+  --lb-surface: #fbfcf9;
+  --lb-surface-2: #e4ebe3;
+  --lb-line: rgba(38, 48, 44, 0.1);
+  --lb-text: #26302c;
+  --lb-muted: #6b7770;
+  --lb-accent: #4f7f6f;
+  --lb-accent-dark: #3b6356;
+  --lb-accent-ink: #fbfcf9;
+  --lb-moss: #5b8a68;
   --lb-display: "Gloock", Georgia, serif;
   --lb-body: "Rethink Sans", "DM Sans", system-ui, sans-serif;
 
   /* The four kinds of move. */
-  --lb-mobility: #c98b1c;
-  --lb-stretch: #d95d39;
-  --lb-activate: #3f7d63;
-  --lb-strength: #3a6488;
+  --lb-mobility: #b99a5e;
+  --lb-stretch: #6f93b0;
+  --lb-stretch-dark: #4d7393;
+  --lb-activate: #7ea67a;
+  --lb-strength: #8b83b0;
 
-  /* Body map: stretch is clay, work is moss. */
-  --lb-skin: #e8dccb;
-  --lb-skin-line: #d6c6b1;
-  --lb-muscle: #dccdb8;
+  /* Body map: stretch is dusty blue, work is sage. */
+  --lb-skin: #e3e6dd;
+  --lb-skin-line: #cdd3c8;
+  --lb-muscle: #d5d9ce;
 
-  --lb-good: #3f7d63;
-  --lb-mid: #c98b1c;
-  --lb-low: #c2452a;
+  --lb-good: #4f7f6f;
+  --lb-mid: #a88a4c;
+  --lb-low: #a8695c;
 
   min-height: 100vh;
   color: var(--lb-text);
   font-family: var(--lb-body);
   background:
-    radial-gradient(900px 420px at 100% -180px, rgba(217, 93, 57, 0.16), transparent 70%),
-    radial-gradient(700px 380px at -10% -140px, rgba(201, 139, 28, 0.14), transparent 70%),
-    repeating-linear-gradient(90deg, transparent 0 119px, rgba(43, 33, 28, 0.025) 119px 120px),
+    radial-gradient(900px 420px at 100% -180px, rgba(111, 147, 176, 0.14), transparent 70%),
+    radial-gradient(700px 380px at -10% -140px, rgba(126, 166, 122, 0.14), transparent 70%),
+    repeating-linear-gradient(90deg, transparent 0 119px, rgba(38, 48, 44, 0.02) 119px 120px),
     var(--lb-bg);
 }

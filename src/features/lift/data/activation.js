@@ -53,6 +53,9 @@ const CATALOGUE = Object.fromEntries([
   { id: "hipFlexors", name: "Hip flexors", detail: "Iliopsoas and rectus femoris", group: "quads", role: "mover", peak: 0.3, match: /psoas major|iliacus|rectus femoris/ },
 ].map(m => [m.id, m]));
 
+/** Every muscle the demos know, by id (LimberFox builds its lists from these). */
+export const MUSCLE_CATALOGUE = CATALOGUE;
+
 // A muscle list from { id: peak } (movers) and { id: peak } (braces).
 function musclesOf(movers, braces = {}) {
   const pick = (peaks, role) => Object.entries(peaks).map(([id, peak]) => ({ ...CATALOGUE[id], role, peak }));
@@ -1561,6 +1564,8 @@ export function repAt(ms, cycleMs) {
  * stays put; everything else runs the rep cycle.
  */
 export function repFor(movement, ms) {
+  // A movement can bring its own timing (LimberFox's slow stretches do).
+  if (movement.repAt) return movement.repAt(ms);
   if (movement.hold != null) return { depth: movement.hold, pressing: false, hold: true, label: "Hold" };
   const rep = repAt(ms, movement.cycleMs);
   // A move that alternates legs runs two reps a cycle: stride says which.

@@ -1366,6 +1366,78 @@ export const MOVEMENTS = {
     phases: ["Curling", "Squeeze", "Lowering", "Legs long"],
     muscles: musclesOf({ hamstrings: 0.75, calves: 0.35 }, { glutes: 0.12, forearms: 0.15, lowerBack: 0.1 }),
   },
+
+  // ---- Leg machines and kickbacks. The leg press works the vasti hardest
+  // with the glutes and adductors behind them, more as the knees come in
+  // (Escamilla et al. 2001 compared it with the squat); the leg extension
+  // isolates the quads, all four heads near their max at the top; a band
+  // kickback works the gluteus maximus with the hamstrings, the trunk and
+  // arms holding the hands-and-knees base still; a kettlebell goblet squat
+  // works like the dumbbell one; a standing calf raise loads the
+  // gastrocnemius and soleus near their max. The numbers are rounded
+  // estimates, not one study's values.
+
+  // The knees come in toward the chest and press the sled back up its rail.
+  legPress: {
+    name: "Leg press",
+    rig: "body",
+    rigOptions: { pose: "legPress" },
+    cycleMs: 3400,
+    phases: ["Lowering the sled", "Knees in", "Pressing", "Legs long"],
+    muscles: musclesOf({ quads: 0.72, glutes: 0.42, adductors: 0.32, hamstrings: 0.15 }, { calves: 0.2, forearms: 0.15, abs: 0.12 }),
+  },
+
+  // Only the knees move: the quads straighten them against the roller.
+  legExtension: {
+    name: "Leg extension",
+    rig: "body",
+    rigOptions: { pose: "legExtension" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Straightening", "Squeeze", "Lowering", "Knees bent"],
+    muscles: musclesOf({ quads: 0.85 }, { forearms: 0.15, abs: 0.1 }),
+  },
+
+  // The glutes drive the leg back and up against the band; the hamstrings
+  // help; the lower back, abs and obliques stop the back arching; the
+  // shoulders and triceps hold the body up on straight arms.
+  bandKickback: {
+    name: "Band glute kickback",
+    rig: "body",
+    rigOptions: { pose: "bandKickback" },
+    cycleMs: 3000,
+    liftFirst: true,
+    phases: ["Kicking back", "Squeeze", "Bringing in", "Knee under hip"],
+    muscles: oneSide(
+      musclesOf({ glutes: 0.58, hamstrings: 0.35 }, { lowerBack: 0.25, abs: 0.2, obliques: 0.2, frontDelt: 0.2, triceps: 0.15 }),
+      ["glutes", "hamstrings"],
+    ),
+  },
+
+  // As the dumbbell goblet squat, the hands squeezing the horns a little
+  // harder than cupping a dumbbell.
+  kbGobletSquat: {
+    name: "Kettlebell goblet squat",
+    rig: "body",
+    rigOptions: { pose: "kbGobletSquat" },
+    cycleMs: 3400,
+    phases: SQUAT_PHASES,
+    muscles: musclesOf(
+      { quads: 0.66, glutes: 0.45, adductors: 0.35, hamstrings: 0.18 },
+      { abs: 0.32, lowerBack: 0.3, obliques: 0.24, forearms: 0.3, biceps: 0.25, frontDelt: 0.22, traps: 0.2, calves: 0.18 },
+    ),
+  },
+
+  // The calves lift the whole body onto the toes and lower it under control.
+  calfRaise: {
+    name: "Standing calf raise",
+    rig: "body",
+    rigOptions: { pose: "calfRaise" },
+    cycleMs: 2800,
+    liftFirst: true,
+    phases: ["Rising", "Top", "Lowering", "Heels down"],
+    muscles: musclesOf({ calves: 0.82 }, { quads: 0.1, glutes: 0.1, abs: 0.1 }),
+  },
 };
 
 // Which exercises have muscle data so far. New ones are added five a day,
@@ -1462,6 +1534,11 @@ export const BY_EXERCISE = {
   "nordic-curl": "nordicCurl",
   "band-leg-curl": "bandLegCurl",
   "machine-leg-curl": "machineLegCurl",
+  "leg-press": "legPress",
+  "leg-extension": "legExtension",
+  "band-kickback": "bandKickback",
+  "kb-goblet-squat": "kbGobletSquat",
+  "calf-raise": "calfRaise",
 };
 export const movementFor = exercise => MOVEMENTS[BY_EXERCISE[exercise?.id]] ?? null;
 

@@ -438,12 +438,15 @@ function gearFor(flat, sides, trunkQ, ankles) {
     let quaternion = new Quaternion();
     if (g.at === "hands") position = mid;
     else if (g.at === "near") position = sides[0].grip.clone();
-    else if (g.at === "ankles") position = ankles[0].clone().add(ankles[1]).multiplyScalar(0.5);
+    // (A band between the feet runs from the far ankle to the near one.)
+    else if (g.at === "ankles") position = g.between ? ankles[0].clone() : ankles[0].clone().add(ankles[1]).multiplyScalar(0.5);
     else position = world(g.at);
     if (g.kind === "kettlebell") position = (g.at === "near" ? sides[0].grip : mid).clone().add(sides[0].armDir.clone().multiplyScalar(0.12));
     // A weight that hangs straight down from the hands (held by the horns,
     // or cupped by its top end) whichever way the forearms point.
     if (g.drop) position = (g.at === "near" ? sides[0].grip : mid).clone().add(new Vector3(0, -g.drop, 0));
+    // A plate under the feet (a leg press sled) tips the way a sloping pad does.
+    if (g.tilt != null) quaternion = new Quaternion().setFromAxisAngle(X, g.tilt);
     if (g.along === "trunk") quaternion = trunkQ.clone().multiply(new Quaternion().setFromAxisAngle(Z, Math.PI / 2));
     // A bar held in both hands runs from fist to fist.
     if (gripping && g.at === "hands" && (g.kind === "barbell" || g.kind === "bar" || g.kind === "curlbar")) quaternion = along(sides[0].grip.clone().sub(sides[1].grip));
@@ -457,7 +460,7 @@ function gearFor(flat, sides, trunkQ, ankles) {
       // hand) to the handle in one hand or both: the mesh is a unit-long
       // line along y, stretched and turned to fit.
       const end = g.at === "near" ? sides[0].grip : g.at === "far" ? sides[1].grip : g.at === "ankles" ? position : mid;
-      const from = g.between ? sides[1].grip.clone() : world(g.from, g.x ?? 0);
+      const from = g.between ? (g.at === "ankles" ? ankles[1] : sides[1].grip).clone() : world(g.from, g.x ?? 0);
       const span = end.clone().sub(from);
       out.position = from.clone().add(span.clone().multiplyScalar(0.5));
       out.quaternion = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), span.clone().normalize());

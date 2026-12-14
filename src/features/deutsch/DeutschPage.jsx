@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AudioLines, BookA, Blocks, CircleX, Cloud, CloudOff, Compass, HardDrive, Headphones, House, Languages, LayoutGrid, LoaderCircle, MessagesSquare, Route, Shapes, Sprout, SpellCheck, Tv, Volume2, VolumeX } from "lucide-react";
+import { AudioLines, BookA, BookType, Blocks, CircleX, Cloud, CloudOff, Compass, HardDrive, Headphones, House, Languages, LayoutGrid, LoaderCircle, MessagesSquare, Route, Shapes, Sprout, SpellCheck, Tv, Volume2, VolumeX } from "lucide-react";
 
 import AppBar from "../../components/AppBar";
 import { useAuth } from "../../context/AuthContext";
@@ -24,6 +24,7 @@ import PlanTab from "./components/PlanTab";
 import ConversationsTab from "./components/ConversationsTab";
 import MediaTab from "./components/MediaTab";
 import EndingsTab from "./components/EndingsTab";
+import VerbsTab from "./components/VerbsTab";
 import { planLevel } from "./model/plan";
 import { DeutschItems, DeutschPrefs } from "./state/exercise";
 import "./deutsch.css";
@@ -39,6 +40,7 @@ const TABS = [
   { id: "cases", name: "Fälle", en: "Cases", icon: Shapes },
   { id: "themen", name: "Themen", en: "Topics", icon: Blocks },
   { id: "words", name: "Wörter", en: "Words", icon: BookA },
+  { id: "verben", name: "Verben", en: "Every verb: meaning, forms, haben or sein", icon: BookType },
   { id: "endungen", name: "Endungen", en: "Gender from the ending", icon: SpellCheck },
   { id: "wurzeln", name: "Wurzeln", en: "Roots & prefixes", icon: Sprout },
   { id: "sounds", name: "Laute", en: "Sounds", icon: AudioLines },
@@ -84,7 +86,8 @@ export default function DeutschPage() {
   const prefixId = params.get("prefix");
   const convoId = params.get("convo");
   const mediaId = params.get("media");
-  const tab = TABS.some(t => t.id === requested) ? requested : unitId ? "path" : toolId ? "ueben" : themeId ? "themen" : rootId || prefixId ? "wurzeln" : convoId ? "gespraeche" : mediaId ? "medien" : "today";
+  const verbId = params.get("verb");
+  const tab = TABS.some(t => t.id === requested) ? requested : unitId ? "path" : toolId ? "ueben" : themeId ? "themen" : rootId || prefixId ? "wurzeln" : convoId ? "gespraeche" : mediaId ? "medien" : verbId ? "verben" : "today";
   const lvlParam = params.get("lvl");
   const exLevel = LEVELS.some(l => l.id === lvlParam) ? lvlParam : null;
   const progress = levelProgress(data);
@@ -221,6 +224,7 @@ export default function DeutschPage() {
           <ThemesTab data={data} store={store} today={today} themeId={themeId} groupId={params.get("group")} view={params.get("view")} onOpen={openTheme} onPractice={practice} />
         )}
         {tab === "words" && <WordsTab data={data} onPractice={practice} onTheme={id => openTheme({ theme: id })} />}
+        {tab === "verben" && <VerbsTab verbId={verbId} onOpen={v => setParams(v ? { tab: "verben", verb: v } : { tab: "verben" }, { replace: Boolean(verbId && v) })} onPractice={practice} />}
         {tab === "wurzeln" && <RootsTab rootId={rootId} prefixId={prefixId} view={params.get("view")} onOpen={openRoots} onPractice={practice} />}
         {tab === "sounds" && <SoundsTab data={data} store={store} today={today} onPractice={practice} />}
         {tab === "fehler" && <MissedTab store={store} today={today} onTool={openTool} onUnit={openUnit} onTheme={id => openTheme({ theme: id, view: "karten" })} />}

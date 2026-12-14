@@ -28,6 +28,9 @@ import { TOOLS, GROUPS, LEVEL_IDS, quizMaker, toolCovers, orderPool, textPool, c
 
 import { suffixes, heads, HOW } from "../data/endings.js";
 import { CONVERSATIONS, PLACES } from "../data/conversations.js";
+import { LADDER_SENTENCES, LADDER_UNITS, parseGapped } from "../data/verbLadder.js";
+import { wordBank, distractorsFor, gapRight } from "../model/ladder.js";
+import { VERB_LIST, filterVerbs, verbTables, verbType, perfectNotes, usageNotes, examplesFor } from "../model/verbList.js";
 import { MEDIA, KINDS as MEDIA_KINDS, fitsLevel } from "../data/media.js";
 import { extraSteps, dailyPlan, planHistory, stageProgress, WEEK, MINUTES, convoTool, endingOfWeek } from "../model/plan.js";
 import { setPlanStep, logTalk, setFav } from "../state/deutschStore.js";
@@ -846,6 +849,71 @@ test("verb drills never show a bare sie", () => {
     const q = verbQuestion({ tenses: ["pres", "perf"] }, seeded(i + 7));
     assert.ok(ok.has(q.before.trim()), q.before);
     assert.ok(!q.say.includes("("), q.say);
+  }
+});
+
+test("Satzleiter: sentences parse, banks hold every gap, wrong tiles are really wrong", () => {
+  assert.deepEqual(parseGapped("Ich [habe] Pizza [gegessen].").gaps, ["habe", "gegessen"]);
+  assert.equal(parseGapped("Ich [habe] Pizza [gegessen].").de, "Ich habe Pizza gegessen.");
+  assert.ok(LADDER_UNITS.includes("a1-perfekt") && LADDER_UNITS.includes("a1-modal"));
+  for (const id of LADDER_UNITS) assert.ok(UNITS.some(u => u.id === id), `${id} is a path unit`);
+  assert.equal(new Set(LADDER_SENTENCES.map(s => s.id)).size, LADDER_SENTENCES.length, "unique ids");
+  const rng = seeded(5);
+  for (const s of LADDER_SENTENCES) {
+    assert.ok(s.en && s.gaps.length >= 1 && /[.?!]$/.test(s.de), `${s.id} complete`);
+    assert.ok(!/[[\]]/.test(s.de), `${s.id} brackets gone`);
+    for (const a of s.alts) assert.equal(loose(a).split(" ").sort().join(" "), loose(s.de).split(" ").sort().join(" "), `${s.id} alt uses the same words`);
+    for (let n = 0; n < 5; n++) {
+      const bank = wordBank(s, rng);
+      for (const g of s.gaps) assert.ok(bank.includes(g), `${s.id} bank has ${g}`);
+      assert.ok(bank.length >= s.gaps.length + 2, `${s.id} bank has wrong tiles too`);
+      for (const t of bank.filter(t => !s.gaps.includes(t))) assert.ok(!s.gaps.some(g => gapRight(t, g)), `${s.id}: ${t} is not a right answer`);
+    }
+  }
+  assert.ok(distractorsFor("habe").includes("bin"), "haben ↔ sein");
+  assert.ok(distractorsFor("gegessen").includes("essen"));
+  assert.ok(distractorsFor("Kannst").every(d => /^[A-ZÄÖÜ]/.test(d)), "capital stays capital");
+  assert.ok(gapRight("Moechte", "möchte"));
+  const tool = TOOLS.find(t => t.id === "ladder:a1-perfekt");
+  assert.ok(tool && toolItems(tool).length === LADDER_SENTENCES.filter(s => s.unitId === "a1-perfekt").length);
+});
+
+test("verb list: every verb has tables, notes and examples; separable verbs split", () => {
+  assert.ok(VERB_LIST.length >= 90);
+  const by = inf => VERB_LIST.find(e => e.verb.inf === inf);
+  assert.deepEqual(verbTables(verbsByInf.get("aufstehen")).pres.slice(0, 3), ["stehe auf", "stehst auf", "steht auf"]);
+  assert.deepEqual(verbTables(verbsByInf.get("einladen")).pres.slice(1, 3), ["lädst ein", "lädt ein"]);
+  assert.equal(verbTables(verbsByInf.get("anfangen")).prat[0], "fing an");
+  assert.equal(verbTables(verbsByInf.get("fernsehen")).pres[2], "sieht fern");
+  assert.equal(verbTables(verbsByInf.get("einkaufen")).prat[0], "kaufte ein");
+  assert.equal(by("fahren").parts.perf, "ist gefahren");
+  assert.equal(verbType(verbsByInf.get("machen")), "regular");
+  assert.equal(verbType(verbsByInf.get("fahren")), "strong");
+  assert.equal(verbType(verbsByInf.get("bringen")), "mixed");
+  assert.equal(verbType(verbsByInf.get("können")), "modal");
+  assert.equal(verbType(verbsByInf.get("anrufen")), "sep");
+  for (const { verb } of VERB_LIST) {
+    const t = verbTables(verb);
+    for (const forms of Object.values(t)) {
+      assert.equal(forms.length, 6);
+      for (const f of forms) assert.ok(f && !/undefined|null/.test(f), `${verb.inf}: ${f}`);
+    }
+    assert.ok(perfectNotes(verb).length >= 2, `${verb.inf} perfect notes`);
+    for (const n of [...perfectNotes(verb), ...usageNotes(verb)]) assert.ok(!/undefined|  /.test(n), `${verb.inf}: ${n}`);
+    const ex = examplesFor(verb);
+    assert.equal(ex.length, 2, `${verb.inf} has two examples`);
+    for (const [de, en] of ex) assert.ok(de && en, `${verb.inf} example`);
+    assert.ok(ex[1][0].includes(verb.part) || (verb.modal && ex[1][0].includes(verb.inf)), `${verb.inf} perfect example uses ${verb.part}`);
+  }
+  assert.ok(filterVerbs({ aux: "s" }).every(e => e.verb.aux === "s"));
+  assert.ok(filterVerbs({ stem: true }).some(e => e.verb.inf === "fahren") && !filterVerbs({ stem: true }).some(e => e.verb.inf === "machen"));
+  assert.ok(filterVerbs({ q: "fuhr" }).some(e => e.verb.inf === "fahren"), "find by a past form");
+  assert.ok(filterVerbs({ type: "sep", level: "A1" }).every(e => e.verb.sep && e.verb.level === "A1"));
+  // The verb drill runs on any filtered set the list can send it.
+  for (const set of [filterVerbs({ type: "modal" }), filterVerbs({ aux: "s" }), filterVerbs({ type: "sep" })]) {
+    const infs = set.map(e => e.verb.inf);
+    const q = verbQuestion({ verbs: infs, tenses: ["perf"] }, seeded(3));
+    assert.ok(q && infs.includes(q.item.slice(2)) && q.choices.includes(q.answer));
   }
 });
 

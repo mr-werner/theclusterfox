@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, Search } from "lucide-react";
+import { ArrowLeft, Footprints, Search } from "lucide-react";
 
 import { LEVELS } from "../data/path";
-import { GROUPS, TOOLS, quizMaker, toolCovers, toolsById } from "../model/tools";
+import { GROUPS, TOOLS, ladderToolFor, quizMaker, toolCovers, toolsById } from "../model/tools";
 import { accuracy } from "../state/deutschStore";
 import { LevelBadge } from "./ExerciseKit";
 import { levelsBetween, useItems } from "../state/exercise";
@@ -14,6 +14,7 @@ import SentenceBuilder from "./SentenceBuilder";
 import TypeIt from "./TypeIt";
 import SpeakIt from "./SpeakIt";
 import ReadText from "./ReadText";
+import VerbLadder from "./VerbLadder";
 
 function QuizTool({ tool, initialLevel, store, onAnswer, onExit }) {
   const [level, setLevel] = useState(tool.type === "unit" ? tool.min : initialLevel);
@@ -46,6 +47,22 @@ function QuizTool({ tool, initialLevel, store, onAnswer, onExit }) {
   );
 }
 
+/** Points from a unit's quiz to its three-step sentence practice. */
+export function LadderCallout({ onOpen }) {
+  return (
+    <div className="df-card df-ladder-callout">
+      <Footprints size={20} aria-hidden="true" />
+      <p>
+        <b>Satzleiter: build the sentences yourself.</b>
+        <small>See the English, write the German in three steps: word bank, type the verbs, then the whole sentence.</small>
+      </p>
+      <button type="button" className="df-btn is-primary" onClick={onOpen}>
+        Start step 1
+      </button>
+    </div>
+  );
+}
+
 /** Runs one tool. */
 export function ToolRunner({ toolId, level, store, today, onExit }) {
   const tool = toolsById.get(toolId);
@@ -60,6 +77,7 @@ export function ToolRunner({ toolId, level, store, today, onExit }) {
   if (tool.type === "numbers") return <TypeIt {...props} mode="numbers" />;
   if (tool.type === "speak") return <SpeakIt {...props} mode={tool.mode} />;
   if (tool.type === "read") return <ReadText {...props} />;
+  if (tool.type === "ladder") return <VerbLadder {...props} />;
   return <QuizTool {...props} store={store} />;
 }
 
@@ -75,13 +93,16 @@ export default function ExercisesTab({ store, today, toolId, level, onOpen, onLe
   }, [level, group, query]);
 
   if (toolId) {
+    const open = toolsById.get(toolId);
+    const ladder = open?.type === "unit" ? ladderToolFor(open.unitId) : null;
     return (
       <div className="df-tool">
-        {toolsById.get(toolId)?.type !== "read" && (
+        {open?.type !== "read" && (
           <button type="button" className="df-back" onClick={() => onOpen(null)}>
             <ArrowLeft size={16} aria-hidden="true" /> All exercises
           </button>
         )}
+        {ladder && <LadderCallout onOpen={() => onOpen(ladder.id)} />}
         <ToolRunner key={toolId} toolId={toolId} level={level} store={store} today={today} onExit={() => onOpen(null)} />
       </div>
     );

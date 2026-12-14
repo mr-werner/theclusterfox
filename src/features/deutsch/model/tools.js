@@ -10,6 +10,7 @@ import { verbs, PERSONS, pronounCue } from "../data/verbs.js";
 import { drillQuestion, isOn, pick, shuffle, unitPractice } from "./drills.js";
 import { tenseById } from "./conjugate.js";
 import { numberWords, yearWords } from "./answers.js";
+import { LADDER_UNITS } from "../data/verbLadder.js";
 
 export const LEVEL_IDS = LEVELS.map(l => l.id);
 const levelIndex = id => LEVEL_IDS.indexOf(id);
@@ -84,9 +85,27 @@ const UNIT_TOOLS = UNITS.map(u => ({
   fromPath: true,
 }));
 
+// Satzleiter: English → German in three steps, for the verb units.
+const LADDER_TOOLS = LADDER_UNITS.map(id => {
+  const u = UNITS.find(x => x.id === id);
+  return {
+    id: `ladder:${id}`,
+    group: "verbs",
+    type: "ladder",
+    unitId: id,
+    name: `Satzleiter: ${u.title}`,
+    blurb: "English in, German out, in three steps: word bank, type the verbs, write the whole sentence.",
+    min: u.level,
+    max: u.level,
+    fromPath: true,
+  };
+});
+/** The Satzleiter tool for a path unit, if it has one. */
+export const ladderToolFor = unitId => LADDER_TOOLS.find(t => t.unitId === unitId) ?? null;
+
 const READ_TOOLS = TEXTS.map(t => ({ id: `read:${t.id}`, group: "read", type: "read", textId: t.id, name: t.title, blurb: `${t.topic} · ${t.questions.length} questions`, min: t.level, max: t.level }));
 
-export const TOOLS = [...SKILL_TOOLS, ...GENERAL, ...READ_TOOLS, ...UNIT_TOOLS];
+export const TOOLS = [...SKILL_TOOLS, ...GENERAL, ...LADDER_TOOLS, ...READ_TOOLS, ...UNIT_TOOLS];
 export const toolsById = new Map(TOOLS.map(t => [t.id, t]));
 
 /** Does the tool have anything at this level? */

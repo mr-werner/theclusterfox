@@ -6,7 +6,7 @@
 // Item ids (shared across the app, so "I know this" holds everywhere):
 //   t:<case frame>  r:<relative frame>  pn:<pronoun frame>  p:<preposition>
 //   v:<verb>  s:<shift>:<english>  w:<noun or topic word>
-//   q:<unit>:<i>  ph:<unit>:<i>  x:<sentence>
+//   q:<unit>:<i>  ph:<unit>:<i>  x:<sentence>  l:<unit>:<i> (Satzleiter)
 
 import { unitsById } from "../data/path.js";
 import { nounsById, LEVELS as NOUN_LEVELS } from "../data/nouns.js";
@@ -16,6 +16,7 @@ import { ROOTS, verbForms, nounForms } from "../data/prefixes.js";
 import { caseById, PREPOSITIONS } from "./grammar.js";
 import { REL_TEMPLATES, PRON_TEMPLATES, caseTemplates, genderPool, endingPool } from "./drills.js";
 import { orderPool, textPool } from "./tools.js";
+import { ladderItems } from "./ladder.js";
 import { ARTICLE, sayWord } from "./themes.js";
 
 export { isOn } from "./drills.js";
@@ -104,6 +105,7 @@ export function toolItems(tool, level = null) {
     return dedupe(textPool(level).map(i => ({ id: i.item, label: i.de, sub: i.en, level: i.level, group: i.item.startsWith("ph:") ? "Phrases" : "Sentences" })));
   }
   if (tool.type === "conj") return drillItems({ kind: "verb", maxLevel: level });
+  if (tool.type === "ladder") return ladderItems(tool.unitId);
   return [];
 }
 

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, Check, CircleX, ClipboardCheck, Dumbbell, Volume2 } from "lucide-react";
+import { ArrowLeft, Check, CircleX, ClipboardCheck, Dumbbell, Footprints, Volume2 } from "lucide-react";
 
 import { LEVELS, unitsById, unitsByLevel, PASS_SCORE, CHECK_LENGTH } from "../data/path";
 import { newCycle, unitCheck, unitPractice } from "../model/drills";
@@ -8,6 +8,8 @@ import { useItems } from "../state/exercise";
 import ItemPicker from "./ItemPicker";
 import { speak } from "../model/speech";
 import Quiz from "./Quiz";
+import VerbLadder from "./VerbLadder";
+import { ladderToolFor } from "../model/tools";
 
 function Say({ text }) {
   return (
@@ -58,6 +60,10 @@ function UnitView({ unit, store, today, onBack, onMissed }) {
       />
     );
   }
+  const ladder = ladderToolFor(unit.id);
+  if (mode === "ladder" && ladder) {
+    return <VerbLadder tool={ladder} onAnswer={(q, ok) => store.answer({ ...q, tool: ladder.id }, ok, today)} onExit={() => setMode(null)} />;
+  }
   if (mode === "practice") {
     return (
       <>
@@ -97,6 +103,11 @@ function UnitView({ unit, store, today, onBack, onMissed }) {
           <button type="button" className="df-btn" onClick={() => setMode("practice")}>
             <Dumbbell size={16} aria-hidden="true" /> Endless practice
           </button>
+          {ladder && (
+            <button type="button" className="df-btn" onClick={() => setMode("ladder")} title="See the English, write the German: word bank, then type the verbs, then the whole sentence">
+              <Footprints size={16} aria-hidden="true" /> Build sentences (3 steps)
+            </button>
+          )}
           {missedHere > 0 && (
             <button type="button" className="df-btn is-ghost" onClick={onMissed}>
               <CircleX size={16} aria-hidden="true" /> {missedHere} missed here

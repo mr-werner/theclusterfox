@@ -6,6 +6,8 @@
 //   part     past participle
 //   aux      h (haben) or s (sein) in the perfect
 //   sep      a separable verb: drilled in the perfect only
+//   base     for a separable verb whose base verb isn't in this list: its
+//            irregular du/er/prat forms (einladen: lädst, lädt, lud)
 //   level    when it turns up in the path
 
 export const PERSONS = [
@@ -60,6 +62,21 @@ export const verbs = [
   { inf: "reisen", en: "to travel", part: "gereist", aux: "s", level: "A1" },
   { inf: "studieren", en: "to study (at university)", part: "studiert", aux: "h", level: "A1" },
   { inf: "öffnen", en: "to open", part: "geöffnet", aux: "h", level: "A2" },
+  { inf: "glauben", en: "to believe", part: "geglaubt", aux: "h", level: "A1" },
+  { inf: "zeigen", en: "to show", part: "gezeigt", aux: "h", level: "A1" },
+  { inf: "suchen", en: "to look for", part: "gesucht", aux: "h", level: "A1" },
+  { inf: "lieben", en: "to love", part: "geliebt", aux: "h", level: "A1" },
+  { inf: "leben", en: "to live (be alive)", part: "gelebt", aux: "h", level: "A1" },
+  { inf: "zahlen", en: "to pay", part: "gezahlt", aux: "h", level: "A1" },
+  { inf: "bezahlen", en: "to pay (for)", part: "bezahlt", aux: "h", level: "A1" },
+  { inf: "besuchen", en: "to visit", part: "besucht", aux: "h", level: "A1" },
+  { inf: "putzen", en: "to clean", part: "geputzt", aux: "h", level: "A1" },
+  { inf: "duschen", en: "to shower", part: "geduscht", aux: "h", level: "A1" },
+  { inf: "rauchen", en: "to smoke", part: "geraucht", aux: "h", level: "A1" },
+  { inf: "parken", en: "to park", part: "geparkt", aux: "h", level: "A1" },
+  { inf: "erklären", en: "to explain", part: "erklärt", aux: "h", level: "A2" },
+  { inf: "erzählen", en: "to tell (a story)", part: "erzählt", aux: "h", level: "A2" },
+  { inf: "antworten", en: "to answer", part: "geantwortet", aux: "h", level: "A2" },
   { inf: "heißen", en: "to be called", prat: "hieß", part: "geheißen", aux: "h", level: "A1" },
   { inf: "kommen", en: "to come", prat: "kam", part: "gekommen", aux: "s", level: "A1" },
   { inf: "gehen", en: "to go; to walk", prat: "ging", part: "gegangen", aux: "s", level: "A1" },
@@ -97,12 +114,26 @@ export const verbs = [
   { inf: "lesen", en: "to read", du: "liest", er: "liest", prat: "las", part: "gelesen", aux: "h", level: "A1" },
   { inf: "sehen", en: "to see", du: "siehst", er: "sieht", prat: "sah", part: "gesehen", aux: "h", level: "A1" },
   { inf: "sterben", en: "to die", du: "stirbst", er: "stirbt", prat: "starb", part: "gestorben", aux: "s", level: "B1" },
+  { inf: "bekommen", en: "to get; to receive", prat: "bekam", part: "bekommen", aux: "h", level: "A1" },
+  { inf: "gewinnen", en: "to win", prat: "gewann", part: "gewonnen", aux: "h", level: "A2" },
+  { inf: "verlieren", en: "to lose", prat: "verlor", part: "verloren", aux: "h", level: "A2" },
+  { inf: "schließen", en: "to close; to shut", prat: "schloss", part: "geschlossen", aux: "h", level: "A2" },
+  { inf: "ziehen", en: "to pull", prat: "zog", part: "gezogen", aux: "h", level: "A2" },
+  { inf: "vergleichen", en: "to compare", prat: "verglich", part: "verglichen", aux: "h", level: "B1" },
+  { inf: "empfehlen", en: "to recommend", du: "empfiehlst", er: "empfiehlt", prat: "empfahl", part: "empfohlen", aux: "h", level: "A2" },
+  { inf: "werfen", en: "to throw", du: "wirfst", er: "wirft", prat: "warf", part: "geworfen", aux: "h", level: "A2" },
+  { inf: "wachsen", en: "to grow", du: "wächst", er: "wächst", prat: "wuchs", part: "gewachsen", aux: "s", level: "B1" },
   { inf: "aufstehen", en: "to get up", sep: true, part: "aufgestanden", aux: "s", level: "A1" },
   { inf: "einkaufen", en: "to go shopping", sep: true, part: "eingekauft", aux: "h", level: "A1" },
   { inf: "anrufen", en: "to call (on the phone)", sep: true, part: "angerufen", aux: "h", level: "A1" },
   { inf: "fernsehen", en: "to watch TV", sep: true, part: "ferngesehen", aux: "h", level: "A1" },
   { inf: "ankommen", en: "to arrive", sep: true, part: "angekommen", aux: "s", level: "A2" },
-  { inf: "einladen", en: "to invite", sep: true, part: "eingeladen", aux: "h", level: "A2" },
+  { inf: "einladen", en: "to invite", sep: true, base: { du: "lädst", er: "lädt", prat: "lud" }, part: "eingeladen", aux: "h", level: "A2" },
+  { inf: "mitkommen", en: "to come along", sep: true, part: "mitgekommen", aux: "s", level: "A1" },
+  { inf: "anfangen", en: "to start", sep: true, base: { du: "fängst", er: "fängt", prat: "fing" }, part: "angefangen", aux: "h", level: "A2" },
+  { inf: "aussehen", en: "to look (appear)", sep: true, part: "ausgesehen", aux: "h", level: "A2" },
+  { inf: "zuhören", en: "to listen (to someone)", sep: true, part: "zugehört", aux: "h", level: "A2" },
+  { inf: "abholen", en: "to pick up (someone)", sep: true, part: "abgeholt", aux: "h", level: "A2" },
 ];
 
 export const verbsByInf = new Map(verbs.map(v => [v.inf, v]));

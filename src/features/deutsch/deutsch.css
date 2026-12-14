@@ -1600,3 +1600,150 @@
 .df-plan-more > .df-muted { margin: 0 0 10px; }
 .df-plan-check.is-extra { cursor: default; border-style: dashed; }
 .df-plan-step.is-extra.is-done .df-plan-check { background: var(--df-ok); border-color: var(--df-ok); color: #06291c; border-style: solid; }
+
+/* ── Satzleiter: three-step sentence practice ─────────── */
+.df-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 14px; }
+.df-steps button {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--df-line);
+  background: var(--df-surface-2);
+  color: var(--df-text);
+  font: 600 0.95rem var(--df-body);
+  text-align: left;
+  cursor: pointer;
+}
+.df-steps button b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #34343f;
+  font: 800 0.9rem var(--df-display);
+}
+.df-steps button small { display: block; color: var(--df-muted); font-weight: 500; font-size: 0.8rem; margin-top: 2px; }
+.df-steps button[aria-pressed="true"] { border-color: var(--df-gold); background: color-mix(in srgb, var(--df-gold) 12%, transparent); }
+.df-steps button[aria-pressed="true"] b { background: var(--df-gold); color: var(--df-gold-ink); }
+.df-ladder-de { font: 700 clamp(1.25rem, 3.2vw, 1.8rem) / 1.9 var(--df-display); margin: 10px 0 14px; }
+.df-gap {
+  display: inline-block;
+  min-width: 3.2em;
+  margin: 0 0.12em;
+  padding: 0 0.3em;
+  border: 0;
+  border-bottom: 3px solid var(--df-gold);
+  border-radius: 6px 6px 0 0;
+  background: rgba(255, 204, 51, 0.08);
+  color: var(--df-gold);
+  font: inherit;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+}
+.df-gap:disabled { cursor: default; }
+.df-gap.is-filled { animation: df-pop 0.25s ease-out; }
+.df-gap.is-hit { color: var(--df-ok); border-color: var(--df-ok); background: rgba(62, 224, 160, 0.1); }
+.df-gap.is-miss { color: #ffb36b; border-color: var(--df-red); background: rgba(255, 90, 78, 0.1); }
+.df-gap-input {
+  min-width: 4ch;
+  max-width: 100%;
+  margin: 0 0.12em;
+  padding: 0 0.25em;
+  border: 0;
+  border-bottom: 3px solid var(--df-gold);
+  border-radius: 6px 6px 0 0;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--df-text);
+  font: inherit;
+  text-align: center;
+  outline: none;
+}
+.df-gap-input:focus { background: rgba(255, 204, 51, 0.12); }
+.df-ladder-up {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(62, 224, 160, 0.45);
+  background: rgba(62, 224, 160, 0.08);
+  font-weight: 600;
+}
+.df-ladder-callout { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; color: var(--df-gold); }
+.df-ladder-callout p { flex: 1; margin: 0; color: var(--df-text); }
+.df-ladder-callout small { display: block; color: var(--df-muted); font-size: 0.86rem; }
+@media (max-width: 680px) {
+  .df-steps { grid-template-columns: 1fr; gap: 6px; }
+  .df-steps button { padding: 8px 10px; }
+  .df-ladder-callout { flex-wrap: wrap; }
+}
+
+/* ── Verben: the verb list ────────────────────────────── */
+.df-verbs .df-btn.is-on { border-color: var(--df-gold); color: var(--df-gold); }
+.df-gender-switch.df-verb-types { display: flex; flex-wrap: wrap; }
+.df-verb-quiz { flex-wrap: wrap; }
+.df-verb-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+.df-verb-list li { display: flex; align-items: stretch; gap: 4px; border-radius: 14px; background: var(--df-surface); border: 1px solid var(--df-line); border-left: 4px solid var(--aux); }
+.df-verb-list li.is-aux-h, .df-verbcard.is-aux-h { --aux: #7aa7ff; }
+.df-verb-list li.is-aux-s, .df-verbcard.is-aux-s { --aux: #ff9a6b; }
+.df-verb-list li > button:first-child {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--df-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.df-verb-list li > button:first-child:hover, .df-verb-list li > button[aria-pressed="true"] { background: var(--df-surface-2); }
+.df-verb-list b { font: 700 1.1rem var(--df-display); }
+.df-verb-list small { color: var(--df-muted); font-size: 0.85rem; }
+.df-verb-row-parts { font-size: 0.9rem; color: #d6d0c4; }
+.df-verb-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.df-verb-tags em { font: 600 0.72rem var(--df-body); font-style: normal; padding: 2px 7px; border-radius: 999px; background: var(--df-surface-2); color: var(--df-muted); }
+.df-verb-tags em.is-aux-h { color: #7aa7ff; }
+.df-verb-tags em.is-aux-s { color: #ff9a6b; }
+.df-verb-list li.is-off b { text-decoration: line-through; }
+.df-verb-list li.is-off { opacity: 0.6; }
+.df-verb-list .df-hide-btn {
+  flex: none;
+  align-self: center;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  margin-right: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--df-muted);
+  cursor: pointer;
+}
+.df-verb-list .df-hide-btn:hover { color: var(--df-gold); background: var(--df-surface-2); }
+.df-verbcard { --g: var(--aux); margin-bottom: 12px; }
+.df-verb-parts { display: flex; flex-wrap: wrap; gap: 6px 16px; font-weight: 700; margin: 0; }
+.df-verb-parts small { color: var(--df-muted); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px; }
+.df-table-wrap { overflow-x: auto; }
+.df-verb-table td { white-space: nowrap; }
+.df-verb-notes { margin: 0; padding-left: 18px; display: grid; gap: 4px; color: #d6d0c4; font-size: 0.92rem; line-height: 1.45; }
+.df-gap-input { box-sizing: border-box; }
+.df-gap-was { margin-right: 0.3em; color: var(--df-muted); font-size: 0.8em; text-decoration-color: var(--df-red); }
+@media (max-width: 680px) {
+  .df-table.df-verb-table { font-size: 0.8rem; }
+  .df-table.is-compact.df-verb-table td, .df-table.is-compact.df-verb-table th { white-space: normal; padding: 5px 3px; overflow-wrap: anywhere; }
+  .df-table.df-verb-table thead th { font-size: 0.66rem; letter-spacing: 0.02em; }
+  .df-verb-list { grid-template-columns: 1fr; }
+}

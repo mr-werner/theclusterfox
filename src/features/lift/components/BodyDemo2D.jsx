@@ -84,16 +84,16 @@ const redByEffort = (_muscle, level) => effortCss(level);
 /**
  * A side-on squat, hinge or bridge drawn in muscle shapes; working muscles
  * fill red. colorOf(muscleId, level), glow and note let another app (LimberFox)
- * colour it its own way.
+ * colour it its own way; face draws a nose so head moves show.
  */
-export default function BodyDemo2D({ depth, rep, efforts, onPick, options, label = "an exercise", colorOf = redByEffort, glow = "#ff2a1a", note = "Working muscles turn red." }) {
+export default function BodyDemo2D({ depth, rep, efforts, onPick, options, label = "an exercise", colorOf = redByEffort, glow = "#ff2a1a", note = "Working muscles turn red.", face = false }) {
   const rig = rigFor(options);
   const air = rep?.air ?? 0;
   const at = rep?.at;
   const stride = rep?.stride;
   const pose = useMemo(() => rig.pose(depth, { air, at, stride }), [rig, depth, air, at, stride]);
   const [vx, vy, vw, vh] = rig.view;
-  const { near, far, head, up, gear, travel } = pose;
+  const { near, far, head, up, gear, travel, face: facing } = pose;
   // When the view walks along with the person, marks on the floor slide
   // back under them so the walking shows.
   const marks = [];
@@ -142,9 +142,11 @@ export default function BodyDemo2D({ depth, rep, efforts, onPick, options, label
 
       {gear.filter(g => g.kind === "barbell").map((g, i) => <Gear key={`b${i}`} kind={g.kind} at={g.at} />)}
       {limbs.map(n => <Bone key={n} name={n} bone={near[n]} efforts={efforts} colorOf={colorOf} onPick={n === "sole" ? undefined : onPick} />)}
-      <line className="lp-neck" x1={near.torso.to[0]} y1={near.torso.to[1]} x2={neckEnd[0]} y2={neckEnd[1]} />
+      <line className="lp-neck" x1={facing.neck[0]} y1={facing.neck[1]} x2={neckEnd[0]} y2={neckEnd[1]} style={efforts.neck != null ? { stroke: colorOf("neck", efforts.neck) } : undefined} />
       <Bone name="torso" bone={near.torso} efforts={efforts} colorOf={colorOf} onPick={onPick} />
       <circle className="lp-base" cx={head[0]} cy={head[1]} r={HEAD_R * 0.82} />
+      {/* A nose, so a nod or a turn of the head shows. */}
+      {face && <circle className="lp-nose" cx={facing.nose[0]} cy={facing.nose[1]} r={HEAD_R * 0.26} />}
       {/* The band passes under the near arm, so it goes on before it. */}
       {gear.filter(g => g.kind === "band").map((g, i) => <Gear key={`band${i}`} {...g} />)}
       {arm.map(n => <Bone key={n} name={n} bone={near[n]} efforts={efforts} colorOf={colorOf} onPick={n === "hand" ? undefined : onPick} />)}

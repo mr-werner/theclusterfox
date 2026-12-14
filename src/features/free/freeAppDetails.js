@@ -587,6 +587,11 @@ export const freeAppDetails = {
   "Biblos": { limits: ["libraryCard"], note: "Free loans with a Slovenian public library membership." },
   "E-učbeniki": { note: "Free public textbooks from Slovenia's Ministry of Education." },
   "Fran": { note: "Free public dictionaries from the Slovenian Academy of Sciences and Arts." },
+  "STVR": { limits: ["region"], note: "Free public TV; some films and sports only play in Slovakia." },
+  "STVR Rádio": { note: "Live public radio and archives, available worldwide." },
+  "Slovakiana": { note: "Free public collections from Slovak museums, galleries and libraries." },
+  "Sygic": { limits: ["freeTier"], note: "Offline maps and basic navigation are free; live traffic and premium features are paid." },
+  "Slovník JÚĽŠ": { note: "Free public dictionaries from the Ľudovít Štúr Institute of Linguistics." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1014,4 +1019,9 @@ export const freeAppCountries = {
   "Biblos": "Slovenia",
   "E-učbeniki": "Slovenia",
   "Fran": "Slovenia",
+  "STVR": "Slovakia",
+  "STVR Rádio": "Slovakia",
+  "Slovakiana": "Slovakia",
+  "Sygic": "Slovakia",
+  "Slovník JÚĽŠ": "Slovakia",
 };

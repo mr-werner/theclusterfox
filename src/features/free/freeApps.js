@@ -473,6 +473,7 @@ const categories = [
       { name: "ITN", alt: "Netflix", url: "https://www.itn.lk/", mark: "IT", color: "#e31e24", description: "Sri Lanka's state-owned Independent Television Network, with live TV and programs online." },
       { name: "LRT Mediateka", alt: "Netflix", url: "https://www.lrt.lt/mediateka", mark: "LR", color: "#c8102e", description: "Lithuania's public broadcaster LRT, with free films, series, documentaries and live channels." },
       { name: "RTV 365", alt: "Netflix", url: "https://365.rtvslo.si/", mark: "RT", color: "#0057a8", description: "Slovenia's public broadcaster RTV SLO, with free TV shows, films, live channels and radio." },
+      { name: "STVR", alt: "Netflix", url: "https://www.stvr.sk/", mark: "ST", color: "#0b4ea2", description: "Slovakia's public broadcaster, with free TV archives, films, news and live channels." },
     ],
   },
   {
@@ -589,6 +590,7 @@ const categories = [
       { name: "Bangladesh Betar", alt: "Spotify", url: "https://betar.gov.bd/", mark: "BB", color: "#006a4e", description: "Bangladesh's public radio, streaming live news, music and regional stations." },
       { name: "SLBC", alt: "Spotify", url: "https://www.slbc.lk/", mark: "SL", color: "#8d153a", description: "The Sri Lanka Broadcasting Corporation, Asia's oldest radio station, streaming live in Sinhala, Tamil and English." },
       { name: "LRT Radioteka", alt: "Spotify", url: "https://www.lrt.lt/radioteka", mark: "LR", color: "#c8102e", description: "LRT's public radio stations and an archive of programs and podcasts." },
+      { name: "STVR Rádio", alt: "Spotify", url: "https://www.stvr.sk/radio", mark: "SR", color: "#0b4ea2", description: "Slovakia's public radio stations, including Rádio Slovensko and Devín, live and on demand." },
     ],
   },
   {
@@ -640,6 +642,7 @@ const categories = [
       { name: "epaveldas", alt: "Scribd", url: "https://www.epaveldas.lt/", mark: "eP", color: "#6d4c41", description: "Lithuania's digital heritage library, with free books, manuscripts, maps and old newspapers." },
       { name: "dLib", alt: "Scribd", url: "https://www.dlib.si/", mark: "dL", color: "#7a1f2b", description: "The Digital Library of Slovenia, with free books, newspapers, maps and photos from the National Library." },
       { name: "Biblos", alt: "Kindle Unlimited", url: "https://www.biblos.si/", mark: "Bi", color: "#e85d04", description: "Borrow Slovenian e-books for free with a public library membership." },
+      { name: "Slovakiana", alt: "Scribd", url: "https://www.slovakiana.sk/", mark: "Sk", color: "#7b2d26", description: "Slovakia's digital cultural heritage portal, with free books, artworks, photos and recordings." },
     ],
   },
   {
@@ -771,6 +774,7 @@ const categories = [
       { name: "Mapy.com", alt: "Google Maps", url: "https://mapy.com/", mark: "Ma", color: "#2a9d3d", description: "Detailed maps with hiking and cycling trails and offline downloads." },
       { name: "OneMap", alt: "Google Maps", url: "https://www.onemap.gov.sg/", mark: "OM", color: "#0d6efd", description: "Singapore's official government map, with transit routes, addresses and public services." },
       { name: "Moovit", alt: "Google Maps", url: "https://moovitapp.com/", mark: "Mv", color: "#ff5a00", description: "Public transit directions, live arrivals and service alerts in thousands of cities." },
+      { name: "Sygic", alt: "Google Maps", url: "https://www.sygic.com/", mark: "Sy", color: "#00a0e3", description: "Offline GPS navigation and maps from a Slovak company, free for basic routing." },
     ],
   },
   {
@@ -922,6 +926,7 @@ const categories = [
       { name: "Madura Online", alt: "paid dictionaries", url: "https://www.maduraonline.com/", mark: "MO", color: "#f59e0b", description: "A free English–Sinhala dictionary made in Sri Lanka, online and as an app." },
       { name: "E. kalba", alt: "paid dictionaries", url: "https://ekalba.lt/", mark: "eK", color: "#fdb913", description: "The Lithuanian language institute's free portal of dictionaries, grammar and spelling tools." },
       { name: "Fran", alt: "paid dictionaries", url: "https://fran.si/", mark: "Fr", color: "#1b5e20", description: "The Slovenian Academy's free portal of Slovene dictionaries and language advice." },
+      { name: "Slovník JÚĽŠ", alt: "paid dictionaries", url: "https://slovnik.juls.savba.sk/", mark: "SJ", color: "#0b4ea2", description: "The Slovak Academy's free search across the main Slovak dictionaries and spelling rules." },
     ],
   },
 ];

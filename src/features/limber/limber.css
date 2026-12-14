@@ -737,3 +737,9 @@
   .lb .lp-phase { order: 3; width: 100%; }
   .lb .lp-3d { height: 300px; margin-top: -28px; }
 }
+
+/* The front-on figure (side bends, neck moves, lying on the side). */
+.lb .lb-figure2d .lb-fig-edge { stroke: #47504c; stroke-linecap: round; }
+.lb .lb-figure2d .lb-fig-box { stroke: #47504c; stroke-width: 0.5; stroke-linejoin: round; transition: fill 120ms linear; }
+.lb .lp-2d .lp-nose { fill: #5c6661; }
+.lb-figure2d-wait { aspect-ratio: 3 / 2; max-height: 440px; }

@@ -15,6 +15,7 @@ import * as catalog from "../../dev/catalog/loaders.js";
 import { CALM_THEME, MOTIONS, limberEfforts, tone } from "../model/motion.js";
 import { repFor } from "../../lift/data/activation.js";
 import { solveBody } from "../../lift/model/bodyPoses.js";
+import { makeBody } from "../../lift/anatomy3d/bodyRig.js";
 
 let passed = 0;
 const test = async (name, fn) => {
@@ -226,6 +227,20 @@ await test("every animated move is a real move with a pose that solves", () => {
     for (const mu of m.muscles) assert.ok(mu.name && mu.match instanceof RegExp, `${id}: unknown muscle ${mu.id}`);
     for (const pose of [m.rigOptions.pose, m.rigOptions.pose2d].filter(Boolean)) {
       for (const depth of [0, 0.5, 1]) for (const stride of [0, 1]) finite(solveBody(pose, depth, { depth, stride, at: 0.5 }), `${id} ${pose} @${depth}`);
+    }
+  }
+});
+
+await test("every move has a moving demo, and the rig can pose it in 3D", () => {
+  for (const m of moves) assert.ok(MOTIONS[m.id], `${m.id} has no animation`);
+  for (const m of Object.values(MOTIONS)) {
+    const rig = makeBody(m.rigOptions);
+    for (const depth of [0, 0.5, 1]) {
+      const p = rig.pose(depth, { depth, stride: 1, at: 0.3 });
+      const pts = [...p.sides.flatMap(s => [s.shoulder, s.elbow, s.wrist, s.tip]), ...p.knees, ...p.ankles, p.points.head, p.points.lumbar];
+      assert.ok(pts.every(v => Number.isFinite(v.x + v.y + v.z)), `${m.id}: 3D pose breaks at ${depth}`);
+      // Nothing sinks far into the floor.
+      assert.ok(pts.every(v => v.y > -0.08), `${m.id}: below the floor at ${depth}`);
     }
   }
 });

@@ -13,6 +13,7 @@ const ease = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 // for it, so it shows in the list and the 3D view only.
 const EXTRA = {
   tibialis: { id: "tibialis", name: "Shin", detail: "Tibialis anterior", group: "calves", match: /tibialis anterior/ },
+  neck: { id: "neck", name: "Neck", detail: "Deep neck flexors and extensors", group: "traps", match: /longus (colli|capitis)|splenius|semispinalis capitis|sternocleidomastoid|levator scapulae|scalen/ },
 };
 const muscleOf = id => MUSCLE_CATALOGUE[id] ?? EXTRA[id];
 
@@ -95,6 +96,37 @@ const SPECS = {
 
   // Wrists
   "wrist-curl": { lift: "wristCurl", kind: "rep", work: { forearms: 0.8 } },
+
+  // The bending spine, the neck, the hands and lying on the side. view2d
+  // "front" or "side" draws these as a simple figure seen from the front
+  // (or side), for moves the side-on muscle drawing can't show.
+  "cat-cow": { pose: "lbCatCow", kind: "flow", cycleMs: 6400, phases: FLOW("Rounding up (cat)", "Arching (cow)"), stretch: { lowerBack: 0.6, traps: 0.4 }, work: { abs: 0.3 } },
+  "seated-cat-cow": { pose: "lbSeatedCatCow", kind: "flow", cycleMs: 6400, phases: FLOW("Rounding (cat)", "Lifting the chest (cow)"), stretch: { lowerBack: 0.6, traps: 0.4 }, work: { abs: 0.3 } },
+  "pelvic-tilt": { pose: "lbPelvicTilt", kind: "flow", cycleMs: 4400, phases: FLOW("Flattening the back", "Letting it arch"), work: { abs: 0.5, glutes: 0.3 }, stretch: { lowerBack: 0.4 } },
+  "chin-tuck": { pose: "lbChinTuck", kind: "rep", cycleMs: 3600, liftFirst: true, phases: FLOW("Gliding back", "Relaxing"), work: { neck: 0.7 }, stretch: { traps: 0.3 }, face: true },
+  "chin-nod-lift": { pose: "lbChinNodLift", kind: "rep", cycleMs: 4200, liftFirst: true, phases: ["Nod and lift", "Hold", "Lowering", "Rest"], work: { neck: 0.8, abs: 0.2 }, face: true },
+  "upper-trap-stretch": { pose: "lbUpperTrap", kind: "stretch", cycleMs: 8000, view2d: "front", stretch: { traps: 0.8, neck: 0.5 } },
+  "levator-stretch": { pose: "lbLevator", kind: "stretch", cycleMs: 8000, stretch: { neck: 0.8, traps: 0.5 }, face: true },
+  "neck-turns": { pose: "lbNeckTurns", kind: "stretch", cycleMs: 6000, alternate: true, view2d: "front", stretch: { neck: 0.5 } },
+  "blade-squeeze": { pose: "lbBladeSqueeze", kind: "rep", cycleMs: 3600, liftFirst: true, phases: FLOW("Squeezing back", "Relaxing"), work: { traps: 0.8, rearDelt: 0.4 }, stretch: { pecMajor: 0.3 } },
+  "glute-squeeze": { pose: "lbGluteSqueeze", kind: "rep", cycleMs: 3600, liftFirst: true, phases: FLOW("Squeezing", "Letting go"), work: { glutes: 0.9 } },
+  "wall-stand": { pose: "lbWallStand", kind: "hold", hold: 1, work: { traps: 0.5, rearDelt: 0.4, neck: 0.4 }, stretch: { pecMajor: 0.3 }, face: true },
+  "side-bend": { pose: "lbSideBend", kind: "stretch", cycleMs: 7600, alternate: true, view2d: "front", stretch: { obliques: 0.8, lats: 0.7 } },
+  "band-walk": { pose: "lbBandWalk", kind: "rep", cycleMs: 2400, alternate: true, phases: FLOW("Stepping out", "Foot back under you"), view2d: "front", band: "knees", work: { glutes: 0.9, quads: 0.3 } },
+  "scap-push-up": { pose: "lbScapPushUp", kind: "flow", cycleMs: 3600, phases: FLOW("Pushing the wall away", "Letting the chest sink"), work: { serratus: 0.8, traps: 0.3 } },
+  "ankle-circles": { pose: "lbAnkleCircles", kind: "circle", cycleMs: 4000, stretch: { calves: 0.3 }, work: { tibialis: 0.5 } },
+  "wrist-flexor-stretch": { pose: "lbWristFlexor", kind: "stretch", cycleMs: 8000, stretch: { forearms: 0.9 } },
+  "wrist-extensor-stretch": { pose: "lbWristExtensor", kind: "stretch", cycleMs: 8000, stretch: { forearms: 0.9 } },
+  "prayer-stretch": { pose: "lbPrayer", kind: "stretch", cycleMs: 8000, stretch: { forearms: 0.8 } },
+  "tendon-glides": { pose: "lbTendonGlides", kind: "flow", cycleMs: 3600, phases: FLOW("Closing into a fist", "Opening out"), work: { forearms: 0.5 } },
+  "finger-spread": { pose: "lbFingerSpread", kind: "rep", cycleMs: 3000, liftFirst: true, phases: FLOW("Spreading wide", "Closing"), work: { forearms: 0.7 } },
+  "figure-four": { pose: "lbFigureFour", kind: "stretch", cycleMs: 8000, stretch: { glutes: 0.9 } },
+  "seated-figure-four": { pose: "lbSeatedFigureFour", kind: "stretch", cycleMs: 8000, stretch: { glutes: 0.9, lowerBack: 0.3 } },
+  "hip-90-90": { pose: "lbHip9090", kind: "flow", cycleMs: 6000, phases: FLOW("Knees over", "Knees back"), view2d: "front", stretch: { glutes: 0.6, adductors: 0.5 } },
+  "supine-twist": { pose: "lbSupineTwist", kind: "stretch", cycleMs: 8000, alternate: true, view2d: "front", stretch: { lowerBack: 0.6, glutes: 0.5, obliques: 0.5, pecMajor: 0.3 } },
+  clamshell: { pose: "lbClamshell", kind: "rep", cycleMs: 3200, liftFirst: true, phases: FLOW("Opening the knee", "Closing"), view2d: "side", work: { glutes: 0.9 } },
+  "side-leg-raise": { pose: "lbSideLegRaise", kind: "rep", cycleMs: 3200, liftFirst: true, phases: FLOW("Lifting", "Lowering"), view2d: "side", work: { glutes: 0.9 } },
+  "open-book": { pose: "lbOpenBook", kind: "flow", cycleMs: 6400, phases: FLOW("Opening the book", "Closing it"), view2d: "head", stretch: { pecMajor: 0.7, obliques: 0.5 } },
 };
 
 function musclesFor(spec) {
@@ -116,9 +148,14 @@ function build(id, spec) {
     phases: spec.phases ?? base?.phases,
     hold: spec.kind === "hold" ? (spec.hold ?? base?.hold ?? 0) : undefined,
     kind: spec.kind,
+    view2d: spec.view2d ?? null,
+    face: spec.face ?? false,
+    band: spec.band ?? null,
     muscles: musclesFor(spec),
   };
   if (spec.kind === "stretch") movement.repAt = stretchClock(movement.cycleMs, movement.alternate);
+  // Slow, even circles: the pose reads the clock's place round the circle.
+  if (spec.kind === "circle") movement.repAt = ms => ({ depth: 0.6, at: (((ms % movement.cycleMs) + movement.cycleMs) % movement.cycleMs) / movement.cycleMs, pressing: false, label: "Slow circles" });
   if (spec.kind === "hold") movement.repAt = () => ({ depth: movement.hold, hold: true, pressing: false, label: "Hold steady" });
   return movement;
 }

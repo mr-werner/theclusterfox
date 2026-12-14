@@ -54,7 +54,9 @@ function legBones(leg) {
   };
 }
 
-function armBones(arm, gripLen = 17) {
+function armBones(arm, fullGrip = 17) {
+  // Curled fingers (a fist, a hook) shorten the hand.
+  const gripLen = fullGrip * (1 - 0.5 * (arm.curl ?? 0));
   const [shoulder, elbow, wrist] = [arm.shoulder, arm.elbow, arm.wrist].map(m2cm);
   // The biceps side faces away from where the elbow points.
   const pole = norm(svgDir(arm.pole));
@@ -91,11 +93,31 @@ export function makeBody2d({ pose: name, pose2d } = {}) {
     const b = solveBody(poseName, depth, rep);
     const hip = m2cm(b.hip);
     const up = norm(svgDir(b.up));
-    // A shrug lifts the arms; the trunk and the head stay where they are.
-    const shoulder = add(m2cm(b.shoulder), mul(up, -(b.shrug ?? 0) * 100));
     const front = norm(svgDir(b.front));
-    const head = add(add(shoulder, mul(up, NECK + HEAD_R * 0.6)), mul(front, 1.5));
-    const near = { ...legBones(b.legs[0]), ...armBones(b.arms[0]), torso: { from: hip, to: shoulder, front } };
+    // A shrug or protraction moves the arms; the trunk and the head stay
+    // where they are.
+    const shoulder = sub(sub(m2cm(b.shoulder), mul(up, (b.shrug ?? 0) * 100)), mul(front, (b.protract ?? 0) * 100));
+    // A bent trunk is drawn as an arc from hip to shoulder; its outlines
+    // face away from the chord.
+    const bend = b.bend ?? 0;
+    const chord = norm(sub(shoulder, hip));
+    let torsoFront = front;
+    if (bend) {
+      const c = [-chord[1], chord[0]];
+      torsoFront = c[0] * front[0] + c[1] * front[1] >= 0 ? c : mul(c, -1);
+    }
+    // The head: up the neck from the shoulders, nodding (+ chin down) about
+    // the neck's base and gliding back with a chin tuck.
+    const hd = b.head ?? {};
+    const nod = hd.nod ?? 0;
+    const neckUp = norm(add(mul(up, Math.cos(nod)), mul(front, Math.sin(nod))));
+    const faceDir = norm(sub(mul(front, Math.cos(nod)), mul(up, Math.sin(nod))));
+    const neckBase = add(shoulder, mul(front, -(hd.tuck ?? 0) * 100));
+    const head = add(add(neckBase, mul(neckUp, NECK + HEAD_R * 0.6)), mul(faceDir, 1.5));
+    // The nose, for apps that draw a face: it swings toward the viewer as
+    // the head turns.
+    const face = { nose: add(head, mul(faceDir, HEAD_R * 0.95 * Math.cos(hd.turn ?? 0))), dir: faceDir, turn: hd.turn ?? 0, neck: neckBase };
+    const near = { ...legBones(b.legs[0]), ...armBones(b.arms[0]), torso: { from: hip, to: shoulder, front: torsoFront, bend } };
     const far = { ...legBones(b.legs[1]), ...armBones(b.arms[1]) };
     const gear = b.gear.map(g => {
       // Hanging straight down from the hands, or out past the fist.
@@ -118,7 +140,7 @@ export function makeBody2d({ pose: name, pose2d } = {}) {
       if (g.at === "hands") return { kind: g.kind, at: near.grip, far: far.grip };
       return { kind: g.kind, at: m2cm(g.at) };
     });
-    return { near, far, head, up, gear, travel: b.travel };
+    return { near, far, head, up: neckUp, face, gear, travel: b.travel };
   }
 
   // Benches and walls, as svg rectangles.

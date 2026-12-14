@@ -16,7 +16,7 @@ const ALSO = { sideDelt: "rearDelt", quads: "hipFlexors" };
 const levelOf = (efforts, muscle) => Math.max(efforts[muscle] ?? 0, efforts[ALSO[muscle]] ?? 0);
 const pickOf = (efforts, muscle) => ((efforts[ALSO[muscle]] ?? 0) > (efforts[muscle] ?? 0) ? ALSO[muscle] : muscle);
 
-function Bone({ name, bone, efforts, far, onPick }) {
+function Bone({ name, bone, efforts, far, onPick, colorOf }) {
   return SHAPES[name].map((shape, i) => {
     let pts = placeShape(shape, bone);
     if (far) pts = shift(pts, FAR);
@@ -25,7 +25,7 @@ function Bone({ name, bone, efforts, far, onPick }) {
     const lines = shape.lines ? placeLines(shape, bone).map(l => (far ? shift(l, FAR) : l)) : [];
     return (
       <g key={i} onClick={shape.muscle && onPick ? () => onPick(pickOf(efforts, shape.muscle)) : undefined}>
-        <path className={cls} d={smoothPath(pts)} style={shape.muscle ? { fill: effortCss(level) } : undefined} />
+        <path className={cls} d={smoothPath(pts)} style={shape.muscle ? { fill: colorOf(pickOf(efforts, shape.muscle), level) } : undefined} />
         {lines.map(([a, b], k) => (
           <line key={k} className="lp-fibre" x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />
         ))}
@@ -79,8 +79,14 @@ function rigFor(options) {
   return rigs.get(key);
 }
 
-/** A side-on squat, hinge or bridge drawn in muscle shapes; working muscles fill red. */
-export default function BodyDemo2D({ depth, rep, efforts, onPick, options, label = "an exercise" }) {
+const redByEffort = (_muscle, level) => effortCss(level);
+
+/**
+ * A side-on squat, hinge or bridge drawn in muscle shapes; working muscles
+ * fill red. colorOf(muscleId, level), glow and note let another app (LimberFox)
+ * colour it its own way.
+ */
+export default function BodyDemo2D({ depth, rep, efforts, onPick, options, label = "an exercise", colorOf = redByEffort, glow = "#ff2a1a", note = "Working muscles turn red." }) {
   const rig = rigFor(options);
   const air = rep?.air ?? 0;
   const at = rep?.at;
@@ -109,12 +115,12 @@ export default function BodyDemo2D({ depth, rep, efforts, onPick, options, label
       viewBox={`${vx} ${vy} ${vw} ${vh}`}
       style={{ aspectRatio: `${vw} / ${vh}`, maxHeight: "min(64vh, 460px)" }}
       role="img"
-      aria-label={`Side view of ${label}. Working muscles turn red.`}
+      aria-label={`Side view of ${label}. ${note}`}
     >
       <defs>
         <radialGradient id="lp-floor-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ff2a1a" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#ff2a1a" stopOpacity="0" />
+          <stop offset="0%" stopColor={glow} stopOpacity="0.35" />
+          <stop offset="100%" stopColor={glow} stopOpacity="0" />
         </radialGradient>
       </defs>
       <ellipse cx={vx + vw / 2} cy={FLOOR + 1} rx={vw / 2 - 10} ry="5" fill="url(#lp-floor-glow)" />
@@ -125,8 +131,8 @@ export default function BodyDemo2D({ depth, rep, efforts, onPick, options, label
       ))}
 
       <g className="lp-far">
-        {limbs.map(n => <Bone key={n} name={n} bone={far[n]} efforts={farLeg} far />)}
-        {arm.map(n => <Bone key={n} name={n} bone={far[n]} efforts={farArm} far />)}
+        {limbs.map(n => <Bone key={n} name={n} bone={far[n]} efforts={farLeg} far colorOf={colorOf} />)}
+        {arm.map(n => <Bone key={n} name={n} bone={far[n]} efforts={farArm} far colorOf={colorOf} />)}
       </g>
       {gear.filter(g => g.far && g.kind !== "barbell").map((g, i) => (
         <g key={`f${i}`} className={g.kind === "band" || g.kind === "lever" ? "lp-far" : undefined}>
@@ -135,13 +141,13 @@ export default function BodyDemo2D({ depth, rep, efforts, onPick, options, label
       ))}
 
       {gear.filter(g => g.kind === "barbell").map((g, i) => <Gear key={`b${i}`} kind={g.kind} at={g.at} />)}
-      {limbs.map(n => <Bone key={n} name={n} bone={near[n]} efforts={efforts} onPick={n === "sole" ? undefined : onPick} />)}
+      {limbs.map(n => <Bone key={n} name={n} bone={near[n]} efforts={efforts} colorOf={colorOf} onPick={n === "sole" ? undefined : onPick} />)}
       <line className="lp-neck" x1={near.torso.to[0]} y1={near.torso.to[1]} x2={neckEnd[0]} y2={neckEnd[1]} />
-      <Bone name="torso" bone={near.torso} efforts={efforts} onPick={onPick} />
+      <Bone name="torso" bone={near.torso} efforts={efforts} colorOf={colorOf} onPick={onPick} />
       <circle className="lp-base" cx={head[0]} cy={head[1]} r={HEAD_R * 0.82} />
       {/* The band passes under the near arm, so it goes on before it. */}
       {gear.filter(g => g.kind === "band").map((g, i) => <Gear key={`band${i}`} {...g} />)}
-      {arm.map(n => <Bone key={n} name={n} bone={near[n]} efforts={efforts} onPick={n === "hand" ? undefined : onPick} />)}
+      {arm.map(n => <Bone key={n} name={n} bone={near[n]} efforts={efforts} colorOf={colorOf} onPick={n === "hand" ? undefined : onPick} />)}
       {gear.filter(g => g.at && g.kind !== "barbell" && g.kind !== "band").map((g, i) => (
         <Gear key={`n${i}`} {...g} from={g.fromFar === true ? shift([g.from], FAR)[0] : g.from} />
       ))}

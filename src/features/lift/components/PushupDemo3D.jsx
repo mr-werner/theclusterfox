@@ -20,7 +20,7 @@ function wantsLite() {
  * The 3D push-up. The stage keeps its own clock; it reports each frame so the
  * muscle list beside it can follow along.
  */
-export default function PushupDemo3D({ movement, playing, speed, onFrame, onFail }) {
+export default function PushupDemo3D({ movement, playing, speed, onFrame, onFail, theme }) {
   const box = useRef(null);
   const stage = useRef(null);
   const frameRef = useRef(onFrame);
@@ -36,6 +36,7 @@ export default function PushupDemo3D({ movement, playing, speed, onFrame, onFail
     let last = 0;
     const s = new MuscleStage(box.current, {
       movement,
+      theme,
       lite: wantsLite(),
       onStatus: setStatus,
       // About 20 updates a second is plenty for the list and keeps React calm.
@@ -51,7 +52,7 @@ export default function PushupDemo3D({ movement, playing, speed, onFrame, onFail
       s.dispose();
       stage.current = null;
     };
-  }, [movement, ok]);
+  }, [movement, ok, theme]);
 
   useEffect(() => stage.current?.setPlaying(playing), [playing]);
   useEffect(() => stage.current?.setSpeed(speed), [speed]);

@@ -21,7 +21,12 @@ vec3 effortRamp(float v) {
   return mix(c3, c4, (v - 0.75) / 0.25);
 }`;
 
-export function muscleMaterial(uniforms) {
+// theme (optional): { ramp: GLSL defining vec3 effortRamp(float v), glow:
+// "vec3(r, g, b)" or null for no glow, key: a cache key }. LimberFox uses
+// its own calmer ramp; LiftFox keeps the red one.
+export function muscleMaterial(uniforms, theme = {}) {
+  const ramp = theme.ramp ?? RAMP;
+  const glow = theme.glow === undefined ? "vec3(0.5, 0.02, 0.0)" : theme.glow;
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0, side: THREE.DoubleSide });
   mat.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
@@ -29,17 +34,17 @@ export function muscleMaterial(uniforms) {
       .replace("#include <common>", `#include <common>\nattribute float slot;\nuniform float efforts[${MAX_SLOTS}];\nvarying float vEffort;`)
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nint s = int(slot + 0.5);\nvEffort = s > 0 ? efforts[s - 1] : -1.0;");
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying float vEffort;\n${RAMP}`)
+      .replace("#include <common>", `#include <common>\nvarying float vEffort;\n${ramp}`)
       .replace(
         "#include <color_fragment>",
         "#include <color_fragment>\nif (vEffort >= 0.0) diffuseColor.rgb = pow(effortRamp(vEffort), vec3(2.2)) * (vColor.r / 0.8);",
       )
       .replace(
         "#include <emissivemap_fragment>",
-        "#include <emissivemap_fragment>\nif (vEffort > 0.3) totalEmissiveRadiance += vec3(0.5, 0.02, 0.0) * (vEffort - 0.3) * 0.35;",
+        glow ? `#include <emissivemap_fragment>\nif (vEffort > 0.3 && vEffort <= 1.0) totalEmissiveRadiance += ${glow} * (vEffort - 0.3) * 0.35;` : "#include <emissivemap_fragment>",
       );
   };
-  mat.customProgramCacheKey = () => "lift-muscle";
+  mat.customProgramCacheKey = () => theme.key ?? "lift-muscle";
   return mat;
 }
 

@@ -13,12 +13,26 @@ import { efforts, muscleForPart, repFor } from "../data/activation";
 import { FLOOR_MARK_GAP } from "../model/bodyPoses";
 import { MAX_SLOTS, muscleMaterial, shade } from "./material";
 
+// The look of the stage. A theme passed in can change any of these, and
+// how each muscle's effort turns into the number the shader colours by.
+const DEFAULT_THEME = {
+  hemi: [0xfff4ee, 0x2a0d0a, 1.25],
+  rim: [0xff3b2a, 1.6],
+  floor: ["rgba(255,40,30,0.32)", "rgba(140,10,10,0.14)", "rgba(255,255,255,0.05)"],
+  mark: 0xff4a36,
+  prop: 0x2b2524,
+  material: undefined,
+  efforts: null, // (movement, rep) => { id: level }, default activation.js
+  slotValue: null, // (muscle, level) => shader value, default the level
+};
+
 // Where the camera starts, from the body's centre: front-left and a little above.
 const START_VIEW = new THREE.Vector3(1.8, 0.44, 0.68);
 
 export default class MuscleStage {
-  constructor(container, { movement, lite = false, baseUrl = "/anatomy", onFrame, onStatus }) {
+  constructor(container, { movement, lite = false, baseUrl = "/anatomy", onFrame, onStatus, theme }) {
     this.container = container;
+    this.theme = { ...DEFAULT_THEME, ...theme };
     this.movement = movement;
     this.lite = lite;
     this.baseUrl = baseUrl;
@@ -49,11 +63,11 @@ export default class MuscleStage {
     camera.position.copy(START_VIEW).add(focus);
     this.camera = camera;
 
-    scene.add(new THREE.HemisphereLight(0xfff4ee, 0x2a0d0a, 1.25));
+    scene.add(new THREE.HemisphereLight(...this.theme.hemi));
     const key = new THREE.DirectionalLight(0xffffff, 2.1);
     key.position.set(2, 3, 2.5);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0xff3b2a, 1.6);
+    const rim = new THREE.DirectionalLight(...this.theme.rim);
     rim.position.set(-2.5, 1.2, -1.5);
     scene.add(rim);
     // A soft light from below, so the body isn't a silhouette when you turn it over.
@@ -75,7 +89,7 @@ export default class MuscleStage {
     this.props = (this.rig.props ?? []).map(p => {
       const box = new THREE.Mesh(
         new THREE.BoxGeometry(...p.size),
-        new THREE.MeshStandardMaterial({ color: 0x2b2524, roughness: 0.85, metalness: 0 }),
+        new THREE.MeshStandardMaterial({ color: this.theme.prop, roughness: 0.85, metalness: 0 }),
       );
       box.position.set(...p.center);
       // A sloping pad turns in the side-on plane, the same way the trunk leans.
@@ -89,7 +103,7 @@ export default class MuscleStage {
     this.floorMarks = [];
     if (this.rig.walks) {
       for (let k = 0; k < 6; k++) {
-        const mark = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.022), new THREE.MeshBasicMaterial({ color: 0xff4a36, transparent: true, opacity: 0.35, depthWrite: false }));
+        const mark = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.022), new THREE.MeshBasicMaterial({ color: this.theme.mark, transparent: true, opacity: 0.35, depthWrite: false }));
         mark.rotation.x = -Math.PI / 2;
         mark.position.y = 0.001;
         scene.add(mark);
@@ -131,7 +145,7 @@ export default class MuscleStage {
     this.controls = controls;
 
     this.uniforms = { efforts: { value: new Float32Array(MAX_SLOTS) } };
-    this.material = muscleMaterial(this.uniforms);
+    this.material = muscleMaterial(this.uniforms, this.theme.material);
 
     this.resize = this.resize.bind(this);
     this.tick = this.tick.bind(this);
@@ -151,12 +165,13 @@ export default class MuscleStage {
     c.width = c.height = 256;
     const g = c.getContext("2d");
     const grad = g.createRadialGradient(128, 128, 4, 128, 128, 128);
-    grad.addColorStop(0, "rgba(255,40,30,0.32)");
-    grad.addColorStop(0.55, "rgba(140,10,10,0.14)");
+    const [inner, outer, grid] = this.theme.floor;
+    grad.addColorStop(0, inner);
+    grad.addColorStop(0.55, outer);
     grad.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = grad;
     g.fillRect(0, 0, 256, 256);
-    g.strokeStyle = "rgba(255,255,255,0.05)";
+    g.strokeStyle = grid;
     for (let i = 0; i <= 256; i += 16) {
       g.beginPath();
       g.moveTo(i, 0);
@@ -287,10 +302,10 @@ export default class MuscleStage {
         mesh.quaternion.copy(g.quaternion);
       }
     });
-    const e = efforts(this.movement, rep);
+    const e = (this.theme.efforts ?? efforts)(this.movement, rep);
     const arr = this.uniforms.efforts.value;
     this.movement.muscles.forEach((m, i) => {
-      arr[i] = e[m.id];
+      arr[i] = this.theme.slotValue ? this.theme.slotValue(m, e[m.id]) : e[m.id];
     });
     this.onFrame?.(rep, e);
   }

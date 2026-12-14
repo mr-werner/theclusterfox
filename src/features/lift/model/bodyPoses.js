@@ -24,6 +24,8 @@ export const LEN = {
   backThick: 0.124, // shoulder joint to the skin of the upper back
 };
 const REACH = LEN.upper + LEN.fore;
+// The low back's bend point, up the trunk from the hip joints.
+const LUMBAR = 0.19;
 
 const deg = d => (d * Math.PI) / 180;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -1760,14 +1762,23 @@ export const POSES = {
  */
 export function solveBody(name, depth, rep) {
   const spec = POSES[name](depth, rep);
-  // A shrug lifts the shoulders up the trunk.
-  const shoulder = add(spec.hip, mul(trunkUp(spec.lean), LEN.trunk + (spec.shrug ?? 0)));
+  // The trunk bends at the low back (bend: + rounds forward, − arches): the
+  // pelvis turns one way and the chest the other about the lumbar point,
+  // so the hip→shoulder line keeps roughly its lean. With no bend the
+  // trunk is one rigid piece, as it always was.
+  const bend = spec.bend ?? 0;
+  const pelvisLean = spec.lean - bend * (1 - LUMBAR / LEN.trunk);
+  const chestLean = spec.lean + bend * (LUMBAR / LEN.trunk);
+  const lumbar = add(spec.hip, mul(trunkUp(pelvisLean), LUMBAR));
+  // A shrug lifts the shoulders up the trunk; protract slides them forward
+  // round the ribs (− draws the shoulder blades back).
+  const shoulder = add(add(lumbar, mul(trunkUp(chestLean), LEN.trunk - LUMBAR + (spec.shrug ?? 0))), mul(trunkFront(chestLean), spec.protract ?? 0));
   const legs = spec.legs.map(l => legFrom(spec.hip, l));
-  const back = mul(trunkFront(spec.lean), -1);
+  const back = mul(trunkFront(chestLean), -1);
   const arms = spec.arms.map(a => {
     let pole;
     if (a.pole && a.poleIn === "trunk") {
-      const p = add(mul(trunkFront(spec.lean), a.pole[0]), mul(trunkUp(spec.lean), a.pole[1]));
+      const p = add(mul(trunkFront(chestLean), a.pole[0]), mul(trunkUp(chestLean), a.pole[1]));
       pole = [p[0], p[1], a.pole[2]];
     } else if (a.pole) {
       pole = a.pole;
@@ -1784,12 +1795,36 @@ export function solveBody(name, depth, rep) {
     const { wrist, elbow, out } = reach3d(shoulder, a.wrist, a.side ?? 0, pole);
     let thumb = null;
     if (a.thumb) {
-      const t = add(mul(trunkFront(spec.lean), a.thumb[0]), mul(trunkUp(spec.lean), a.thumb[1]));
+      const t = add(mul(trunkFront(chestLean), a.thumb[0]), mul(trunkUp(chestLean), a.thumb[1]));
       thumb = [t[0], t[1], a.thumb[2]];
     }
-    return { shoulder, wrist, side: a.side, pole, elbow, elbowOut: out, thumb, open: a.open ?? false, wristBend: a.wristBend ?? 0 };
+    return { shoulder, wrist, side: a.side, pole, elbow, elbowOut: out, thumb, open: a.open ?? false, wristBend: a.wristBend ?? 0, curl: a.curl ?? 0 };
   });
-  return { lean: spec.lean, twist: spec.twist ?? 0, roll: spec.roll ?? false, hip: spec.hip, shoulder, shrug: spec.shrug ?? 0, legs, arms, gear: spec.gear, props: spec.props, travel: spec.travel, front: trunkFront(spec.lean), up: trunkUp(spec.lean) };
+  return {
+    lean: spec.lean,
+    twist: spec.twist ?? 0,
+    roll: spec.roll ?? false,
+    hip: spec.hip,
+    shoulder,
+    shrug: spec.shrug ?? 0,
+    protract: spec.protract ?? 0,
+    legs,
+    arms,
+    gear: spec.gear,
+    props: spec.props,
+    travel: spec.travel,
+    front: trunkFront(chestLean),
+    up: trunkUp(chestLean),
+    // The bending trunk (LimberFox's spine moves): both halves' leans, the
+    // low-back point they turn about, a side bend (+ toward the near side)
+    // and the head's own turns.
+    bend,
+    pelvisLean,
+    chestLean,
+    lumbar,
+    sideBend: spec.sideBend ?? 0,
+    head: { nod: 0, turn: 0, tilt: 0, tuck: 0, ...spec.head },
+  };
 }
 
 // Two-bone reach in 3D: (f, u, out) with the shoulder at out = 0. Returns
@@ -1822,7 +1857,7 @@ function reach3d(shoulder, wrist2, side, pole) {
 // (LimberFox's stretches): they register into POSES, so both the 2D view
 // and the 3D rig pick them up by name.
 export const POSE_KIT = {
-  LEN, REACH, deg, lerp, add, sub, mul, len, norm, ease, clamp01, lerp3, slerp3, unit,
+  LEN, REACH, LUMBAR, deg, lerp, add, sub, mul, len, norm, ease, clamp01, lerp3, slerp3, unit,
   trunkUp, trunkFront, thighDir, shinDir, ankleUp, legFrom, hipFromAnkle, legTo,
   straightArm, trunkPoint, swingArm, twistArm, rowArm, liftedLeg, handsByEars, armsAtSides,
   squat, hinge, bridge, split, press, standSwing, baseSwing, BASES,

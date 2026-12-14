@@ -451,6 +451,338 @@ function standingBandRow() {
   };
 }
 
+// ---- Spine, neck, hands and lying on the side ------------------------------
+// These use the bending trunk (bend, sideBend), the head's own turns (head),
+// shoulder-blade slides (protract), finger curl (curl) and lying on the side
+// (roll: "side"), which LiftFox's rig picks up from the pose.
+
+const { LUMBAR } = K;
+
+const SHOULDER_X = 0.168;
+const lapHand = (hip, out = 1) => ({ wrist: add(hip, [0.3, 0.07]), side: 0.03 * out, pole: [-0.3, -1, 0.6] });
+
+// Cat-cow on hands and knees: the back arches with the head up (depth 0,
+// cow), then rounds up with the chin tucked (depth 1, cat).
+function catCow() {
+  return d => {
+    const q = quadruped({ back: 0.04 });
+    const bend = lerp(deg(-26), deg(32), d);
+    return { lean: q.lean, bend, hip: q.hip, legs: q.legs, arms: q.arms, head: { nod: lerp(deg(-28), deg(40), d) }, gear: [], props: [] };
+  };
+}
+
+// Seated cat-cow: hands on the knees, the chest lifting (cow) and rounding (cat).
+function seatedCatCow() {
+  const knee = legFrom(SEAT_HIP, seatedLeg).knee;
+  return d => {
+    const bend = lerp(deg(-20), deg(34), d);
+    const lean = lerp(deg(-2), deg(16), d);
+    const hand = { wrist: add(knee, [-0.03, 0.05]), side: 0.02, pole: [-0.4, -1, 0.6] };
+    return { lean, bend, hip: SEAT_HIP, legs: [seatedLeg, seatedLeg], arms: [hand, hand], head: { nod: lerp(deg(-18), deg(30), d) }, gear: [], props: [chairSeat] };
+  };
+}
+
+// Lying knees bent, feet flat, arms by the sides.
+const bentKnee = legTo(CORE_HIP, [0.42, LEN.ankle], 0, CORE_STANCE);
+const lyingArm = { wrist: [CORE_HIP[0] - 0.04, 0.05], side: 0.13, pole: [0, -1, 0.6] };
+
+// Pelvic tilt: the pelvis rocks, flattening the low back (depth 1) and
+// letting it arch (depth 0); the chest stays still on the floor.
+function pelvicTilt() {
+  return d => {
+    const bend = lerp(deg(-12), deg(14), d);
+    const lean = FLAT - bend * (LUMBAR / LEN.trunk);
+    return { lean, bend, hip: CORE_HIP, legs: [bentKnee, bentKnee], arms: [lyingArm, lyingArm], gear: [], props: [] };
+  };
+}
+
+// Chin nod and lift: lying, the chin nods (to depth 0.5), then the head
+// curls just off the floor.
+function chinNodLift() {
+  return d => ({ lean: FLAT, hip: CORE_HIP, legs: [bentKnee, bentKnee], arms: [lyingArm, lyingArm], head: { nod: lerp(0, deg(44), ease(d)) }, gear: [], props: [] });
+}
+
+// Sitting tall in a chair, hands resting on the thighs.
+function seated(head, extra = {}) {
+  return (d, rep = {}) => {
+    const lean = deg(1);
+    const arms = extra.arms ? extra.arms(d, rep) : [lapHand(SEAT_HIP), lapHand(SEAT_HIP, -1)];
+    return { lean, hip: SEAT_HIP, legs: [seatedLeg, seatedLeg], arms, head: head(d, rep), protract: extra.protract ? extra.protract(d) : 0, gear: [], props: [chairSeat] };
+  };
+}
+// The near hand holds the side of the seat.
+const seatHold = { wrist: [SEAT_HIP[0] + 0.02, 0.43], side: 0.1, pole: [-1, 0, 0.6] };
+
+const chinTuck = () => seated(d => ({ tuck: 0.035 * ease(d), nod: deg(4) * ease(d) }));
+// Upper trap stretch: the far ear drops toward the far shoulder.
+const upperTrap = () => seated(d => ({ tilt: -deg(38) * ease(d) }), { arms: () => [seatHold, lapHand(SEAT_HIP, -1)] });
+// Levator stretch: the nose turns down toward the far armpit.
+const levator = () => seated(d => ({ turn: -deg(40) * ease(d), nod: deg(42) * ease(d), tilt: -deg(10) * ease(d) }), { arms: () => [seatHold, lapHand(SEAT_HIP, -1)] });
+// Neck turns: looking over one shoulder, then (next rep) the other.
+const neckTurns = () => seated((d, rep) => ({ turn: (rep.stride ? -1 : 1) * deg(68) * ease(d), tuck: 0.01 }));
+// Shoulder blade squeeze: the shoulders draw back.
+const bladeSqueeze = () => seated(() => ({}), { protract: d => -0.035 * ease(d) });
+
+// Standing tall, arms by the sides.
+const sideArm = { wrist: add(shoulderOf(STAND_HIP, 0), [0.02, -REACH * 0.97]), side: 0.06, pole: [-1, 0, 0.3] };
+
+// Glute squeeze: standing still, the pelvis tucking a touch as the glutes squeeze.
+function gluteSqueeze() {
+  return d => ({ lean: 0, bend: deg(6) * ease(d), hip: STAND_HIP, legs: [standLeg, standLeg], arms: [sideArm, sideArm], gear: [], props: [] });
+}
+
+// Wall stand: heels, seat, upper back and head on the wall; palms forward,
+// shoulders back, chin tucked.
+function wallStand() {
+  const shoulder = shoulderOf(STAND_HIP, 0);
+  const wall = { center: [STAND_HIP[0] - 0.16, 1.0], size: [0.06, 2.0], width: 1.4 };
+  const arm = { wrist: add(shoulder, [-0.02, -REACH * 0.97]), side: 0.1, pole: [-1, 0, 0.3], thumb: [0, 0, 1], open: true };
+  return () => ({ lean: deg(-1), hip: STAND_HIP, legs: [standLeg, standLeg], arms: [arm, arm], protract: -0.02, head: { tuck: 0.02 }, gear: [], props: [wall] });
+}
+
+// Side bend: hands together overhead; the trunk bends toward the far side
+// (depth 1), then on the next rep toward the near side.
+function sideBend() {
+  const up = LEN.trunk - LUMBAR;
+  const lumbarU = STAND_HIP[1] + LUMBAR;
+  return (d, rep = {}) => {
+    const s = (rep.stride ? 1 : -1) * deg(24) * ease(d);
+    const shoulder = shoulderOf(STAND_HIP, 0);
+    // The hands meet above the head, carried over with the chest.
+    const top = [Math.sin(s) * (up + 0.4), Math.cos(s) * (up + 0.4)];
+    const arms = [1, -1].map(out => {
+      const sh = [out * SHOULDER_X * Math.cos(s) + up * Math.sin(s), -out * SHOULDER_X * Math.sin(s) + up * Math.cos(s)];
+      // Each wrist a little to its own side of the meeting point.
+      const w = [top[0] + out * 0.035 * Math.cos(s), top[1] - out * 0.035 * Math.sin(s)];
+      return { wrist: add(shoulder, [0.03, w[1] - sh[1] + (lumbarU + up - shoulder[1])]), side: out * (w[0] - sh[0]), pole: [0, 0, 1], open: true };
+    });
+    return { lean: 0, sideBend: s, hip: STAND_HIP, legs: [standLeg, standLeg], arms, gear: [], props: [] };
+  };
+}
+
+// Band walk: a quarter squat, one foot stepping out to the side against
+// the band and back, then the other.
+function bandWalk() {
+  const squat = { thigh: deg(34), shin: deg(26), foot: 0, kneeOut: 0.12, toes: deg(4) };
+  const hip = hipFromAnkle([0, LEN.ankle], squat);
+  const lean = deg(18);
+  const shoulder = shoulderOf(hip, lean);
+  return (d, rep = {}) => {
+    const step = 0.06 + 0.16 * ease(d);
+    const legs = rep.stride ? [{ ...squat, width: 0.06 }, { ...squat, width: step }] : [{ ...squat, width: step }, { ...squat, width: 0.06 }];
+    const hand = { wrist: add(shoulder, [0.22, -0.32]), side: 0.0, pole: [-1, -0.5, 0.4] };
+    return { lean, hip, legs, arms: [hand, hand], gear: [], props: [] };
+  };
+}
+
+// Wall scapular push-up: arms straight against a wall, the chest sinks as
+// the shoulder blades pinch (depth 0) and pushes away as they spread.
+function scapPushUp() {
+  const tilt = deg(16);
+  const leg = { thigh: -tilt, shin: tilt, foot: 0, width: 0.07, kneeOut: 0.03, toes: deg(4) };
+  const baseHip = hipFromAnkle([0, LEN.ankle], leg);
+  const ankle = [0, LEN.ankle];
+  const shoulder0 = shoulderOf(baseHip, tilt);
+  const wrist = add(shoulder0, [REACH * 0.95, 0.02]);
+  const wallF = wrist[0] + 0.035;
+  return d => {
+    const p = lerp(-0.045, 0.045, ease(d));
+    // The shoulders stay put on straight arms, so the body moves instead.
+    const hip = sub(baseHip, [p, 0]);
+    const legs = [legTo(hip, ankle, 0, leg), legTo(hip, ankle, 0, leg)].map(l => ({ ...l, width: 0.07, kneeOut: 0.03 }));
+    const hand = { wrist, side: 0.04, pole: [-0.3, -1, 0.6], open: true, wristBend: deg(-80) };
+    return { lean: tilt, hip, legs, arms: [hand, hand], protract: p, gear: [], props: [{ center: [wallF + 0.03, 1.0], size: [0.06, 2.0], width: 1.4 }] };
+  };
+}
+
+// Ankle circles: sitting, one foot off the floor drawing slow circles.
+function ankleCircles() {
+  const lifted = { thigh: deg(84), shin: deg(46), foot: 0, width: 0.06, kneeOut: 0.04, toes: deg(4) };
+  return (d, rep = {}) => {
+    const a = 2 * Math.PI * (rep.at ?? d);
+    const leg = { ...lifted, foot: deg(26) * Math.sin(a) + deg(4), toes: deg(4) + deg(22) * Math.cos(a) };
+    return { lean: deg(1), hip: SEAT_HIP, legs: [leg, seatedLeg], arms: [lapHand(SEAT_HIP), lapHand(SEAT_HIP, -1)], gear: [], props: [chairSeat] };
+  };
+}
+
+// The near arm held straight out in front at shoulder height.
+const SEAT_SHOULDER = shoulderOf(SEAT_HIP, deg(1));
+const outFront = add(SEAT_SHOULDER, [REACH * 0.96, -0.02]);
+
+// Wrist flexor stretch: palm facing away, fingers up; the other hand draws
+// them back.
+function wristFlexor() {
+  return d => {
+    const k = ease(d);
+    const near = { wrist: outFront, side: 0, pole: [0, -1, 0.3], thumb: [0, 0, -1], open: true, wristBend: -lerp(deg(55), deg(85), k) };
+    const far = { wrist: add(outFront, [0.02, 0.1]), side: -2 * SHOULDER_X + 0.02, pole: [0, -1, -0.4], thumb: [-1, 0, 0], open: true, wristBend: deg(10) };
+    return { lean: deg(1), hip: SEAT_HIP, legs: [seatedLeg, seatedLeg], arms: [near, far], gear: [], props: [chairSeat] };
+  };
+}
+
+// Wrist extensor stretch: palm down, the hand dropping and pressed toward you.
+function wristExtensor() {
+  return d => {
+    const k = ease(d);
+    const near = { wrist: outFront, side: 0, pole: [0, -1, 0.3], thumb: [0, 0, -1], open: true, wristBend: lerp(deg(50), deg(85), k) };
+    const far = { wrist: add(outFront, [0.05, 0.05]), side: -2 * SHOULDER_X + 0.02, pole: [0, -1, -0.4], thumb: [0, 0, 1], open: true, wristBend: deg(30) };
+    return { lean: deg(1), hip: SEAT_HIP, legs: [seatedLeg, seatedLeg], arms: [near, far], gear: [], props: [chairSeat] };
+  };
+}
+
+// Prayer stretch: palms together in front of the chest, lowering toward the waist.
+function prayer() {
+  return d => {
+    const k = ease(d);
+    const wrist = add(SEAT_SHOULDER, [0.24, lerp(-0.12, -0.3, k)]);
+    const hand = { wrist, side: -SHOULDER_X + 0.01, pole: [-0.2, -1, 0.5], thumb: [-1, 0, 0], open: true, wristBend: -lerp(deg(60), deg(88), k) };
+    return { lean: deg(1), hip: SEAT_HIP, legs: [seatedLeg, seatedLeg], arms: [hand, hand], gear: [], props: [chairSeat] };
+  };
+}
+
+// A hand held up in front, fingers curling (curl 1 is a fist).
+function handCurl(from, to) {
+  return d => {
+    const near = { wrist: add(SEAT_SHOULDER, [0.3, -0.08]), side: -0.05, pole: [0, -1, 0.5], thumb: [0, 1, 0], open: true, curl: lerp(from, to, ease(d)), wristBend: deg(-8) };
+    return { lean: deg(1), hip: SEAT_HIP, legs: [seatedLeg, seatedLeg], arms: [near, lapHand(SEAT_HIP, -1)], gear: [], props: [chairSeat] };
+  };
+}
+
+// Figure-four, lying: the far ankle crossed over the near knee; the near
+// thigh draws in toward the chest.
+function figureFour() {
+  return d => {
+    const k = ease(d);
+    const near = legTo(CORE_HIP, lerp2([0.42, LEN.ankle], [0.22, 0.42], k), deg(10) * k, CORE_STANCE);
+    const knee = legFrom(CORE_HIP, near).knee;
+    const far = legTo(CORE_HIP, add(knee, [0.03, 0.06]), deg(-20), { width: -0.16, kneeOut: 0.95, toes: deg(10) });
+    const thigh = lerp2(CORE_HIP, knee, 0.75);
+    const hold = { wrist: add(thigh, [0, 0.07]), side: 0.02, pole: [0, -1, 0.6] };
+    const reach = { wrist: add(thigh, [0, 0.07]), side: -2 * SHOULDER_X + 0.04, pole: [0, -1, -0.6] };
+    return { lean: FLAT, hip: CORE_HIP, legs: [near, far], arms: [hold, reach], gear: [], props: [] };
+  };
+}
+
+// Figure-four in a chair: the far ankle on the near knee, hinging forward.
+function seatedFigureFour() {
+  const knee = legFrom(SEAT_HIP, seatedLeg).knee;
+  const far = legTo(SEAT_HIP, add(knee, [-0.02, 0.07]), deg(-10), { width: -0.16, kneeOut: 0.95, toes: deg(10) });
+  return d => {
+    const k = ease(d);
+    const lean = lerp(deg(2), deg(34), k);
+    const shoulder = shoulderOf(SEAT_HIP, lean);
+    const on = add(lerp2(SEAT_HIP, knee, 0.85), [0, 0.12]);
+    const hand = { wrist: on, side: 0.0, pole: [-1, -0.4, 0.4] };
+    void shoulder;
+    return { lean, hip: SEAT_HIP, legs: [seatedLeg, far], arms: [hand, hand], gear: [], props: [chairSeat] };
+  };
+}
+
+// Sitting on the floor, hands behind.
+const FLOOR_SIT = [0, 0.1];
+const floorHand = { wrist: [FLOOR_SIT[0] - 0.26, 0.05], side: 0.1, pole: [0, -1, -0.6], open: true };
+
+// 90/90: both knees bent, feet wide; the knees fall to one side (depth 0)
+// and over to the other (depth 1).
+function hip9090() {
+  const ankle = [0.36, LEN.ankle];
+  return d => {
+    const swing = lerp(2.6, -2.6, ease(d));
+    const base = legTo(FLOOR_SIT, ankle, 0, {});
+    const legs = [{ ...base, width: 0.16, kneeOut: swing, toes: 0 }, { ...base, width: 0.16, kneeOut: -swing, toes: 0 }];
+    return { lean: deg(-8), hip: FLOOR_SIT, legs, arms: [floorHand, floorHand], gear: [], props: [] };
+  };
+}
+
+// Supine twist: arms out in a T, the bent knees fall to the near side (one
+// rep) or the far side (the next), the head turning away.
+function supineTwist() {
+  const shoulder = lyingShoulder;
+  const tee = { wrist: add(shoulder, [0.02, 0]), side: REACH * 0.95, pole: [0, 1, 0], open: true };
+  return (d, rep = {}) => {
+    const dir = rep.stride ? -1 : 1;
+    const k = ease(d);
+    const legs = [{ ...bentKnee, width: 0.07 + dir * 0.12 * k, kneeOut: dir * 3 * k + 0.05 }, { ...bentKnee, width: 0.07 - dir * 0.12 * k, kneeOut: -dir * 3 * k + 0.05 }];
+    return { lean: FLAT, hip: CORE_HIP, legs, arms: [tee, tee], head: { turn: -dir * deg(45) * k }, gear: [], props: [] };
+  };
+}
+
+// Lying on the near side (built lying on the back, then rolled).
+const sideHead = { wrist: add(lyingShoulder, [-0.42, 0.06]), side: 0.02, pole: [0, 1, 0.3], open: true };
+
+// Clamshell: hips and knees bent, feet together; the top knee opens.
+function clamshell() {
+  const ankle = [0.3, CORE_HIP[1]];
+  return d => {
+    const base = legTo(CORE_HIP, ankle, deg(-40), {});
+    const legs = [{ ...base, width: -0.06, kneeOut: 0.05, toes: 0 }, { ...base, width: -0.06, kneeOut: 0.05 + 1.6 * ease(d), toes: 0 }];
+    const topHand = { wrist: add(CORE_HIP, [0.02, 0.04]), side: 0.12, pole: [0, -1, -0.5], open: true };
+    return { lean: FLAT, hip: CORE_HIP, legs, arms: [sideHead, topHand], roll: "side", gear: [], props: [] };
+  };
+}
+
+// Side-lying leg raise: the bottom knee bent, the top leg straight and
+// lifting, a little behind the body.
+function sideLegRaise() {
+  const bottom = { ...legTo(CORE_HIP, [0.32, CORE_HIP[1]], deg(-40), {}), width: 0.02, kneeOut: 0.05, toes: 0 };
+  return d => {
+    const top = { ...liftedLeg(-deg(8), 0), width: 0.04 + 0.34 * ease(d), kneeOut: 0, toes: -deg(10) };
+    const topHand = { wrist: add(CORE_HIP, [0.02, 0.04]), side: 0.12, pole: [0, -1, -0.5], open: true };
+    return { lean: FLAT, hip: CORE_HIP, legs: [bottom, top], arms: [sideHead, topHand], roll: "side", gear: [], props: [] };
+  };
+}
+
+// Open book: lying on the side, knees stacked at 90°, arms out in front;
+// the top arm sweeps up and over, the chest and head turning with it.
+function openBook() {
+  const shoulder = lyingShoulder;
+  const L = REACH * 0.95;
+  const along = ([f, u, x]) => {
+    const n = Math.hypot(f, u, x);
+    return [f / n, u / n, x / n];
+  };
+  return d => {
+    const k = ease(d);
+    // Up (in front, once rolled), out to the far side (up), then down
+    // (behind), on a smooth arc.
+    const dir = k < 0.5 ? along([0, lerp(1, 0.05, k * 2), lerp(-0.3, 1, k * 2)]) : along([0, lerp(0.05, -0.85, k * 2 - 1), lerp(1, 0.5, k * 2 - 1)]);
+    const top = { wrist: add(shoulder, [dir[0] * L, dir[1] * L]), side: dir[2] * L, pole: [0, 0, 1], open: true };
+    const bottom = { wrist: add(shoulder, [0, L]), side: -0.3 * L, pole: [0, 0, 1], open: true };
+    const knees = { ...liftedLeg(deg(90), deg(90)), width: -0.05, kneeOut: 0.05, toes: 0 };
+    return { lean: FLAT, hip: CORE_HIP, legs: [knees, knees], arms: [bottom, top], twist: deg(75) * k, head: { turn: deg(50) * k }, roll: "side", gear: [], props: [] };
+  };
+}
+
+export const LIMBER_POSES_MORE = {
+  lbCatCow: catCow(),
+  lbSeatedCatCow: seatedCatCow(),
+  lbPelvicTilt: pelvicTilt(),
+  lbChinTuck: chinTuck(),
+  lbChinNodLift: chinNodLift(),
+  lbUpperTrap: upperTrap(),
+  lbLevator: levator(),
+  lbNeckTurns: neckTurns(),
+  lbBladeSqueeze: bladeSqueeze(),
+  lbGluteSqueeze: gluteSqueeze(),
+  lbWallStand: wallStand(),
+  lbSideBend: sideBend(),
+  lbBandWalk: bandWalk(),
+  lbScapPushUp: scapPushUp(),
+  lbAnkleCircles: ankleCircles(),
+  lbWristFlexor: wristFlexor(),
+  lbWristExtensor: wristExtensor(),
+  lbPrayer: prayer(),
+  lbTendonGlides: handCurl(0, 1),
+  lbFingerSpread: handCurl(0.45, 0),
+  lbFigureFour: figureFour(),
+  lbSeatedFigureFour: seatedFigureFour(),
+  lbHip9090: hip9090(),
+  lbSupineTwist: supineTwist(),
+  lbClamshell: clamshell(),
+  lbSideLegRaise: sideLegRaise(),
+  lbOpenBook: openBook(),
+};
+
 export const LIMBER_POSES = {
   lbChildsPose: childsPose(),
   lbFrogRock: frogRock(),
@@ -480,5 +812,5 @@ export const LIMBER_POSES = {
   lbBandRow: standingBandRow(),
 };
 
-Object.assign(POSES, LIMBER_POSES);
+Object.assign(POSES, LIMBER_POSES, LIMBER_POSES_MORE);
 void trunkFront;

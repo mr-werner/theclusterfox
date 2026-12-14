@@ -224,15 +224,34 @@ export function makePushup2d({ handHeight = 0, footHeight = 0, handForward = 0, 
   return { pose, top, bottom, props, view };
 }
 
+// A point on a bone: u along it (0 at from, 1 at to), v out toward its
+// front. A bone with a bend (the trunk in a cat-cow) curves as an arc that
+// turns by bend from end to end, + bowing away from its front.
+function bonePoint(bone) {
+  const along = sub(bone.to, bone.from);
+  const b = bone.bend ?? 0;
+  if (Math.abs(b) < 1e-3) return (u, v) => add(add(bone.from, mul(along, u)), mul(bone.front, v));
+  const c = Math.hypot(along[0], along[1]) || 1;
+  const x = mul(along, 1 / c);
+  const y = bone.front;
+  const r = c / (2 * Math.sin(b / 2));
+  const t0 = -b / 2;
+  return (u, v) => {
+    const t = t0 + b * u;
+    const px = r * (Math.sin(t) - Math.sin(t0)) - v * Math.sin(t);
+    const py = r * (Math.cos(t0) - Math.cos(t)) + v * Math.cos(t);
+    return add(add(bone.from, mul(x, px)), mul(y, py));
+  };
+}
+
 /** A shape's outline points in drawing space. */
 export function placeShape(shape, bone) {
-  const along = sub(bone.to, bone.from);
-  return shape.pts.map(([u, v]) => add(add(bone.from, mul(along, u)), mul(bone.front, v)));
+  const at = bonePoint(bone);
+  return shape.pts.map(([u, v]) => at(u, v));
 }
 
 export function placeLines(shape, bone) {
-  const along = sub(bone.to, bone.from);
-  const at = (u, v) => add(add(bone.from, mul(along, u)), mul(bone.front, v));
+  const at = bonePoint(bone);
   return (shape.lines ?? []).map(([u1, v1, u2, v2]) => [at(u1, v1), at(u2, v2)]);
 }
 

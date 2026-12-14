@@ -27,6 +27,15 @@ const LEFT = {
   ankle: [0.072, -0.01, 0.075],
 };
 const HIP_MID = [0, 0.81, 0.08];
+// Where the trunk bends (the low back, on the spine's line through the hips)
+// and where the head nods and turns (the top of the neck), at rest.
+const LUMBAR_REST = [0, 1.0, 0.08];
+const NECK_REST = [0, 1.41, 0.06];
+// Points on the head and feet, at rest, for views that draw the skeleton.
+const CROWN_REST = [0, 1.645, 0.06];
+const HEAD_REST = [0, 1.555, 0.08];
+const NOSE_REST = [0, 1.535, 0.19];
+const TOE_REST = [0.085, -0.065, 0.245];
 
 // Segment ids. 0 is the trunk; each side has six.
 export const SEG = { trunk: 0, upper: 1, fore: 2, hand: 3, thigh: 4, shin: 5, foot: 6 };
@@ -72,6 +81,9 @@ export function bindBody(positions, partIndex, parts) {
   // How much of a twist each trunk vertex takes: none at the pelvis, all of
   // it from the chest up.
   const spine = new Float32Array(n);
+  // How much of the head's own turn each vertex takes: the head and the top
+  // of the neck, not the shoulders.
+  const head = new Float32Array(n);
   // 1 for the fingers and 2 for the thumb, which close round a handle.
   const digit = new Uint8Array(n);
   const kind = parts.map(p => {
@@ -103,6 +115,7 @@ export function bindBody(positions, partIndex, parts) {
     const seg = s => segId(side, s);
     shrug[v] = smooth(0.04, 0.13, Math.abs(p.x)) * smooth(1.18, 1.32, p.y);
     spine[v] = k === 3 ? 0 : smooth(0.9, 1.2, p.y);
+    if (k === 0) head[v] = smooth(1.37, 1.47, p.y) * (1 - smooth(0.085, 0.12, Math.abs(p.x)));
     if (k === 3) continue;
     if (k === 1) {
       const w = smooth(0.12, 0.175, Math.abs(p.x)) * smooth(1.05, 1.18, p.y);
@@ -130,7 +143,7 @@ export function bindBody(positions, partIndex, parts) {
     else if (p.y > ankleY + 0.04) set(v, seg(SEG.shin), seg(SEG.shin), 0);
     else set(v, seg(SEG.shin), seg(SEG.foot), smooth(ankleY + 0.04, ankleY - 0.03, p.y));
   }
-  return { segA, segB, blend, twist, digit, shrug, spine };
+  return { segA, segB, blend, twist, digit, shrug, spine, head };
 }
 
 // ---- The grip ------------------------------------------------------------
@@ -168,10 +181,12 @@ const curlQ = new Quaternion();
 const thumbQ = new Quaternion().setFromAxisAngle(FINGERS, THUMB_TURN);
 const tmpV = new Vector3();
 /** Closes a left-hand rest point (and its normal) round the handle. */
-function closeHand(kind, p, nrm) {
+const thumbPart = new Quaternion();
+function closeHand(kind, p, nrm, amount = 1) {
   if (kind === 2) {
-    p.sub(THUMB_BASE).applyQuaternion(thumbQ).add(THUMB_BASE);
-    nrm.applyQuaternion(thumbQ);
+    const tq = amount >= 1 ? thumbQ : thumbPart.setFromAxisAngle(FINGERS, THUMB_TURN * amount);
+    p.sub(THUMB_BASE).applyQuaternion(tq).add(THUMB_BASE);
+    nrm.applyQuaternion(tq);
     return;
   }
   const k = knuckleAt(p.x);
@@ -182,7 +197,7 @@ function closeHand(kind, p, nrm) {
   const across = tmpV.dot(CURL_AXIS);
   // Bend the finger round a circle GRIP_RADIUS out from the knuckle line
   // toward the palm, keeping its length.
-  const phi = Math.min(s / GRIP_RADIUS, 3.6);
+  const phi = Math.min(s / GRIP_RADIUS, 3.6) * amount;
   const r = GRIP_RADIUS - nOff;
   const f = r * Math.sin(phi);
   const u = GRIP_RADIUS - r * Math.cos(phi);
@@ -215,6 +230,7 @@ const X = new Vector3(1, 0, 0);
 const Z = new Vector3(0, 0, 1);
 const rotX = a => new Quaternion().setFromAxisAngle(X, a);
 const rotY = a => new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), a);
+const rotZ = a => new Quaternion().setFromAxisAngle(Z, a);
 // (f, u) in the side-on plane to world, x given.
 const world = ([f, u], x = 0) => new Vector3(x, u, f);
 
@@ -236,10 +252,26 @@ export function makeBody({ pose: poseName } = {}) {
     // The trunk leans side on. A twist turns the chest about the spine
     // while the pelvis stays put: q[0] is the chest, pelvis the hips (the
     // skin blends between them up the spine).
-    const pelvis = rotX(s2.lean);
-    q[0] = s2.twist ? pelvis.clone().multiply(rotY(s2.twist)) : pelvis;
+    //
+    // A bending trunk (LimberFox's spine moves) turns the pelvis and the
+    // chest apart about the low back, and the chest can also bend sideways
+    // (+ toward the near side, the model's left).
+    const pelvis = rotX(s2.pelvisLean ?? s2.lean);
+    let chest = s2.chestLean != null && s2.chestLean !== s2.lean ? rotX(s2.chestLean) : pelvis;
+    if (s2.twist) chest = chest.clone().multiply(rotY(s2.twist));
+    if (s2.sideBend) chest = chest.clone().multiply(rotZ(-s2.sideBend));
+    q[0] = chest;
     at[0] = world(s2.hip);
-    const place = (seg, restPoint) => restPoint.clone().sub(rootRest(seg)).applyQuaternion(q[seg]).add(at[seg]);
+    const lumbar = v3(LUMBAR_REST).sub(v3(HIP_MID)).applyQuaternion(pelvis).add(at[0]);
+    const onChest = rest => v3(rest).sub(v3(LUMBAR_REST)).applyQuaternion(chest).add(lumbar);
+    // The head nods (+ chin down), turns (+ toward the near side) and tilts
+    // (+ near ear down) about the top of the neck, and a chin tuck glides it
+    // straight back.
+    const hd = s2.head ?? {};
+    const headQ = chest.clone().multiply(rotX(hd.nod ?? 0)).multiply(rotY(hd.turn ?? 0)).multiply(rotZ(-(hd.tilt ?? 0)));
+    const neck = onChest(NECK_REST);
+    const tuck = new Vector3(0, 0, -(hd.tuck ?? 0)).applyQuaternion(chest);
+    const onHead = rest => v3(rest).sub(v3(NECK_REST)).applyQuaternion(headQ).add(neck).add(tuck);
 
     // Legs: from each hip to the ankle the side-on pose gives, set out to
     // the side by the stance width, the knee bending toward the front of the
@@ -283,13 +315,14 @@ export function makeBody({ pose: poseName } = {}) {
     });
 
     // A shrug lifts both shoulders up the trunk (see skinBody for the skin).
-    const lift = new Vector3(0, s2.shrug ?? 0, 0).applyQuaternion(q[0]);
+    // Protraction slides them forward round the ribs (− draws them back).
+    const lift = new Vector3(0, s2.shrug ?? 0, s2.protract ?? 0).applyQuaternion(q[0]);
 
     // Arms: reach from the shoulder toward the wrist the pose asks for.
     const sides = s2.arms.map((arm, side) => {
       const j = JOINTS[side];
       const out = side === 0 ? 1 : -1;
-      const shoulder = place(0, j.shoulder).add(lift);
+      const shoulder = onChest(j.shoulder).add(lift);
       const offset = world([arm.wrist[0] - arm.shoulder[0], arm.wrist[1] - arm.shoulder[1]], out * arm.side);
       let wrist = shoulder.clone().add(offset);
       // Side offsets are from the shoulder as it stands; keep them in reach.
@@ -342,18 +375,29 @@ export function makeBody({ pose: poseName } = {}) {
         grip = mirrorX(HANDLE_REST).sub(j.wrist).applyQuaternion(qHand).add(wrist);
         handle = mirrorX(HANDLE_ALONG).applyQuaternion(qHand);
       }
-      return { shoulder, elbow, wrist, grip, handle, armDir: dir, twistAxis, twistAngle, gripping: Boolean(arm.thumb) && !arm.open };
+      // The fingertips, for views that draw the skeleton.
+      const tip = j.knuckle.clone().sub(j.wrist).multiplyScalar(1.9).applyQuaternion(q[hand]).add(wrist);
+      return { shoulder, elbow, wrist, grip, tip, handle, armDir: dir, twistAxis, twistAngle, gripping: Boolean(arm.thumb) && !arm.open, curl: arm.curl ?? 0 };
     });
 
     // A side plank: the pose is built lying on the back, then rolled onto
     // the near side and tipped up about the near ankle until the near elbow
     // is as low as it, both resting on the floor.
-    if (s2.roll) rollOntoSide(q, at, sides, [pelvis, lift]);
+    // Points the skin and the skeleton views need: the bend and the head.
+    const toes = [0, 1].map(side => v3(side ? mirror(TOE_REST) : TOE_REST).sub(JOINTS[side].ankle).applyQuaternion(q[segId(side, SEG.foot)]).add(at[segId(side, SEG.foot)]));
+    const points = { lumbar, neck, crown: onHead(CROWN_REST), head: onHead(HEAD_REST), nose: onHead(NOSE_REST), toes };
+    const extra = { turns: [pelvis, headQ], points: [lumbar, neck, points.crown, points.head, points.nose, ...toes], vectors: [lift, tuck] };
+    // Lying on the near side (LimberFox's clamshell): the pose is built
+    // lying on the back and rolled a quarter turn. true is LiftFox's side
+    // plank, tipped up onto the elbow.
+    if (s2.roll === "side") rollFlat(q, at, sides, extra);
+    else if (s2.roll) rollOntoSide(q, at, sides, extra);
 
     const knees = [0, 1].map(s => at[segId(s, SEG.shin)]);
     const ankles = [0, 1].map(s => at[segId(s, SEG.foot)]);
     const hips = [0, 1].map(s => at[segId(s, SEG.thigh)]);
-    return { q, pelvis, at, sides, knees, ankles, hips, lift, gear: gearFor(s2, sides, q[0], ankles), flat: s2 };
+    const bending = Boolean(s2.bend || s2.sideBend || hd.nod || hd.turn || hd.tilt || hd.tuck || s2.roll === "side");
+    return { q, pelvis, at, sides, knees, ankles, hips, lift, gear: gearFor(s2, sides, q[0], ankles), flat: s2, points, spine: bending ? { lumbar, neck, headQ, tuck } : null };
   }
 
   // Where the camera looks: the middle of the box the body moves through.
@@ -362,7 +406,7 @@ export function makeBody({ pose: poseName } = {}) {
   const moments = [[0, {}], [0.5, {}], [1, {}], [0, { air: 1 }], ...(POSE_SAMPLES[poseName] ?? []).map(r => [r.depth, r])];
   for (const [depth, rep] of moments) {
     const p = pose(depth, rep);
-    const crown = new Vector3(0, 1.645, 0.06).sub(v3(HIP_MID)).applyQuaternion(p.q[0]).add(p.at[0]);
+    const crown = p.points.crown;
     // Past the hands too, so a weight held overhead stays in frame.
     const reach = p.sides.map(s => s.grip.clone().add(s.armDir.clone().multiplyScalar(0.1)));
     // A machine's pivot too, so its levers stay in frame.
@@ -388,7 +432,7 @@ export function makeBody({ pose: poseName } = {}) {
 // place: segment turns and roots, the arms' points and directions, and the
 // extra turns (the pelvis) and vectors (a shrug's lift) passed in.
 const REST_ON_FLOOR = 0.05;
-function rollOntoSide(q, at, sides, [pelvis, lift]) {
+function rollOntoSide(q, at, sides, extra) {
   const roll = new Quaternion().setFromAxisAngle(Z, -Math.PI / 2);
   const ankle = at[segId(0, SEG.foot)].clone().applyQuaternion(roll);
   const elbow = sides[0].elbow.clone().applyQuaternion(roll);
@@ -419,10 +463,45 @@ function rollOntoSide(q, at, sides, [pelvis, lift]) {
     q[i] = turn.clone().multiply(q[i]);
     point(at[i]);
   }
-  pelvis.premultiply(turn);
-  vector(lift);
+  applyExtra(extra, turn, point, vector);
   for (const s of sides) {
-    for (const p of [s.shoulder, s.elbow, s.wrist, s.grip]) point(p);
+    for (const p of [s.shoulder, s.elbow, s.wrist, s.grip, s.tip]) point(p);
+    for (const d of [s.handle, s.armDir, s.twistAxis]) vector(d);
+  }
+}
+
+// Turns, points and vectors outside the segments that a roll turns too.
+function applyExtra(extra, turn, point, vector) {
+  for (const t of extra.turns) t.premultiply(turn);
+  for (const p of extra.points) point(p);
+  for (const v of extra.vectors) vector(v);
+}
+
+// Roll a body lying on its back a quarter turn onto its near side, its
+// spine at SIDE_LYING above the floor.
+const SIDE_LYING = 0.16;
+function rollFlat(q, at, sides, extra) {
+  const turn = rotZ(-Math.PI / 2);
+  const spineAt = extra.points[0].clone().applyQuaternion(turn);
+  const shift = new Vector3(0, SIDE_LYING - spineAt.y, 0);
+  const done = new Set();
+  const point = p => {
+    if (!p || done.has(p)) return;
+    done.add(p);
+    p.applyQuaternion(turn).add(shift);
+  };
+  const vector = d => {
+    if (!d || done.has(d)) return;
+    done.add(d);
+    d.applyQuaternion(turn);
+  };
+  for (let i = 0; i < q.length; i++) {
+    q[i] = turn.clone().multiply(q[i]);
+    point(at[i]);
+  }
+  applyExtra(extra, turn, point, vector);
+  for (const s of sides) {
+    for (const p of [s.shoulder, s.elbow, s.wrist, s.grip, s.tip]) point(p);
     for (const d of [s.handle, s.armDir, s.twistAxis]) vector(d);
   }
 }
@@ -502,8 +581,16 @@ function gearFor(flat, sides, trunkQ, ankles) {
 
 /** Moves every vertex (and normal) into the pose. Writes into outPos/outNorm. */
 export function skinBody(rest, restNormals, binding, posed, outPos, outNorm) {
-  const { segA, segB, blend, twist, digit, shrug, spine } = binding;
+  const { segA, segB, blend, twist, digit, shrug, spine, head } = binding;
   const { q: quats, at, sides, lift, pelvis } = posed;
+  // A bending trunk or a moving head: trunk vertices turn about the low
+  // back, blending from the pelvis's turn to the chest's up the spine, and
+  // the head's about the top of the neck.
+  const bent = posed.spine && spine && head ? posed.spine : null;
+  const lumbarRest = v3(LUMBAR_REST);
+  const neckRest = v3(NECK_REST);
+  const ph = new Vector3();
+  const qh = new Quaternion();
   const twisting = pelvis && spine && !pelvis.equals(quats[0]);
   const shrugging = lift && shrug && lift.lengthSq() > 1e-8;
   const n = rest.length / 3;
@@ -533,14 +620,16 @@ export function skinBody(rest, restNormals, binding, posed, outPos, outNorm) {
     const w = blend[v];
     const t = twist ? twist[v] : 0;
     if (twisting) spineAt = spine[v];
-    if (digit && digit[v] && sides[p.x >= 0 ? 0 : 1].gripping) {
+    const hand = digit && digit[v] ? sides[p.x >= 0 ? 0 : 1] : null;
+    const closing = hand ? (hand.gripping ? 1 : hand.curl) : 0;
+    if (closing > 0) {
       // Close the hand, on the left hand's numbers.
       const flip = p.x < 0;
       if (flip) {
         p.x = -p.x;
         nrm.x = -nrm.x;
       }
-      closeHand(digit[v], p, nrm);
+      closeHand(digit[v], p, nrm, closing);
       if (flip) {
         p.x = -p.x;
         nrm.x = -nrm.x;
@@ -551,7 +640,17 @@ export function skinBody(rest, restNormals, binding, posed, outPos, outNorm) {
     else q.copy(segQuat(a, t, qa)).slerp(segQuat(b, t, qb), w);
     // Turn around the root of the outer segment, which both sides share.
     const pivot = a === b ? a : b;
-    p.sub(roots[pivot]).applyQuaternion(q).add(at[pivot]);
+    if (bent && a === 0 && b === 0) {
+      const h = head[v];
+      if (h > 0) ph.copy(p).sub(neckRest).applyQuaternion(bent.headQ).add(bent.neck).add(bent.tuck);
+      p.sub(lumbarRest).applyQuaternion(q).add(bent.lumbar);
+      if (h > 0) {
+        p.lerp(ph, h);
+        q.slerp(qh.copy(bent.headQ), h);
+      }
+    } else {
+      p.sub(roots[pivot]).applyQuaternion(q).add(at[pivot]);
+    }
     nrm.applyQuaternion(q);
     if (shrugging) {
       // The arm's root is already lifted: a vertex blending from the trunk
@@ -567,4 +666,18 @@ export function skinBody(rest, restNormals, binding, posed, outPos, outNorm) {
     outNorm[i + 1] = nrm.y;
     outNorm[i + 2] = nrm.z;
   }
+}
+
+/**
+ * The trunk as two boxes, chest and pelvis, posed: eight world corners
+ * each. For views that draw a simple figure from the skeleton (LimberFox's
+ * front-on view).
+ */
+export function trunkBoxes(posed) {
+  const corners = (lo, hi) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => [i & 1 ? hi[0] : lo[0], i & 2 ? hi[1] : lo[1], i & 4 ? hi[2] : lo[2]]);
+  const place = (pts, q, from, to) => pts.map(c => v3(c).sub(v3(from)).applyQuaternion(q).add(to));
+  return {
+    chest: place(corners([-0.15, 1.0, -0.01], [0.15, 1.36, 0.19]), posed.q[0], LUMBAR_REST, posed.points.lumbar),
+    pelvis: place(corners([-0.155, 0.76, 0.0], [0.155, 1.02, 0.18]), posed.pelvis, HIP_MID, posed.at[0]),
+  };
 }

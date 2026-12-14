@@ -7,6 +7,8 @@ import { CALM_THEME, colorFor, limberEfforts, tone } from "../model/motion";
 
 // three.js only loads when someone opens the 3D view.
 const PushupDemo3D = lazy(() => import("../../lift/components/PushupDemo3D"));
+// The front-on figure works from the 3D rig's skeleton (three.js maths only).
+const FigureDemo2D = lazy(() => import("./FigureDemo2D"));
 
 const VIEW_KEY = "limberfox-demo-view";
 const readView = () => {
@@ -93,8 +95,21 @@ export default function LimberDemo({ movement, name, compact = false }) {
           )}
         </div>
 
-        {view === "2d" ? (
+        {view === "2d" && movement.view2d ? (
+          <Suspense fallback={<div className="lb-figure2d-wait" />}>
+            <FigureDemo2D
+              movement={movement}
+              rep={rep}
+              efforts={efforts}
+              colorOf={colorFor(movement)}
+              view={movement.view2d}
+              label={name.toLowerCase()}
+              note="Muscles being stretched turn blue; muscles working turn sage green."
+            />
+          </Suspense>
+        ) : view === "2d" ? (
           <BodyDemo2D
+            face={movement.face}
             depth={rep.depth}
             rep={rep}
             efforts={efforts}
@@ -111,7 +126,7 @@ export default function LimberDemo({ movement, name, compact = false }) {
           </Suspense>
         )}
         <p className="lp-caption">
-          Blue is lengthening, green is working. {view === "3d" ? "3D anatomy from BodyParts3D (CC BY 4.0)." : "A simple side view; go by the steps for the details."}
+          Blue is lengthening, green is working. {view === "3d" ? "3D anatomy from BodyParts3D (CC BY 4.0)." : movement.view2d === "front" ? "A simple front view; go by the steps for the details." : movement.view2d === "head" ? "Seen from beyond the head; go by the steps for the details." : "A simple side view; go by the steps for the details."}
         </p>
       </div>
 

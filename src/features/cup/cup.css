@@ -180,19 +180,32 @@ code.cf-link {
   position: relative;
   flex: 1;
   min-height: 0;
-  height: calc(100dvh - 58px);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
 }
+/* While playing, the page is exactly the screen: the bar on top (however
+   tall the phone's notch makes it) and the table filling the rest. */
+.cf-playing { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.cf-playing > .appbar { flex: none; }
 .cf-table { position: absolute; inset: 0; }
+/* Scores, wind, pressure and status stack from the top, so nothing
+   overlaps however much the cards wrap. */
+.cf-hud {
+  position: absolute;
+  top: 16px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
 .cf-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
 
 .cf-hud-top {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
+  width: 100%;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: start;
@@ -234,10 +247,6 @@ code.cf-link {
 .cf-ot { background: var(--fox); color: #2a0f04; border-radius: 8px; padding: 0 6px; font-size: 0.8rem; }
 
 .cf-pressure {
-  position: absolute;
-  top: 92px;
-  left: 50%;
-  transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -253,10 +262,6 @@ code.cf-link {
 .cf-meter span { display: block; height: 100%; background: linear-gradient(90deg, #ffd06b, #ff4a2e); border-radius: 6px; transition: width 0.5s; }
 
 .cf-hud-mid {
-  position: absolute;
-  top: 124px;
-  left: 10px;
-  right: 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -321,7 +326,7 @@ code.cf-link {
 .cf-warn { color: #ffb4a8; font-size: 0.92rem; }
 
 @media (min-width: 900px) {
-  .cf-hud-top { left: 50%; right: auto; transform: translateX(-50%); width: min(760px, calc(100% - 20px)); }
+  .cf-hud-top { width: min(760px, 100%); }
 }
 
 /* Drinks picker for practice. */
@@ -337,3 +342,20 @@ code.cf-link {
 .cf-drinks--compact b { font-size: 0.85rem; white-space: nowrap; }
 .cf-score--drinks { pointer-events: auto; }
 .cf-drink-btn { pointer-events: auto; padding: 10px 18px; font-size: 1rem; }
+
+/* Small phones: keep the cards, wind and drinks inside the screen. */
+@media (max-width: 400px) {
+  .cf-hud { left: 6px; right: 6px; gap: 6px; }
+  .cf-hud-top { gap: 5px; }
+  .cf-score { padding: 6px 8px; border-radius: 13px; }
+  .cf-score-name { font-size: 0.95rem; }
+  .cf-score-cups { font-size: 0.74rem; white-space: nowrap; }
+  .cf-dots { gap: 1px; }
+  .cf-dots i { width: 6px; height: 6px; }
+  .cf-wind { padding: 6px 9px; gap: 4px; font-size: 0.85rem; }
+  .cf-wind-icon { display: none; }
+  .cf-status { font-size: 0.92rem; padding: 5px 12px; }
+  .cf-last { font-size: 0.82rem; }
+  .cf-drinks--compact .cf-chip { width: 26px; height: 26px; font-size: 1rem; }
+  .cf-drinks--compact b { font-size: 0.8rem; }
+}

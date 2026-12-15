@@ -27,7 +27,7 @@ function CupGame({ code }) {
   useWakeLock(Boolean(game && game.me >= 0 && game.phase !== "done"));
 
   return (
-    <div className="cf" onPointerDown={unlockSound}>
+    <div className={`cf${game && game.phase !== "waiting" && code && !gone ? " cf-playing" : ""}`} onPointerDown={unlockSound}>
       <AppBar appId="cupfox" />
       {offline && <p className="cf-banner">Reconnecting…</p>}
       {error && (
@@ -139,7 +139,7 @@ function Start({ cup }) {
 
 function PracticePage({ drinks, wind }) {
   return (
-    <div className="cf" onPointerDown={unlockSound}>
+    <div className="cf cf-playing" onPointerDown={unlockSound}>
       <AppBar appId="cupfox" />
       <Practice drinks={Number(drinks) || 0} wind={WIND_LEVELS[wind] ? wind : "light"} />
     </div>
@@ -284,10 +284,6 @@ function Join({ cup, game }) {
   );
 }
 
-function cupsLeftLabel(n) {
-  return `${n} ${n === 1 ? "cup" : "cups"}`;
-}
-
 function Play({ cup, game }) {
   const navigate = useNavigate();
   const [called, setCalled] = useState(null);
@@ -359,7 +355,7 @@ function Play({ cup, game }) {
   else if (game.phase === "done") status = game.winner === me ? "You win!" : `${name(game.winner)} wins.`;
   else if (pendingReplay || replaying) status = game.last?.seat === me || !game.last ? "Throwing…" : `${name(game.last?.seat)} threw…`;
   else if (myTurn && game.phase === "rebuttal") status = "Rebuttal! Make every cup left to force overtime. Miss and it's over.";
-  else if (myTurn) status = called != null ? "Cup called. Swipe up to throw." : "Your throw. Swipe up on the ball. Tap a cup first to call it.";
+  else if (myTurn) status = called != null ? "Cup called. Swipe up to throw." : "Your throw: swipe up. Tap a cup first to call it.";
   else if (game.phase === "rebuttal") status = `${name(game.turn.seat)} is on a rebuttal…`;
   else status = `${name(game.turn?.seat)} is throwing…`;
 
@@ -367,14 +363,15 @@ function Play({ cup, game }) {
     <main className="cf-stage">
       <Table game={game} canThrow={canThrow} called={called} onCall={setCalled} onThrow={sendThrow} onReplayDone={replayDone} />
 
+      <div className="cf-hud">
       <div className="cf-hud-top">
         <div className={`cf-score${game.turn?.seat === you ? " is-turn" : ""}`}>
           <span className="cf-score-name">{watching ? game.players[0]?.name : "You"}</span>
-          <span className="cf-score-cups">{cupsLeftLabel(theirCupsLeft)} to go</span>
+          <span className="cf-score-cups">{theirCupsLeft} to go</span>
           <CupDots left={theirCupsLeft} total={total} />
         </div>
         <div className="cf-wind" title="Wind for this throw">
-          <Wind size={14} />
+          <Wind size={14} className="cf-wind-icon" />
           {mph ? (
             <>
               <span className="cf-wind-arrow" style={{ transform: `rotate(${windAngle}deg)` }}>
@@ -392,7 +389,7 @@ function Play({ cup, game }) {
             {game.players[them]?.name}
             {game.players[them]?.away ? " (away)" : ""}
           </span>
-          <span className="cf-score-cups">{cupsLeftLabel(myCupsLeft)} to go</span>
+          <span className="cf-score-cups">{myCupsLeft} to go</span>
           <CupDots left={myCupsLeft} total={total} />
         </div>
       </div>
@@ -410,6 +407,7 @@ function Play({ cup, game }) {
       <div className="cf-hud-mid">
         <p className="cf-status">{status}</p>
         {lastLine && !canThrow && <p className="cf-last">{lastLine}</p>}
+      </div>
       </div>
 
       <div className="cf-hud-bottom">

@@ -1,0 +1,19 @@
+/* CupFox identity: a fox den bar after dark. Warm charcoal walls, a dark
+   walnut table with a copper edge, fox-orange cups and string lights, and a
+   chunky rounded type that reads at a glance mid-game. */
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap");
+
+.appbar[data-app="cupfox"] {
+  --ab-bg: rgba(26, 15, 12, 0.92);
+  --ab-fg: #fff1dc;
+  --ab-muted: rgba(255, 241, 220, 0.62);
+  --ab-line: rgba(255, 122, 46, 0.2);
+  --ab-accent: #ff7a2e;
+  --ab-accent-ink: #2a0f04;
+  --ab-font: "Baloo 2", system-ui, sans-serif;
+  --ab-name-size: 1.35rem;
+  --ab-name-weight: 800;
+  --ab-name-spacing: 0;
+  --ab-radius: 14px;
+  --ab-menu-bg: #2a1712;
+}

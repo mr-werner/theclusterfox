@@ -67,6 +67,8 @@ const ReadyPage = lazy(() => import("./features/ready/ReadyPage"));
 const StudyPage = lazy(() => import("./features/study/StudyPage"));
 // Fishbowl is a live party game; it loads on demand too.
 const FishbowlPage = lazy(() => import("./features/fishbowl/FishbowlPage"));
+// CupFox is a live 3D game (three.js); it loads on demand too.
+const CupPage = lazy(() => import("./features/cup/CupPage"));
 // CribFox is the two-phone baby monitor; it loads on demand too.
 const CribPage = lazy(() => import("./features/crib/CribPage"));
 // DeutschFuchs carries its word list, path and drills, so it loads on demand too.
@@ -132,6 +134,14 @@ export default function App() {
                 element={
                     <Suspense fallback={null}>
                         <CribPage />
+                    </Suspense>
+                }
+            />
+            <Route
+                path="/cup"
+                element={
+                    <Suspense fallback={null}>
+                        <CupPage />
                     </Suspense>
                 }
             />

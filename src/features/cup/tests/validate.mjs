@@ -1,0 +1,264 @@
+/* global process */
+// Plays CupFox games through the same rules the server runs:
+// node src/features/cup/tests/validate.mjs
+import assert from "node:assert/strict";
+import { act, newGame, pressure, view, GameError, START_CUPS } from "../model/game.js";
+import { simulate, pyramid, placementProblem, cupZ, MIN_GAP, AIM_MAX, RELEASE } from "../model/physics.js";
+
+const fails = (fn, re) => assert.throws(fn, (e) => e instanceof GameError && re.test(e.message));
+let now = 1_000_000;
+const play = (s, id, action) => act(s, id, action, { now: (now += 1000) });
+
+// Racks.
+assert.equal(pyramid(4).length, 10);
+assert.equal(pyramid(2).length, 3);
+assert.equal(placementProblem(pyramid(4)), null);
+assert.match(placementProblem([{ x: 0, d: 0 }, { x: 0.01, d: 0 }]), /on top of each other/);
+assert.match(placementProblem([{ x: 0.5, d: 0 }]), /end of the table/);
+
+// The physics is the same every time for the same inputs.
+const a = simulate({ swipe: { power: 0.64, aim: 0, curve: 0 }, cups: pyramid(4) });
+const b = simulate({ swipe: { power: 0.64, aim: 0, curve: 0 }, cups: pyramid(4) });
+assert.deepEqual(a, b);
+
+// A throw that lands in each cup exists with no wind (find one by search).
+const aimCache = new Map();
+function aimFor(cups, id, wind = { x: 0, z: 0 }) {
+  const key = JSON.stringify([cups, id, wind]);
+  if (!aimCache.has(key)) aimCache.set(key, findAim(cups, id, wind));
+  return aimCache.get(key);
+}
+function findAim(cups, id, wind) {
+  const c = cups.find((k) => k.id === id);
+  const straight = Math.atan2(c.x - RELEASE.x, cupZ(c.d) - RELEASE.z) / AIM_MAX;
+  // The middle of every line that drops in: the steadiest shot at that cup.
+  let n = 0;
+  let sp = 0;
+  let sa = 0;
+  for (let p = 0.25; p <= 0.85; p += 0.005)
+    for (let s = straight - 0.08; s <= straight + 0.08; s += 0.01) {
+      const r = simulate({ swipe: { power: p, aim: s, curve: 0 }, wind, cups });
+      if (r.cup === id) {
+        n++;
+        sp += p;
+        sa += s;
+      }
+    }
+  if (!n) return null;
+  const shot = { power: Math.round((sp / n) * 1000) / 1000, aim: Math.round((sa / n) * 1000) / 1000, curve: 0 };
+  return simulate({ swipe: shot, wind, cups }).cup === id ? shot : null;
+}
+const rack = pyramid(4);
+const shots = new Map();
+for (const c of rack) {
+  const shot = aimFor(rack, c.id);
+  assert.ok(shot, `cup ${c.id} can be hit`);
+  shots.set(c.id, shot);
+}
+// Wind pushes the ball sideways.
+const calm = simulate({ swipe: { power: 0.95, aim: 0, curve: 0 }, cups: [] });
+const windy = simulate({ swipe: { power: 0.95, aim: 0, curve: 0 }, wind: { x: 0.6, z: 0 }, cups: [] });
+assert.ok(windy.path.at(-1)[0] > calm.path.at(-1)[0] + 0.05, "wind moves the ball");
+// Curve bends it too.
+const curved = simulate({ swipe: { power: 0.95, aim: 0, curve: -1 }, cups: [] });
+assert.ok(curved.path.at(-1)[0] < calm.path.at(-1)[0] - 0.05, "curve bends the ball");
+assert.ok(cupZ(0) < 2.44);
+assert.ok(MIN_GAP > 0.08);
+
+// A game.
+let s = newGame({ code: "abcd1234", hostId: "h", hostName: "Justin", now, seed: 42, wind: "off" });
+assert.equal(s.phase, "waiting");
+fails(() => play(s, "h", { type: "throw", swipe: {} }), /isn't going/);
+fails(() => play(s, "g", { type: "join", name: "justin" }), /already playing/);
+s = play(s, "g", { type: "join", name: "Sam" });
+assert.equal(s.phase, "play");
+fails(() => play(s, "x", { type: "join", name: "Kim" }), /two players/);
+assert.equal(view(s, "x").me, -1, "a third phone watches");
+
+const ids = ["h", "g"];
+const shooter = (st) => ids[st.turn.seat];
+const waiter = (st) => ids[1 - st.turn.seat];
+fails(() => play(s, waiter(s), { type: "throw", swipe: {} }), /not your throw/);
+
+// A plain miss passes the ball.
+{
+  const before = s.turn.seat;
+  s = play(s, shooter(s), { type: "throw", swipe: { power: 0, aim: 1, curve: 0 } });
+  assert.equal(s.last.cup, null);
+  assert.equal(s.turn.seat, 1 - before);
+}
+
+// Pressure grows as the other side makes cups.
+assert.equal(pressure(s, 0), 0);
+
+// Make a cup without calling it: turn passes. With no wind and a known
+// line the shake can still knock it out, so retry until one drops.
+function sink(st, id, call) {
+  const seat = st.turn.seat;
+  const cups = st.racks[1 - seat];
+  const shot = aimFor(cups, id);
+  let tries = 0;
+  for (;;) {
+    const next = play(st, ids[seat], { type: "throw", swipe: shot, called: call ? id : undefined, n: st.turn.n });
+    if (next.last.cup != null) return next;
+    // Missed: give the other player a miss so it's our turn again.
+    st = play(next, ids[next.turn.seat], { type: "throw", swipe: { power: 0, aim: 1, curve: 0 } });
+    assert.ok(++tries < 40, "too many misses on an open shot");
+  }
+}
+
+{
+  const seat = s.turn.seat;
+  s = sink(s, 9, false);
+  assert.equal(s.made[seat], 1);
+  assert.ok(pressure(s, 1 - seat) > 0);
+  if (s.last.cup === 9 && s.last.called == null) assert.equal(s.turn.seat, 1 - seat);
+}
+
+// Called and made: ball back.
+{
+  let guard = 0;
+  for (;;) {
+    const seat = s.turn.seat;
+    const target = s.racks[1 - seat];
+    const id = target[0].id;
+    const t = sink(s, id, true);
+    if (t.last.cup === id) {
+      assert.equal(t.turn.seat, seat, "ball back after a called cup");
+      assert.equal(t.last.outcome, "again");
+      s = t;
+      break;
+    }
+    s = t;
+    assert.ok(guard++ < 10);
+  }
+}
+
+// Reracks: twice, on your turn, not overlapping.
+{
+  const seat = s.turn.seat;
+  const n = s.racks[1 - seat].length;
+  fails(() => play(s, ids[1 - seat], { type: "rerack", cups: [] }), /your turn/);
+  fails(() => play(s, ids[seat], { type: "rerack", cups: [] }), /Place all/);
+  const line = Array.from({ length: n }, (_, i) => ({ x: 0, d: i * 0.1 }));
+  fails(() => play(s, ids[seat], { type: "rerack", cups: line.map((c) => ({ ...c, d: c.d * 0.5 })) }), /on top/);
+  if (n <= 6) {
+    s = play(s, ids[seat], { type: "rerack", cups: line.map((c, i) => ({ x: i % 2 ? 0.1 : -0.1, d: Math.floor(i / 2) * 0.1 })) });
+    s = play(s, ids[seat], { type: "rerack", cups: s.racks[1 - seat].map((c) => ({ x: c.x, d: c.d })) });
+    fails(() => play(s, ids[seat], { type: "rerack", cups: s.racks[1 - seat] }), /both reracks/);
+  } else {
+    const spots = s.racks[1 - seat].map((c) => ({ x: c.x, d: c.d + 0.05 }));
+    s = play(s, ids[seat], { type: "rerack", cups: spots });
+    assert.equal(s.reracks[seat], 1);
+  }
+}
+
+// Play it out: the shooter always aims at a cup. Check the end-of-game rules
+// hold whatever happens.
+let sawRebuttal = false;
+let sawOT = false;
+let guard = 0;
+while (s.phase !== "done" && guard++ < 3000) {
+  const seat = s.turn.seat;
+  const target = s.racks[1 - seat];
+  const shot = aimFor(target, target[0].id) ?? { power: 0.6, aim: 0, curve: 0 };
+  const phaseBefore = s.phase;
+  // Force a rebuttal miss sometimes so games end.
+  const miss = phaseBefore === "rebuttal" && s.ot >= 1;
+  s = play(s, ids[seat], { type: "throw", swipe: miss ? { power: 0, aim: 1, curve: 0 } : shot, called: target[0].id });
+  if (s.phase === "rebuttal") {
+    sawRebuttal = true;
+    assert.equal(s.racks[1 - s.rebuttal.finisher].length, 0);
+    assert.equal(s.turn.seat, s.rebuttal.seat);
+  }
+  if (s.ot > 0) {
+    sawOT = true;
+    if (s.phase === "play" && s.made[0] + s.made[1] === 0) assert.deepEqual([s.racks[0].length, s.racks[1].length], [3, 3]);
+    fails(() => play(s, ids[s.turn?.seat ?? 0], { type: "rerack", cups: [] }), /overtime|isn't|rerack|turn/i);
+  }
+}
+assert.equal(s.phase, "done", "the game ends");
+assert.ok(sawRebuttal, "a rebuttal happened");
+assert.ok(s.winner === 0 || s.winner === 1);
+assert.equal(s.wins[s.winner], 1);
+
+// Rematch keeps the players and resets the cups.
+s = play(s, "g", { type: "rematch" });
+assert.equal(s.phase, "play");
+assert.equal(s.racks[0].length, START_CUPS);
+assert.equal(s.ot, 0);
+assert.deepEqual(s.reracks, [2, 2]);
+
+// A rebuttal miss ends it: build one directly.
+{
+  let g = newGame({ code: "rebut1234", hostId: "h", hostName: "A", now, seed: 3, wind: "off" });
+  g = play(g, "g", { type: "join", name: "B" });
+  g.racks[1 - g.turn.seat] = g.racks[1 - g.turn.seat].slice(0, 1);
+  const finisher = g.turn.seat;
+  g = sink(g, g.racks[1 - finisher][0].id, false);
+  // sink can pass turns on misses; once the last cup is gone we're in rebuttal.
+  assert.equal(g.phase, "rebuttal");
+  assert.equal(g.rebuttal.finisher, finisher);
+  g = play(g, ids[g.turn.seat], { type: "throw", swipe: { power: 0, aim: 1, curve: 0 } });
+  assert.equal(g.phase, "done");
+  assert.equal(g.winner, finisher);
+}
+
+// Making every cup in a rebuttal forces overtime: 3 cups each, no reracks.
+{
+  let g = newGame({ code: "overt1234", hostId: "h", hostName: "A", now, seed: 5, wind: "off" });
+  g = play(g, "g", { type: "join", name: "B" });
+  const first = g.turn.seat;
+  g.racks[1 - first] = g.racks[1 - first].slice(0, 1);
+  g.racks[first] = g.racks[first].slice(0, 1);
+  g = sink(g, g.racks[1 - first][0].id, false);
+  if (g.phase === "rebuttal") {
+    const finisher = g.rebuttal.finisher;
+    // A rebuttal miss ends the game, so pick a steady hand for this one.
+    const id = g.racks[finisher][0].id;
+    const shot = aimFor(g.racks[finisher], id);
+    for (let seed = 1; ; seed++) {
+      const t = structuredClone(g);
+      t.rng = seed;
+      const r = play(t, ids[t.turn.seat], { type: "throw", swipe: shot });
+      if (r.last.cup === id) {
+        g = r;
+        break;
+      }
+      assert.ok(seed < 50);
+    }
+    assert.equal(g.phase === "play" || g.phase === "rebuttal", true);
+    if (g.ot === 1 && g.phase === "play") {
+      sawOT = true;
+      assert.deepEqual([g.racks[0].length, g.racks[1].length], [3, 3]);
+      assert.equal(g.turn.seat, finisher, "the player who was matched throws first in overtime");
+      fails(() => play(g, ids[g.turn.seat], { type: "rerack", cups: g.racks[1 - g.turn.seat] }), /overtime/);
+      assert.ok(pressure(g, 0) >= 0.15, "overtime adds pressure");
+    }
+  }
+  assert.ok(sawOT, "a match forced overtime");
+}
+
+// Pressure makes throws less reliable: same line, many tries.
+{
+  const line = shots.get(5);
+  const rate = (made) => {
+    let g = newGame({ code: "press1234", hostId: "h", hostName: "A", now, seed: 9, wind: "off" });
+    g = play(g, "g", { type: "join", name: "B" });
+    let hits = 0;
+    for (let i = 0; i < 200; i++) {
+      const t = structuredClone(g);
+      t.rng = 1000 + i;
+      t.made[1 - t.turn.seat] = made;
+      const r = act(t, ids[t.turn.seat], { type: "throw", swipe: line }, { now });
+      if (r.last.cup != null) hits++;
+    }
+    return hits / 200;
+  };
+  const easy = rate(0);
+  const hard = rate(9);
+  assert.ok(easy > hard + 0.15, `pressure hurts (${easy} vs ${hard})`);
+  if (process.env.VERBOSE) console.log({ easy, hard });
+}
+
+console.log("cup ok");

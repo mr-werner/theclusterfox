@@ -592,7 +592,7 @@
 .lb-clock svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .lb-clock-track { fill: var(--lb-surface); stroke: var(--lb-surface-2); stroke-width: 8; }
 .lb-clock-fill { fill: none; stroke: var(--lb-accent); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p)); transition: stroke-dashoffset 0.3s linear; }
-.lb-clock.is-ready .lb-clock-fill { stroke: var(--lb-mobility); }
+.lb-clock.is-held .lb-clock-face svg { width: 56px; height: 56px; margin: 0 auto; transform: none; color: var(--lb-accent); }
 .lb-clock-face { position: absolute; inset: 0; display: grid; place-content: center; gap: 2px; }
 .lb-clock-face strong { font-family: var(--lb-display); font-weight: 400; font-size: clamp(3.4rem, 14vw, 5rem); line-height: 1; font-variant-numeric: tabular-nums; }
 .lb-clock-face span { max-width: 180px; color: var(--lb-muted); font-weight: 600; }

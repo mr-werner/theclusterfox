@@ -4,8 +4,6 @@ import { Check, ChevronLeft, ChevronRight, Pause, Play, Volume2, VolumeX, X } fr
 import { movesById } from "../data/moves";
 import { MoveHow, TypePill } from "./MoveCard";
 
-const READY_SECS = 5;
-
 // Every set and side of a routine as its own step, so the player can walk
 // through them one at a time.
 function stepsOf(routine) {
@@ -52,11 +50,16 @@ function useWakeLock(on) {
 
 const sideName = s => (s === "left" ? "Left side" : s === "right" ? "Right side" : null);
 
-/** Walks through a routine: timers for holds, a Done button for reps. */
+/**
+ * Walks through a routine one step at a time. Nothing moves on by itself:
+ * a timed hold waits for Start, and when its clock runs out it stays put
+ * until you tap Next. Rep moves have a Done button.
+ */
 export default function Player({ routine, sound, onSound, onClose, onFinish }) {
   const steps = useMemo(() => stepsOf(routine), [routine]);
   const [at, setAt] = useState(0);
-  // phase: idle (waiting for the first tap), ready (short countdown), work, finished
+  // phase: idle (waiting for Start or Done), work (timer running),
+  // held (timer ran out, waiting for Next), finished
   const [phase, setPhase] = useState("idle");
   const [endsAt, setEndsAt] = useState(null);
   const [left, setLeft] = useState(null);
@@ -69,17 +72,25 @@ export default function Player({ routine, sound, onSound, onClose, onFinish }) {
   const move = step ? movesById.get(step.item.id) : null;
   const timed = Boolean(step?.item.secs);
 
-  useWakeLock(phase === "ready" || phase === "work");
+  useWakeLock(phase !== "finished");
 
-  const begin = useCallback((idx, ph) => {
-    const s = steps[idx];
-    const secs = ph === "ready" ? READY_SECS : s.item.secs;
+  // Show a step, waiting for the person to start it.
+  const goTo = useCallback((idx) => {
+    if (steps[idx].i !== steps[at]?.i) setShowHow(true);
     setAt(idx);
-    setPhase(ph);
+    setPhase("idle");
     setPaused(false);
-    setEndsAt(secs ? Date.now() + secs * 1000 : null);
-    setLeft(secs ?? null);
-  }, [steps]);
+    setEndsAt(null);
+    setLeft(steps[idx].item.secs ?? null);
+  }, [steps, at]);
+
+  const startTimer = () => {
+    if (sound) beep(880);
+    setPhase("work");
+    setPaused(false);
+    setEndsAt(Date.now() + step.item.secs * 1000);
+    setLeft(step.item.secs);
+  };
 
   const finish = useCallback(() => {
     setPhase("finished");
@@ -91,44 +102,31 @@ export default function Player({ routine, sound, onSound, onClose, onFinish }) {
     }
   }, [onFinish, sound]);
 
-  const next = useCallback(() => {
+  const next = () => {
     if (at + 1 >= steps.length) return finish();
-    if (sound) beep(880);
-    // A new move gets a short countdown to get into position; so does a
-    // timed hold, so it doesn't start before you're there.
-    const n = steps[at + 1];
-    const needsReady = n.i !== step.i || n.item.secs;
-    if (n.i !== step.i) setShowHow(true);
-    begin(at + 1, needsReady ? "ready" : "work");
-  }, [at, steps, step, begin, finish, sound]);
-
-  const back = () => {
-    if (at === 0) return begin(0, "ready");
-    if (steps[at - 1].i !== step.i) setShowHow(true);
-    begin(at - 1, "ready");
+    goTo(at + 1);
   };
 
-  // The clock: counts down the ready phase and timed holds.
+  const back = () => {
+    if (at > 0) goTo(at - 1);
+  };
+
+  // The clock for timed holds. When it runs out it only stops; moving on is
+  // up to the person.
   useEffect(() => {
-    if (paused || !endsAt) return undefined;
+    if (phase !== "work" || paused || !endsAt) return undefined;
     const id = window.setInterval(() => {
       const secs = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
       setLeft(secs);
-      if (secs <= 3 && secs > 0 && sound && phase === "work") beep(520, 90);
+      if (secs <= 3 && secs > 0 && sound) beep(520, 90);
       if (secs > 0) return;
       window.clearInterval(id);
-      if (phase === "ready") {
-        if (sound) beep(880);
-        setPhase("work");
-        const s = steps[at];
-        setEndsAt(s.item.secs ? Date.now() + s.item.secs * 1000 : null);
-        setLeft(s.item.secs ?? null);
-      } else if (phase === "work") {
-        next();
-      }
+      if (sound) beep(880);
+      setEndsAt(null);
+      setPhase("held");
     }, 250);
     return () => window.clearInterval(id);
-  }, [paused, endsAt, phase, at, steps, next, sound]);
+  }, [paused, endsAt, phase, sound]);
 
   const togglePause = () => {
     if (paused) {
@@ -155,7 +153,7 @@ export default function Player({ routine, sound, onSound, onClose, onFinish }) {
 
   const progress = phase === "finished" ? 1 : at / steps.length;
   const total = step?.item.secs ?? 0;
-  const ring = phase === "work" && timed && left != null ? left / total : phase === "ready" && left != null ? left / READY_SECS : 1;
+  const ring = phase === "work" && timed && left != null ? left / total : 1;
 
   return (
     <div className="lb-player" role="dialog" aria-modal="true" aria-label={routine.title} tabIndex={-1} ref={dialog}>
@@ -215,10 +213,10 @@ export default function Player({ routine, sound, onSound, onClose, onFinish }) {
                     <span>{timed ? "hold" : step.item.hold ? `reps, ${step.item.hold} s hold` : "reps"}</span>
                   </>
                 )}
-                {phase === "ready" && (
+                {phase === "held" && (
                   <>
-                    <strong>{left}</strong>
-                    <span>get into position</span>
+                    <Check size={56} aria-hidden="true" />
+                    <span>done, tap Next</span>
                   </>
                 )}
                 {phase === "work" && timed && (
@@ -237,23 +235,27 @@ export default function Player({ routine, sound, onSound, onClose, onFinish }) {
             </div>
 
             <div className="lb-player-controls">
-              <button type="button" className="lb-btn" onClick={back} disabled={phase === "idle"} aria-label="Back">
+              <button type="button" className="lb-btn" onClick={back} disabled={at === 0} aria-label="Previous">
                 <ChevronLeft size={18} />
               </button>
-              {phase === "idle" ? (
-                <button type="button" className="lb-btn is-primary is-wide" onClick={() => begin(0, "ready")}>
-                  <Play size={18} aria-hidden="true" /> Start
-                </button>
-              ) : phase === "work" && !timed ? (
+              {!timed ? (
                 <button type="button" className="lb-btn is-primary is-wide" onClick={next}>
                   <Check size={18} aria-hidden="true" /> Done
                 </button>
-              ) : (
+              ) : phase === "idle" ? (
+                <button type="button" className="lb-btn is-primary is-wide" onClick={startTimer}>
+                  <Play size={18} aria-hidden="true" /> Start
+                </button>
+              ) : phase === "work" ? (
                 <button type="button" className="lb-btn is-primary is-wide" onClick={togglePause}>
                   {paused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />} {paused ? "Resume" : "Pause"}
                 </button>
+              ) : (
+                <button type="button" className="lb-btn is-primary is-wide" onClick={next}>
+                  <ChevronRight size={18} aria-hidden="true" /> Next
+                </button>
               )}
-              <button type="button" className="lb-btn" onClick={next} aria-label="Skip">
+              <button type="button" className="lb-btn" onClick={next} aria-label="Next">
                 <ChevronRight size={18} />
               </button>
             </div>

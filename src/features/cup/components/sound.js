@@ -45,3 +45,7 @@ export function winSound() {
   [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.3, "triangle", 0.15));
 }
 export const turnSound = () => tone(880, 0, 0.1, "sine", 0.08);
+export function gulpSound() {
+  tone(180, 0, 0.12, "sine", 0.2, 120);
+  tone(160, 0.16, 0.12, "sine", 0.2, 110);
+}

@@ -336,3 +336,4 @@ code.cf-link {
 .cf-drinks--compact .cf-drinks-mugs { font-size: 0.9rem; }
 .cf-drinks--compact b { font-size: 0.85rem; white-space: nowrap; }
 .cf-score--drinks { pointer-events: auto; }
+.cf-drink-btn { pointer-events: auto; padding: 10px 18px; font-size: 1rem; }

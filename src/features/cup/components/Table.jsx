@@ -19,9 +19,11 @@ import { bounceSound, plopSound, rimSound, whooshSound } from "./sound.js";
 
 const WOBBLE = { aim: 0.14, power: 0.06 };
 
-// Physics coordinates are from the thrower's end. Seat 1 throws from the
-// other end of the same table, so its view is turned around.
-const toWorld = (seat, x, y, z) => (seat === 0 ? new THREE.Vector3(x, y, z) : new THREE.Vector3(-x, y, TABLE.length - z));
+// Physics coordinates are from the thrower's end, with +x on the thrower's
+// right. A camera looking down +z sees world +x on its left, so seat 0's x
+// is flipped; seat 1 throws from the other end, looking down −z, where
+// world +x is already on the right.
+const toWorld = (seat, x, y, z) => (seat === 0 ? new THREE.Vector3(-x, y, z) : new THREE.Vector3(x, y, TABLE.length - z));
 
 function cupGeometry() {
   // Outside profile of a tapered party cup with a rolled lip.

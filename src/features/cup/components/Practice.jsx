@@ -1,13 +1,16 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { RotateCcw, Shuffle, Target, Wind } from "lucide-react";
 
-import { drinksPressure, newPractice, practiceReset, practiceRerack, practiceThrow, START_CUPS } from "../model/game.js";
+import { MAX_DRINKS, drinksPressure, newPractice, practiceReset, practiceRerack, practiceThrow, START_CUPS } from "../model/game.js";
 import { windMph } from "../model/physics.js";
 import Table from "./Table";
 import Rerack from "./Rerack";
 import DrinksPicker from "./DrinksPicker";
-import { winSound } from "./sound";
+import { gulpSound, winSound } from "./sound";
+
+const drinkToast = (n) =>
+  n === 1 ? "Cheers! 1 drink. Your hand's a touch looser." : n <= 4 ? `${n} drinks. Feeling it a little.` : n <= 7 ? `${n} drinks. Getting shaky…` : `${n} drinks. Good luck with that.`;
 
 // Practice: just you and a rack, on this phone only (nothing goes to the
 // server). Drinks set how shaky your hand is. Rerack as often as you like.
@@ -18,6 +21,12 @@ export default function Practice({ drinks, wind }) {
   const [called, setCalled] = useState(null);
   const [flying, setFlying] = useState(false);
   const [rerack, setRerack] = useState(false);
+  const [toast, setToast] = useState(null);
+  useEffect(() => {
+    if (!toast) return undefined;
+    const t = setTimeout(() => setToast(null), 2500);
+    return () => clearTimeout(t);
+  }, [toast]);
   const canThrow = game.phase === "play" && !flying && !rerack;
 
   const onThrow = useCallback(
@@ -89,10 +98,24 @@ export default function Practice({ drinks, wind }) {
         <p className="cf-status">
           {flying ? "Throwing…" : called != null ? "Cup called. Swipe up to throw." : "Swipe up on the ball. Tap a cup first to call it."}
         </p>
-        {lastLine && !canThrow && <p className="cf-last">{lastLine}</p>}
+        {toast ? <p className="cf-last">{toast}</p> : lastLine && !canThrow && <p className="cf-last">{lastLine}</p>}
       </div>
 
       <div className="cf-hud-bottom">
+        {game.phase === "play" && (
+          <button
+            className="cf-btn cf-drink-btn"
+            type="button"
+            disabled={game.drinks >= MAX_DRINKS}
+            onClick={() => {
+              setDrinks(game.drinks + 1);
+              gulpSound();
+              setToast(drinkToast(game.drinks + 1));
+            }}
+          >
+            🍺 {game.drinks >= MAX_DRINKS ? "That's plenty" : "Have a drink"}
+          </button>
+        )}
         {canThrow && (
           <div className="cf-row">
             {called != null && (

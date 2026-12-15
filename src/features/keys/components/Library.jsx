@@ -1,5 +1,5 @@
-import { Music, Plus, Trash2, Upload } from "lucide-react";
-import { CATEGORIES } from "../data/songs";
+import { Music, Pencil, PenLine, Plus, Trash2, Upload } from "lucide-react";
+import { CATEGORIES, isNewSong } from "../data/songs";
 import { bestKey } from "../state/keysStore";
 
 const FREE_SOURCES = [
@@ -20,7 +20,7 @@ function Stars({ n }) {
   );
 }
 
-function SongCard({ song, data, onOpen, onRemove }) {
+function SongCard({ song, data, onOpen, onRemove, onEdit }) {
   const { level, hands } = data.settings;
   const best = data.best[bestKey(song.id, level, hands)];
   return (
@@ -31,10 +31,17 @@ function SongCard({ song, data, onOpen, onRemove }) {
             <i key={i} className={i <= song.level ? "is-on" : ""} />
           ))}
         </span>
+        {isNewSong(song) && <span className="ks-card-tag">New</span>}
+        {song.source === "written" && <span className="ks-card-tag ks-card-tag--mine">You wrote this</span>}
         <strong>{song.title}</strong>
         <span className="ks-card-by">{song.composer || "Your song"}</span>
         {best ? <Stars n={best.stars} /> : <span className="ks-card-new">Not played yet</span>}
       </button>
+      {onEdit && (
+        <button type="button" className="ks-card-del ks-card-edit" onClick={() => onEdit(song.id)} aria-label={`Edit ${song.title}`}>
+          <Pencil size={15} />
+        </button>
+      )}
       {onRemove && (
         <button type="button" className="ks-card-del" onClick={() => onRemove(song.id)} aria-label={`Remove ${song.title}`}>
           <Trash2 size={15} />
@@ -44,7 +51,8 @@ function SongCard({ song, data, onOpen, onRemove }) {
   );
 }
 
-export default function Library({ songs, imported, data, setSettings, onOpen, onImport, onRemove }) {
+export default function Library({ songs, imported, data, setSettings, onOpen, onImport, onWrite, onRemove }) {
+  const fresh = songs.filter(s => isNewSong(s));
   const { level, hands } = data.settings;
   const recent = data.recent.map(id => songs.find(s => s.id === id) || imported.find(s => s.id === id)).filter(Boolean).slice(0, 3);
   return (
@@ -104,6 +112,18 @@ export default function Library({ songs, imported, data, setSettings, onOpen, on
         </section>
       )}
 
+      {fresh.length > 0 && (
+        <section className="ks-section">
+          <h2>Just added</h2>
+          <p className="ks-section-blurb">New songs land here first. More arrive every week.</p>
+          <div className="ks-grid">
+            {fresh.map(s => (
+              <SongCard key={s.id} song={s} data={data} onOpen={onOpen} />
+            ))}
+          </div>
+        </section>
+      )}
+
       {CATEGORIES.map(c => (
         <section key={c.id} className="ks-section">
           <h2>{c.name}</h2>
@@ -120,11 +140,16 @@ export default function Library({ songs, imported, data, setSettings, onOpen, on
 
       <section className="ks-section">
         <h2>Your songs</h2>
-        <p className="ks-section-blurb">Bring in a MIDI file, a MusicXML score, or a recording, and it becomes a song you can practice at Easy, Medium or Hard.</p>
+        <p className="ks-section-blurb">Write your own on the keyboard, or bring in a MIDI file, a MusicXML score or a recording. Either way it becomes a song you can practice at Easy, Medium or Hard.</p>
         <div className="ks-grid">
           {imported.map(s => (
-            <SongCard key={s.id} song={s} data={data} onOpen={onOpen} onRemove={onRemove} />
+            <SongCard key={s.id} song={s} data={data} onOpen={onOpen} onRemove={onRemove} onEdit={s.source === "written" ? onWrite : null} />
           ))}
+          <button type="button" className="ks-card ks-card-add" onClick={() => onWrite()}>
+            <PenLine size={22} />
+            <strong>Write a song</strong>
+            <span>Tap it in, one hand at a time</span>
+          </button>
           <button type="button" className="ks-card ks-card-add" onClick={onImport}>
             <Plus size={22} />
             <strong>Add a song</strong>

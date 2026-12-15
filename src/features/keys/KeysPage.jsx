@@ -7,6 +7,7 @@ import { useKeysData } from "./state/useKeysData";
 import Library from "./components/Library";
 import Player from "./components/Player";
 import ImportPanel from "./components/ImportPanel";
+import Writer from "./components/Writer";
 import "./keys.css";
 import "./identity.css";
 
@@ -17,6 +18,7 @@ export default function KeysPage() {
   const [importing, setImporting] = useState(false);
 
   const songId = params.get("song");
+  const writeId = params.get("write");
   const song = useMemo(() => (songId ? songById.get(songId) ?? imported.find(s => s.id === songId) ?? null : null), [songId, imported]);
 
   // Links from TaskFox can pick the level and hand.
@@ -38,18 +40,27 @@ export default function KeysPage() {
     window.scrollTo({ top: 0 });
   }, [setParams]);
   const back = useCallback(() => setParams({}), [setParams]);
+  const write = useCallback(id => {
+    setParams({ write: id || "new" });
+    window.scrollTo({ top: 0 });
+  }, [setParams]);
+  const editing = writeId && writeId !== "new" ? imported.find(s => s.id === writeId && s.source === "written") ?? null : null;
 
   const planTitle = song ? `Practice ${song.title} on piano` : "Piano practice";
 
   return (
     <div className={`ks${song ? " ks--playing" : ""}`}>
       <AppBar appId="keysfox" planTitle={planTitle} />
-      {song ? (
+      {writeId && !song ? (
+        <div className="ks-wrap">
+          <Writer key={editing ? editing.id : "new"} editing={editing} onSave={addSong} onPractice={open} onBack={back} />
+        </div>
+      ) : song ? (
         <Player key={song.id} song={song} settings={data.settings} setSettings={setSettings} onRun={recordRun} onBack={back} />
       ) : (
         <div className="ks-wrap">
           {songId && <p className="ks-warn">That song isn't on this device. Songs you import stay on the device you added them on.</p>}
-          <Library songs={SONGS} imported={imported} data={data} setSettings={setSettings} onOpen={open} onImport={() => setImporting(true)} onRemove={removeSong} />
+          <Library songs={SONGS} imported={imported} data={data} setSettings={setSettings} onOpen={open} onImport={() => setImporting(true)} onWrite={write} onRemove={removeSong} />
         </div>
       )}
       {importing && (

@@ -85,10 +85,12 @@ const tidy = notes =>
     .map((n, i) => ({ ...n, id: i }));
 
 /** A built-in song from { right, left } text (or ready notes). */
-export function makeSong({ id, title, composer, bpm, timeSig = [4, 4], key = 0, pickup = 0, right = "", left = "", notes = null, level = 1, tags = [], about = "" }) {
+export function makeSong({ id, title, composer, bpm, timeSig = [4, 4], key = 0, pickup = 0, right = "", left = "", notes = null, level = 1, tags = [], about = "", added = "" }) {
   const bar = (timeSig[0] * 4) / timeSig[1];
   const all = notes ?? [...parseVoice(right, "R", { bar, pickup }), ...parseVoice(left, "L", { bar, pickup })];
-  return { id, title, composer, source: "built-in", bpm, timeSig, key, pickup, level, tags, about, notes: tidy(all) };
+  const song = { id, title, composer, source: "built-in", bpm, timeSig, key, pickup, level, tags, about, notes: tidy(all) };
+  if (added) song.added = added;
+  return song;
 }
 
 /** Round a beat to the nearest 1/grid (grid 4 = sixteenth notes). */

@@ -1,4 +1,4 @@
-// Songs you import into KeysFox, kept on this device only.
+// Songs you import or write in KeysFox, kept on this device only.
 const KEY = "keysfox-songs-v1";
 const MAX = 40;
 
@@ -7,7 +7,7 @@ const isSong = s => s && typeof s === "object" && typeof s.id === "string" && Ar
 export function loadImported() {
   try {
     const list = JSON.parse(window.localStorage.getItem(KEY) ?? "[]");
-    return Array.isArray(list) ? list.filter(isSong).map(s => ({ ...s, source: "import" })) : [];
+    return Array.isArray(list) ? list.filter(isSong).map(s => ({ ...s, source: s.source === "written" ? "written" : "import" })) : [];
   } catch {
     return [];
   }

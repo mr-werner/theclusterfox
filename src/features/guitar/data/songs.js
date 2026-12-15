@@ -165,6 +165,89 @@ export const SONGS = [
     chords: "Am | Am | Dm | Dm | Am | Am | E | E | Am | Dm | Am | E | Am | Dm | E | Am",
     rhythmOnly: true,
   },
+  // Added 2026-12-15 (the first batch of the regular song drop; see docs/song-drops.md).
+  {
+    id: "silent-night",
+    title: "Silent Night",
+    by: "Franz Xaver Gruber (1818)",
+    sig: "6/8",
+    bpm: 66,
+    key: "C",
+    level: 1,
+    added: "2026-12-15",
+    chords: "C | C | C | C | G | G | C | C | F | F | C | C | F | F | C | C | G | G7 | C | C | C | G7 | C | C",
+    melody:
+      "G4/1.5 A4/0.5 G4/1 | E4/3 | G4/1.5 A4/0.5 G4/1 | E4/3 | D5/2 D5/1 | B4/3 | C5/2 C5/1 | G4/3 | " +
+      "A4/2 A4/1 | C5/1.5 B4/0.5 A4/1 | G4/1.5 A4/0.5 G4/1 | E4/3 | A4/2 A4/1 | C5/1.5 B4/0.5 A4/1 | G4/1.5 A4/0.5 G4/1 | E4/3 | " +
+      "D5/2 D5/1 | F5/1.5 D5/0.5 B4/1 | C5/3 | E5/3 | C5/1.5 G4/0.5 E4/1 | G4/1.5 F4/0.5 D4/1 | C4/3 | r/3",
+  },
+  {
+    id: "yankee-doodle",
+    title: "Yankee Doodle",
+    by: "Traditional American (1700s)",
+    sig: "4/4",
+    bpm: 112,
+    key: "C",
+    level: 1,
+    added: "2026-12-15",
+    chords: "C | C G | C | C G | C | F C | G | C",
+    melody: "C4/1 C4/1 D4/1 E4/1 | C4/1 E4/1 D4/1 G3/1 | C4/1 C4/1 D4/1 E4/1 | C4/2 B3/2 | C4/1 C4/1 D4/1 E4/1 | F4/1 E4/1 D4/1 C4/1 | B3/1 G3/1 A3/1 B3/1 | C4/2 C4/2",
+  },
+  {
+    id: "michael-row",
+    title: "Michael, Row the Boat Ashore",
+    by: "Traditional spiritual (Sea Islands, 1860s)",
+    sig: "4/4",
+    bpm: 92,
+    key: "C",
+    level: 1,
+    added: "2026-12-15",
+    chords: "C | C | Am | C | C | G7 | C G7 | C",
+    melody: "C4/1 E4/1 G4/1.5 E4/0.5 | G4/1 A4/1 G4/2 | E4/1 G4/1 A4/2 | G4/4 | E4/1 G4/1 G4/1.5 E4/0.5 | F4/1 E4/1 D4/2 | C4/1 D4/1 E4/1.5 D4/0.5 | C4/4",
+  },
+  {
+    id: "aura-lee",
+    title: "Aura Lee",
+    by: "George R. Poulton (1861)",
+    sig: "4/4",
+    bpm: 80,
+    key: "G",
+    level: 2,
+    added: "2026-12-15",
+    chords: "G | A7 | D7 | G | G | A7 | D7 | G | G | B7 | Em | G7 | C | A7 | D7 | G",
+    melody:
+      "D4/1 G4/1 F#4/1 G4/1 | A4/1 E4/1 A4/2 | G4/1 F#4/1 E4/1 F#4/1 | G4/4 | D4/1 G4/1 F#4/1 G4/1 | A4/1 E4/1 A4/2 | G4/1 F#4/1 E4/1 F#4/1 | G4/4 | " +
+      "B4/1 B4/1 B4/2 | B4/1 B4/1 B4/2 | B4/1 A4/1 G4/1 A4/1 | B4/4 | B4/1 B4/1 C5/1 B4/1 | A4/1 E4/1 A4/2 | G4/1 F#4/1 B4/1 A4/1 | G4/4",
+  },
+  {
+    id: "drunken-sailor",
+    title: "Drunken Sailor",
+    by: "Traditional sea shanty",
+    sig: "4/4",
+    bpm: 120,
+    key: "Dm",
+    level: 2,
+    added: "2026-12-15",
+    chords: "Dm | Dm | C | C | Dm | Dm | C | Dm | Dm | Dm | C | C | Dm | Dm | C | Dm",
+    melody:
+      "A4/1 A4/0.5 A4/0.5 A4/1 A4/0.5 A4/0.5 | A4/1 D4/1 F4/1 A4/1 | G4/1 G4/0.5 G4/0.5 G4/1 G4/0.5 G4/0.5 | G4/1 C4/1 E4/1 G4/1 | " +
+      "A4/1 A4/0.5 A4/0.5 A4/1 A4/0.5 A4/0.5 | A4/1 B4/1 C5/1 D5/1 | C5/1 A4/1 G4/1 E4/1 | D4/2 D4/2 | " +
+      "A4/2 A4/2 | A4/1 D4/1 F4/1 A4/1 | G4/2 G4/2 | G4/1 C4/1 E4/1 G4/1 | A4/2 A4/2 | A4/1 B4/1 C5/1 D5/1 | C5/1 A4/1 G4/1 E4/1 | D4/2 D4/2",
+  },
+  {
+    id: "scarborough-fair",
+    title: "Scarborough Fair",
+    by: "Traditional English ballad",
+    sig: "3/4",
+    bpm: 92,
+    key: "Am",
+    level: 2,
+    added: "2026-12-15",
+    chords: "Am | Am | G | Am | C | Am | D | Em | Am | C | Am | G | Am | G | G | Am",
+    melody:
+      "A4/2 A4/1 | E5/2 E5/1 | B4/1.5 C5/0.5 B4/1 | A4/3 | r/1 E5/1 G5/1 | A5/2 G5/1 | E5/1 F#5/1 D5/1 | E5/3 | " +
+      "A5/2 A5/1 | G5/2 E5/1 | E5/1 D5/1 C5/1 | B4/3 | A4/2 E5/1 | D5/2 C5/1 | B4/1 A4/1 G4/1 | A4/3",
+  },
 ];
 
 /** Scales and warm-ups: lead practice that isn't a song. */
@@ -215,6 +298,8 @@ export const EXERCISES = [
     tab: [[0, 5], [0, 8], [1, 5], [1, 7], [2, 5], [2, 7], [3, 5], [3, 7], [4, 5], [4, 8], [5, 5], [5, 8], [5, 5], [4, 8], [4, 5], [3, 7], [3, 5], [2, 7], [2, 5], [1, 7], [1, 5], [0, 8], [0, 5], [0, 5]],
   },
 ];
+
+export { isNewSong } from "../../../lib/music/newSongs.js";
 
 export const ALL_BUILT_IN = [...SONGS, ...EXERCISES];
 export const builtInById = new Map(ALL_BUILT_IN.map(s => [s.id, s]));

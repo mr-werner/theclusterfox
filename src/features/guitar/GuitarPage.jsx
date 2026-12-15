@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Activity, Download, Grid3x3, Library as LibraryIcon, Waves } from "lucide-react";
+import { Activity, Download, Grid3x3, Library as LibraryIcon, PenLine, Waves } from "lucide-react";
 
 import AppBar from "../../components/AppBar";
 import { builtInById } from "./data/songs";
@@ -10,6 +10,7 @@ import Practice from "./components/Practice";
 import { ChordsTab, StrumsTab } from "./components/ChordsTab";
 import Tuner from "./components/Tuner";
 import ImportTab from "./components/ImportTab";
+import WriteTab from "./components/WriteTab";
 import "./guitar.css";
 import "./identity.css";
 
@@ -17,6 +18,7 @@ const TABS = [
   { id: "songs", name: "Songs", icon: LibraryIcon },
   { id: "chords", name: "Chords", icon: Grid3x3 },
   { id: "strums", name: "Strums", icon: Waves },
+  { id: "write", name: "Write", icon: PenLine },
   { id: "tuner", name: "Tuner", icon: Activity },
   { id: "import", name: "Import", icon: Download },
 ];
@@ -50,6 +52,15 @@ export default function GuitarPage() {
     [params, setParams, setPrefs]
   );
 
+  const editSong = useCallback(id => setParams(id ? { tab: "write", edit: id } : { tab: "write" }, { replace: true }), [setParams]);
+  const openEditor = useCallback(
+    id => {
+      setParams({ tab: "write", edit: id });
+      window.scrollTo({ top: 0 });
+    },
+    [setParams]
+  );
+
   const planTitle = song ? `Guitar: ${song.title}` : "Guitar practice";
 
   return (
@@ -73,7 +84,8 @@ export default function GuitarPage() {
                 </button>
               ))}
             </nav>
-            {tab === "songs" && <Library data={data} onOpen={openSong} />}
+            {tab === "songs" && <Library data={data} onOpen={openSong} onEdit={openEditor} onWrite={() => setParams({ tab: "write" })} />}
+            {tab === "write" && <WriteTab key={params.get("edit") ?? "new"} store={store} editId={params.get("edit")} onOpen={openSong} onEdit={editSong} />}
             {tab === "chords" && <ChordsTab />}
             {tab === "strums" && <StrumsTab />}
             {tab === "tuner" && <Tuner />}

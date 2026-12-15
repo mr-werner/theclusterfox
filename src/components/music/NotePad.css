@@ -1,0 +1,10 @@
+.np { --np-w: 30px; --np-accent: var(--np-on, #e8a45a); min-width: 0; max-width: 100%; }
+.np-scroll { overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.np-keys { position: relative; height: 112px; width: calc(var(--np-whites) * var(--np-w)); min-width: 100%; }
+.np-keys button { position: absolute; top: 0; padding: 0; cursor: pointer; border: 1px solid rgba(0, 0, 0, 0.35); touch-action: manipulation; }
+.np-w { left: calc(var(--i) * var(--np-w)); width: var(--np-w); height: 100%; background: #f6f1e7; border-radius: 0 0 6px 6px; display: flex; align-items: flex-end; justify-content: center; }
+.np-w span { font: 700 9px "JetBrains Mono", monospace; color: #6b5d4a; padding-bottom: 5px; }
+.np-b { left: calc((var(--i) + 1) * var(--np-w) - var(--np-w) * 0.31); width: calc(var(--np-w) * 0.62); height: 64%; background: #1d1714; border-radius: 0 0 5px 5px; z-index: 1; }
+.np-w:active, .np-w.is-on { background: var(--np-accent); }
+.np-b:active, .np-b.is-on { background: var(--np-accent); }
+@media (max-width: 560px) { .np { --np-w: 34px; } }

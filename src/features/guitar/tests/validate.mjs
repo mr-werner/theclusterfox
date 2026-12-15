@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 
 import { CHORDS, TUNING, chordShape, shapeNotes } from "../data/chords.js";
 import { STRUMS, STRUM_LIBRARY, slotsPerBar } from "../data/strums.js";
-import { ALL_BUILT_IN, SONGS } from "../data/songs.js";
+import { ALL_BUILT_IN, SONGS, isNewSong } from "../data/songs.js";
+import { checkDraft } from "../model/compose.js";
 import { LEVELS, barBeats, buildTimeline, normalizeChord, parseChords, parseMelody, partsFor, placeNotes, assignFingers } from "../model/arrange.js";
 import { chordFromProfile, parseChordSheet, parseTabText, songFromNoteData, topLine } from "../model/importers.js";
 import { frameMatches } from "../model/listen.js";
@@ -176,6 +177,39 @@ test("store: practice log, best scores, imports, junk", () => {
   assert.equal(again.songs[0].rhythmOnly, true);
   for (const junk of [null, 1, "x", [], { prefs: 5, history: "x", songs: [1, { id: "u-2", notes: "x" }] }]) normalizeData(junk);
   assert.equal(normalizeData({ prefs: { speed: 99, part: "x" } }).prefs.speed, 0.75);
+});
+
+test("songs you write: checked, saved with their melody, and playable", () => {
+  // A note without a length keeps the one before it.
+  assert.deepEqual(parseMelody("E4/0.5 D4 C4/1").map(n => n.beats), [0.5, 0.5, 1]);
+  const draft = { sig: "4/4", pickup: 0, chords: "G | c d | Gsus2 | Zzz", melody: "G4/1 A4 B4 C5 | D5/4 | B4/2 G4 | G4/4" };
+  const c = checkDraft(draft);
+  assert(c.problems.some(p => /Zzz/.test(p)), "unknown chord flagged");
+  const ok = checkDraft({ ...draft, chords: "G | C D | Gsus2 | G" });
+  assert.deepEqual(ok.problems, []);
+  assert.equal(ok.chords, "G | C D | G | G");
+  assert.equal(ok.melodyBars, 4);
+  assert.equal(ok.notes, 8);
+  assert(checkDraft({ ...draft, chords: "", melody: "H4/1" }).problems.length);
+  assert(checkDraft({ ...draft, chords: "", melody: "" }).problems.length);
+  let d = addSong(emptyData(), { id: "u-w1", title: "Mine", by: "Me", sig: "4/4", bpm: 90, source: "written", chords: ok.chords, melody: draft.melody, pickup: 1 });
+  d = addSong(d, { id: "u-w2", title: "Bad tune", source: "written", melody: "nope/1" });
+  assert.equal(d.songs.length, 1);
+  const again = normalizeData(JSON.parse(JSON.stringify(d)));
+  assert.equal(again.songs[0].melody, draft.melody);
+  assert.equal(again.songs[0].pickup, 1);
+  assert.equal(again.songs[0].source, "written");
+  assert(!again.songs[0].rhythmOnly);
+  const melodyOnly = normalizeData({ songs: [{ id: "u-w3", title: "Tune", melody: "C4/1 D4 E4 F4" }] }).songs[0];
+  assert.deepEqual(partsFor(melodyOnly).map(p => p.id), ["lead"]);
+  for (const p of partsFor(again.songs[0])) for (const l of LEVELS) assert(buildTimeline(again.songs[0], { part: p.id, level: l.id }).events.length);
+});
+
+test("new songs are marked new for a month", () => {
+  assert(isNewSong({ added: "2026-12-15" }, new Date("2026-12-20T12:00:00")));
+  assert(!isNewSong({ added: "2026-12-15" }, new Date("2027-02-01T12:00:00")));
+  assert(!isNewSong({}, new Date()));
+  for (const s of ALL_BUILT_IN) if (s.added) assert(/^\d{4}-\d{2}-\d{2}$/.test(s.added), `${s.id} added day`);
 });
 
 test("TaskFox shows practice and can open songs", () => {

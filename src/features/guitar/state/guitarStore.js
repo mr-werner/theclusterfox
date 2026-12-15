@@ -2,6 +2,8 @@
 // on each song, a practice log for TaskFox, and songs you imported. Saved
 // in this browser and, when signed in, to the ClusterFox account.
 
+import { parseMelody } from "../model/arrange.js";
+
 export const STORAGE_KEY = "fretfox-data-v1";
 export const MAX_HISTORY = 400;
 export const MAX_SONGS = 40;
@@ -43,6 +45,18 @@ export function cleanSong(s) {
     addedAt: str(s.addedAt, 40),
   };
   if (typeof s.chords === "string" && s.chords.length < 8000) out.chords = s.chords;
+  // Songs written in the Write tab keep their melody as text so they can be edited again.
+  if (typeof s.melody === "string" && s.melody.trim() && s.melody.length < 12000) {
+    const pickup = num(s.pickup, 0, 8, 0);
+    try {
+      if (parseMelody(s.melody, pickup).length) {
+        out.melody = s.melody;
+        if (pickup) out.pickup = pickup;
+      }
+    } catch {
+      /* a melody that doesn't parse is left out */
+    }
+  }
   if (Array.isArray(s.notes)) {
     out.notes = s.notes
       .filter(n => isObject(n) && Number.isInteger(n.midi) && n.midi >= 20 && n.midi <= 110 && Number.isFinite(n.beat) && n.beats > 0)
@@ -57,8 +71,8 @@ export function cleanSong(s) {
       .map(t => [t[0], t[1], num(t[2], -8, 1e5, 0), num(t[3], 0.05, 64, 1)]);
     if (!out.tab.length) delete out.tab;
   }
-  if (!out.notes && !out.tab && !out.chords) return null;
-  if (!out.notes && !out.tab) out.rhythmOnly = true;
+  if (!out.notes && !out.tab && !out.melody && !out.chords) return null;
+  if (!out.notes && !out.tab && !out.melody) out.rhythmOnly = true;
   return out;
 }
 

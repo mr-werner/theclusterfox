@@ -4,6 +4,8 @@
 import { makeSong, parseVoice } from "../model/song.js";
 import { parseNote } from "../../../lib/music/theory.js";
 
+export { isNewSong } from "../../../lib/music/newSongs.js";
+
 export const CATEGORIES = [
   { id: "start", name: "Start here", blurb: "Warm-ups that teach where your hands go." },
   { id: "folk", name: "Songs everyone knows", blurb: "Folk tunes, hymns and holiday songs." },
@@ -47,6 +49,125 @@ const C = "[C3 G3]/3";
 const G = "[G2 D3]/3";
 const Em = "[E2 B2]/3";
 const E = "[E2 B2]/3";
+
+// Added 2026-12-15 (the first batch of the regular song drop; see docs/song-drops.md).
+const sn = { C: "C3/1.5 G3", G: "G2/1.5 D3", G7: "G2/1.5 F3", F: "F2/1.5 C3" };
+const silentNightLeft = ["C", "C", "C", "C", "G", "G", "C", "C", "F", "F", "C", "C", "F", "F", "C", "C", "G", "G7", "C", "C", "C", "G7"]
+  .map(c => sn[c])
+  .join(" | ");
+
+const aura = { G: "G2/2 [B2 D3]", A7: "A2/2 [C#3 G3]", D7: "D3/2 [F#3 C4]", B7: "B2/2 [D#3 A3]", Em: "E2/2 [G3 B3]", G7: "G2/2 [B2 F3]", C: "C3/2 [E3 G3]" };
+const auraLeft = ["G", "A7", "D7", "G", "G", "A7", "D7", "G", "G", "B7", "Em", "G7", "C", "A7", "D7"].map(c => aura[c]).join(" | ");
+
+const sailorVerse = "A4/1 A4/.5 A4 A4/1 A4/.5 A4 | A4/1 D4 F4 A4 | G4/1 G4/.5 G4 G4/1 G4/.5 G4 | G4/1 C4 E4 G4 | A4/1 A4/.5 A4 A4/1 A4/.5 A4 | A4/1 B4 C5 D5 | C5 A4 G4 E4 | D4/2 D4 |";
+const sailorChorus = "A4/2 A4 | A4/1 D4 F4 A4 | G4/2 G4 | G4/1 C4 E4 G4 | A4/2 A4 | A4/1 B4 C5 D5 | C5 A4 G4 E4 | D4/2 D4 |";
+const sailorLeft = "[D3 A3]/2 [D3 A3] | [D3 A3] [D3 A3] | [C3 G3] [C3 G3] | [C3 G3] [C3 G3] | [D3 A3] [D3 A3] | [D3 A3] [D3 A3] | [C3 G3] [C3 G3] | [D3 A3] [D3 A3] |";
+
+const kingR = "B3/.5 C#4 D4 E4 F#4 D4 F#4/1 | E#4/.5 C#4 E#4/1 E4/.5 C4 E4/1 | B3/.5 C#4 D4 E4 F#4 D4 F#4 B4 | A4 F#4 D4 F#4 A4/2 |";
+const kingL = "B2/1 F#3 B2 F#3 | C#3 G#3 C3 G3 | B2 F#3 B2 F#3 | D3 A3 D3/2 |";
+
+const sca = { Am: "A2/1 E3 A3", G: "G2/1 D3 G3", C: "C3/1 G3 C4", D: "D3/1 A3 D4", Em: "E2/1 B2 E3" };
+const scarboroughLeft = ["Am", "Am", "G", "Am", "C", "Am", "D", "Em", "Am", "C", "Am", "G", "Am", "G", "G"].map(c => sca[c]).join(" | ");
+
+export const NEW_SONGS = [
+  makeSong({
+    id: "silent-night",
+    title: "Silent Night",
+    composer: "Franz Xaver Gruber",
+    tags: ["folk"],
+    level: 1,
+    bpm: 66,
+    timeSig: [6, 8],
+    added: "2026-12-15",
+    about: "Written for Christmas Eve 1818 in Oberndorf, Austria. The left hand rocks between two notes in every bar.",
+    right:
+      "G4/1.5 A4/.5 G4/1 | E4/3 | G4/1.5 A4/.5 G4/1 | E4/3 | D5/2 D5/1 | B4/3 | C5/2 C5/1 | G4/3 | " +
+      "A4/2 A4/1 | C5/1.5 B4/.5 A4/1 | G4/1.5 A4/.5 G4/1 | E4/3 | A4/2 A4/1 | C5/1.5 B4/.5 A4/1 | G4/1.5 A4/.5 G4/1 | E4/3 | " +
+      "D5/2 D5/1 | F5/1.5 D5/.5 B4/1 | C5/3 | E5/3 | C5/1.5 G4/.5 E4/1 | G4/1.5 F4/.5 D4/1 | C4/3 |",
+    left: `${silentNightLeft} | [C3 G3]/3 |`,
+  }),
+  makeSong({
+    id: "yankee-doodle",
+    title: "Yankee Doodle",
+    composer: "Traditional American",
+    tags: ["start", "folk"],
+    level: 1,
+    bpm: 108,
+    added: "2026-12-15",
+    about: "All quarter notes in the right hand, so it's a good first two-hand song.",
+    right: "C4/1 C4 D4 E4 | C4 E4 D4 G3 | C4 C4 D4 E4 | C4/2 B3 | C4/1 C4 D4 E4 | F4 E4 D4 C4 | B3 G3 A3 B3 | C4/2 C4 |",
+    left: "C3/2 G2 | C3 G2 | C3 G2 | C3 G2 | C3 G2 | F2 C3 | G2 D3 | C3/4 |",
+  }),
+  makeSong({
+    id: "aura-lee",
+    title: "Aura Lee",
+    composer: "George R. Poulton",
+    tags: ["folk"],
+    level: 2,
+    bpm: 76,
+    key: 1,
+    added: "2026-12-15",
+    about: "An American Civil War-era song (1861) whose tune is still everywhere.",
+    right:
+      "D4/1 G4 F#4 G4 | A4 E4 A4/2 | G4/1 F#4 E4 F#4 | G4/4 | D4/1 G4 F#4 G4 | A4 E4 A4/2 | G4/1 F#4 E4 F#4 | G4/4 | " +
+      "B4/1 B4 B4/2 | B4/1 B4 B4/2 | B4/1 A4 G4 A4 | B4/4 | B4/1 B4 C5 B4 | A4 E4 A4/2 | G4/1 F#4 B4 A4 | G4/4 |",
+    left: `${auraLeft} | [G2 D3 G3]/4 |`,
+  }),
+  makeSong({
+    id: "drunken-sailor",
+    title: "Drunken Sailor",
+    composer: "Traditional sea shanty",
+    tags: ["folk"],
+    level: 2,
+    bpm: 116,
+    key: -1,
+    added: "2026-12-15",
+    about: "In D minor. The left hand only moves between two chords.",
+    right: `${sailorVerse} ${sailorChorus}`,
+    left: `${sailorLeft} ${sailorLeft}`,
+  }),
+  makeSong({
+    id: "scarborough-fair",
+    title: "Scarborough Fair",
+    composer: "Traditional English ballad",
+    tags: ["folk"],
+    level: 2,
+    bpm: 88,
+    timeSig: [3, 4],
+    added: "2026-12-15",
+    about: "A medieval ballad. The left hand plays each chord as three rising notes.",
+    right:
+      "A4/2 A4/1 | E5/2 E5/1 | B4/1.5 C5/.5 B4/1 | A4/3 | r/1 E5 G5 | A5/2 G5/1 | E5/1 F#5 D5 | E5/3 | " +
+      "A5/2 A5/1 | G5/2 E5/1 | E5/1 D5 C5 | B4/3 | A4/2 E5/1 | D5/2 C5/1 | B4/1 A4 G4 | A4/3 |",
+    left: `${scarboroughLeft} | [A2 E3 A3]/3 |`,
+  }),
+  makeSong({
+    id: "mountain-king",
+    title: "In the Hall of the Mountain King",
+    composer: "Edvard Grieg",
+    tags: ["classical"],
+    level: 2,
+    bpm: 112,
+    key: 2,
+    added: "2026-12-15",
+    about: "From Peer Gynt (1875). The same creeping tune twice; in the concert hall it keeps getting faster.",
+    right: `${kingR} ${kingR}`,
+    left: `${kingL} ${kingL}`,
+  }),
+  makeSong({
+    id: "eine-kleine",
+    title: "Eine kleine Nachtmusik",
+    composer: "Wolfgang Amadeus Mozart",
+    tags: ["classical"],
+    level: 2,
+    bpm: 104,
+    key: 1,
+    added: "2026-12-15",
+    about: "The opening of the Serenade in G (1787), ending on a G chord.",
+    right: "G4/1 r/.5 D4 G4/1 r/.5 D4 | G4/.5 D4 G4 B4 D5/2 | C5/1 r/.5 A4 C5/1 r/.5 A4 | C5/.5 A4 F#4 A4 D4/2 | G4/1 r/.5 D4 G4/1 r/.5 D4 | G4/.5 D4 G4 B4 D5/2 | C5/1 r/.5 A4 C5/1 r/.5 A4 | C5/.5 A4 F#4 A4 [B3 D4 G4]/2 |",
+    left: "[G2 G3]/2 r | G2 [B2 D3] | [D3 F#3] r | D2 [C3 F#3] | [G2 G3] r | G2 [B2 D3] | [D3 F#3] r | D2 G2 |",
+  }),
+];
 
 export const SONGS = [
   makeSong({
@@ -226,5 +347,7 @@ export const SONGS = [
     notes: preludeInC(),
   }),
 ];
+
+SONGS.push(...NEW_SONGS);
 
 export const songById = new Map(SONGS.map(s => [s.id, s]));

@@ -36,9 +36,12 @@ export const barBeats = sig => {
 export function parseMelody(text, pickup = 0) {
   const out = [];
   let beat = -pickup;
+  let last = 1;
   for (const tok of (text ?? "").split(/[\s|]+/).filter(Boolean)) {
+    // A note without "/beats" keeps the length of the one before ("E4/0.5 D4 C4").
     const [name, len] = tok.split("/");
-    const beats = Number(len);
+    const beats = len === undefined ? last : Number(len);
+    last = beats;
     if (!(beats > 0)) throw new Error(`Bad note "${tok}"`);
     if (name !== "r") {
       const midi = noteToMidi(name);

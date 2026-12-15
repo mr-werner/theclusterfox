@@ -958,3 +958,101 @@
 .ks-bar-cell.is-start em {
   left: 9px;
 }
+
+/* --- new songs and writing your own ------------------------------------ */
+.ks-card-tag {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(127, 209, 139, 0.14);
+  color: var(--ks-good);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ks-card-tag--mine {
+  background: rgba(79, 183, 214, 0.14);
+  color: var(--ks-left);
+}
+.ks-card-edit {
+  right: 40px;
+}
+.ks-card-edit:hover {
+  background: rgba(242, 181, 68, 0.14);
+  color: var(--ks-right);
+}
+.ks-write {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  max-width: 920px;
+  padding-top: 12px;
+}
+.ks-write-top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.ks-write-top h1 {
+  margin: 2px 0 0;
+  font-size: clamp(1.6rem, 4vw, 2.3rem);
+}
+.ks-write .ks-section-blurb {
+  margin: 0;
+}
+.ks-write-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--ks-line);
+  border-radius: 14px;
+  background: var(--ks-surface);
+}
+.ks-write-card .ks-warn {
+  margin: 0;
+}
+.ks-write-fields {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+.ks-write-fields .ks-field-col:first-child,
+.ks-write-fields .ks-field-col:nth-child(2) {
+  grid-column: span 2;
+}
+.ks-write-fields input,
+.ks-write-fields select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.ks-write-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.ks-write-row .ks-chip:disabled {
+  opacity: 0.5;
+}
+.ks-write-hand textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--ks-line-strong);
+  border-radius: 10px;
+  background: var(--ks-bg);
+  color: var(--ks-ivory);
+  font: 0.86rem "JetBrains Mono", monospace;
+  resize: vertical;
+}
+.ks-write-hand.is-on textarea {
+  border-color: rgba(242, 181, 68, 0.6);
+}
+.ks-write .np {
+  --np-on: var(--ks-right);
+}
+@media (max-width: 560px) {
+  .ks-write-fields .ks-field-col:first-child,
+  .ks-write-fields .ks-field-col:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+}

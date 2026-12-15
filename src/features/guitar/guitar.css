@@ -169,6 +169,32 @@
 .frx-sources a { color: var(--frx-accent); font-weight: 700; }
 .frx-sources span { display: block; color: var(--frx-muted); font-size: 0.85rem; }
 
+/* Write a song */
+.frx-write { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-width: 900px; }
+.frx-write .frx-importcard { min-width: 0; }
+.frx-write-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.frx-write-fields { display: grid; grid-template-columns: 2fr 2fr 1fr 1fr 1.2fr; gap: 8px; }
+.frx-write-fields label, .frx-write-pickup { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--frx-muted); min-width: 0; }
+.frx-write-fields input, .frx-write-fields select { width: 100%; min-width: 0; box-sizing: border-box; }
+.frx-write-pad { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }
+.frx-write-pickup { flex-direction: row; align-items: center; margin-left: auto; }
+.frx-write-pickup input { width: 64px; }
+.frx-chipbtn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--frx-line); background: var(--frx-panel2); cursor: pointer; font: 700 0.82rem "JetBrains Mono", monospace; }
+.frx-chipbtn.is-on { background: var(--frx-accent); color: #1a1210 !important; border-color: transparent; }
+.frx-chipbtn.is-bar { color: var(--frx-accent); }
+.frx-write .np { --np-on: var(--frx-accent); }
+.frx-write-save .frx-row { flex-wrap: wrap; }
+.frx-btn-quiet { background: var(--frx-panel2); color: var(--frx-text) !important; border: 1px solid var(--frx-line); }
+.frx-write-cta { margin: 0 0 12px; }
+.frx-card-tags { display: inline-flex; gap: 6px; align-items: center; }
+.frx-new { font: 700 0.7rem "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 7px; border-radius: 999px; background: rgba(87, 227, 137, 0.14); color: var(--frx-good); }
+.frx-mine-tag { background: rgba(232, 164, 90, 0.14); color: var(--frx-accent); }
+@media (max-width: 640px) {
+  .frx-write-fields { grid-template-columns: 1fr 1fr; }
+  .frx-write-fields label:first-child { grid-column: 1 / -1; }
+  .frx-write-pickup { margin-left: 0; }
+}
+
 @media (max-width: 860px) {
   .frx-stage { grid-template-columns: 1fr; }
   .frx-hw-wrap { height: 46vh; min-height: 260px; }

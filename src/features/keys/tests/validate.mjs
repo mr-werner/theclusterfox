@@ -1,6 +1,7 @@
 // KeysFox: songs add up, arrangements thin out, the engine judges fairly.
 import assert from 'node:assert/strict';
-import { SONGS, songById, CATEGORIES } from '../data/songs.js';
+import { SONGS, songById, CATEGORIES, NEW_SONGS, isNewSong } from '../data/songs.js';
+import { buildWritten, draftOf, blankDraft } from '../model/compose.js';
 import { arrange, barCount, barAt, fromImport, keyRange, songBeats, LEVELS } from '../model/song.js';
 import { Engine, starsFor } from '../model/engine.js';
 import { layoutStaff } from '../model/notation.js';
@@ -167,6 +168,33 @@ assert.equal(normalizeData({}).settings.tuning, 0);
   for (const junk of [{}, 'x', 42, [], { history: 'x' }]) normalizeData(junk);
   const targets = launchTargets();
   assert(targets.length >= SONGS.length);
+}
+
+// New songs carry the day they were added and show as new for a month.
+assert(NEW_SONGS.length >= 1);
+for (const s of SONGS) if (s.added) assert(/^\d{4}-\d{2}-\d{2}$/.test(s.added), `${s.id} added day`);
+assert(isNewSong({ added: '2026-12-15' }, new Date('2026-12-20T12:00:00')));
+assert(!isNewSong({ added: '2026-12-15' }, new Date('2027-02-01T12:00:00')));
+
+// Writing your own song.
+{
+  const draft = { ...blankDraft(), title: 'Mine', right: 'E4/1 D4 C4 D4 | E4 E4 E4/2 |', left: '[C3 G3]/4 | [C3 G3] |' };
+  const { song, problems, bars } = buildWritten(draft, { now: 1 });
+  assert.deepEqual(problems, []);
+  assert.equal(song.source, 'written');
+  assert.equal(song.notes.length, 7 + 4);
+  assert.deepEqual(bars, { R: 2, L: 2 });
+  assert.deepEqual(draftOf(song).right, draft.right);
+  for (const l of LEVELS) assert(arrange(song, l.id).notes.length > 0);
+  // Saved and loaded again (JSON), then edited: keeps its id.
+  const again = buildWritten({ ...draftOf(JSON.parse(JSON.stringify(song))), title: 'Mine 2' });
+  assert.equal(again.song.id, song.id);
+  assert.equal(again.song.title, 'Mine 2');
+  // A bar that doesn't add up, a bad note and an empty song are caught.
+  assert(buildWritten({ ...draft, right: 'C4/1 D4 E4 | C4/4 |' }).problems.length);
+  assert(buildWritten({ ...draft, right: 'Q4/1' }).problems.length);
+  assert(buildWritten(blankDraft()).problems.length);
+  assert.equal(buildWritten({ ...draft, timeSig: [3, 4], right: 'C4/1 D4 E4 | F4/3 |', left: '' }).song.timeSig[0], 3);
 }
 
 console.log('keysfox ok');

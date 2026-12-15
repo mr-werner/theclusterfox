@@ -1,4 +1,5 @@
 import Parachute from "../components/icons/Parachute.js";
+import Basketball from "../components/icons/Basketball.js";
 import Stretch from "../components/icons/Stretch.js";
 import { Activity, Ambulance, Baby, BookOpen, CalendarRange, CarFront, ChefHat, ChevronsUp, CloudSun, CupSoda, Cog, DraftingCompass, Droplets, Dumbbell, Fish, Flame, Flashlight, Languages, Flower2, GraduationCap, Guitar, Luggage, Medal, MonitorPlay, Mountain, MountainSnow, PersonStanding, Piano, Plane, ShoppingBasket, Sigma, Sprout, Trophy, Wind, Wrench, Zap } from "lucide-react";
 
@@ -93,6 +94,16 @@ export const apps = [
     path: "/cup",
     icon: CupSoda,
     accent: "cupfox",
+  },
+  {
+    id: "hoopfox",
+    category: "fun",
+    name: "Hoop",
+    subtitle: "HoopFox",
+    description: "Arcade basketball • 60-second shootout • Challenge friends",
+    path: "/hoop",
+    icon: Basketball,
+    accent: "hoopfox",
   },
   {
     id: "cribfox",

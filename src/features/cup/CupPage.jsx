@@ -113,7 +113,7 @@ function Start({ cup }) {
 
       <section className="cf-card">
         <h2>Practice alone</h2>
-        <p className="cf-muted">No opponent, just you and a rack. Pick how many drinks you've had: each one makes your hand shakier.</p>
+        <p className="cf-muted">No opponent, just you and a rack. Each drink makes your hand shakier. Start sober, or set where you're at, and tap Have a drink as you go.</p>
         <DrinksPicker value={drinks} onChange={setDrinks} />
         <button type="button" className="cf-btn cf-btn--ghost" onClick={() => navigate(`/cup?practice=1&drinks=${drinks}&wind=${wind}`)}>
           <Beer size={18} /> Start practice

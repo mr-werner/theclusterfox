@@ -1,0 +1,512 @@
+import { useEffect, useLayoutEffect, useRef } from "react";
+import * as THREE from "three";
+
+import { BALL, CUP, RELEASE, TABLE, cupZ, simulate } from "../model/physics.js";
+import { bounceSound, plopSound, rimSound, whooshSound } from "./sound.js";
+
+// The table in 3D, drawn with three.js from simple shapes (no model files to
+// download). The camera stands behind whoever is throwing. On your turn you
+// drag the ball up and let go to throw: how far you swipe is how hard you
+// throw, the swipe's direction is your aim, and bending the swipe curves the
+// ball. Tap a cup first to call it.
+//
+// Props:
+//   game       the game as this phone sees it
+//   canThrow   whether a swipe throws now
+//   called     the called cup id (or null); onCall(id) to change it
+//   onThrow(swipe) → Promise of the game after the throw (or null)
+//   onReplayDone() when the newest throw has finished animating
+
+const WOBBLE = { aim: 0.14, power: 0.06 };
+
+// Physics coordinates are from the thrower's end. Seat 1 throws from the
+// other end of the same table, so its view is turned around.
+const toWorld = (seat, x, y, z) => (seat === 0 ? new THREE.Vector3(x, y, z) : new THREE.Vector3(-x, y, TABLE.length - z));
+
+function cupGeometry() {
+  // Outside profile of a tapered party cup with a rolled lip.
+  const pts = [];
+  const r0 = CUP.base;
+  const r1 = CUP.rim;
+  pts.push(new THREE.Vector2(0, 0));
+  pts.push(new THREE.Vector2(r0, 0));
+  for (let i = 0; i <= 12; i++) {
+    const t = i / 12;
+    pts.push(new THREE.Vector2(r0 + (r1 - r0) * t, CUP.height * t));
+  }
+  pts.push(new THREE.Vector2(r1 + 0.003, CUP.height - 0.002));
+  pts.push(new THREE.Vector2(r1 + 0.002, CUP.height + 0.003));
+  pts.push(new THREE.Vector2(r1 - 0.002, CUP.height + 0.002));
+  pts.push(new THREE.Vector2(r1 - 0.004, CUP.height - 0.004));
+  return new THREE.LatheGeometry(pts, 36);
+}
+
+function makeCup(materials, geometries) {
+  const group = new THREE.Group();
+  // Each cup gets its own copy of the material so a called cup can glow.
+  const body = new THREE.Mesh(geometries.cup, materials.cup.clone());
+  body.castShadow = true;
+  // The cream inside wall: the same shape a touch smaller, seen from inside.
+  const inside = new THREE.Mesh(geometries.cup, materials.inside);
+  inside.scale.set(0.95, 0.995, 0.95);
+  const drink = new THREE.Mesh(geometries.drink, materials.drink);
+  drink.position.y = CUP.height * 0.62;
+  drink.rotation.x = -Math.PI / 2;
+  const band = new THREE.Mesh(geometries.band, materials.band);
+  band.position.y = CUP.height * 0.55;
+  const ring = new THREE.Mesh(geometries.ring, materials.ring);
+  ring.position.y = CUP.height + 0.006;
+  ring.rotation.x = -Math.PI / 2;
+  ring.visible = false;
+  group.add(body, inside, drink, band, ring);
+  group.userData.ring = ring;
+  group.userData.body = body;
+  return group;
+}
+
+function makeScene(canvas) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#1a0f0c");
+  scene.fog = new THREE.Fog("#1a0f0c", 4, 9);
+
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.02, 30);
+
+  scene.add(new THREE.HemisphereLight("#ffd9b0", "#2a1410", 0.9));
+  const lamp = new THREE.SpotLight("#ffcf99", 38, 6, Math.PI / 4.2, 0.55, 1.4);
+  lamp.position.set(0.2, 2.2, TABLE.length / 2);
+  lamp.target.position.set(0, 0, TABLE.length / 2);
+  lamp.castShadow = true;
+  lamp.shadow.mapSize.set(1024, 1024);
+  lamp.shadow.bias = -0.0004;
+  scene.add(lamp, lamp.target);
+  const rim = new THREE.DirectionalLight("#ff9a5a", 0.5);
+  rim.position.set(-2, 1.5, -1);
+  scene.add(rim);
+
+  // Floor and a hint of a room.
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshStandardMaterial({ color: "#2a1712", roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, -0.76, TABLE.length / 2);
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // The table: a dark wood top with a copper edge and a fox-orange stripe.
+  const tableGroup = new THREE.Group();
+  const top = new THREE.Mesh(
+    new THREE.BoxGeometry(TABLE.width, 0.03, TABLE.length),
+    new THREE.MeshStandardMaterial({ color: "#3b2016", roughness: 0.55, metalness: 0.05 }),
+  );
+  top.position.set(0, -0.015, TABLE.length / 2);
+  top.receiveShadow = true;
+  tableGroup.add(top);
+  const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.05, TABLE.length), new THREE.MeshStandardMaterial({ color: "#ff7a2e", roughness: 0.6 }));
+  stripe.rotation.x = -Math.PI / 2;
+  stripe.position.set(0, 0.0005, TABLE.length / 2);
+  stripe.receiveShadow = true;
+  tableGroup.add(stripe);
+  const mid = new THREE.Mesh(new THREE.PlaneGeometry(TABLE.width, 0.02), new THREE.MeshStandardMaterial({ color: "#f3e2c7", roughness: 0.6 }));
+  mid.rotation.x = -Math.PI / 2;
+  mid.position.set(0, 0.0006, TABLE.length / 2);
+  tableGroup.add(mid);
+  // A paw print in the middle of the table, drawn from circles.
+  const pawMat = new THREE.MeshStandardMaterial({ color: "#f3e2c7", roughness: 0.7, transparent: true, opacity: 0.18 });
+  const pad = new THREE.Mesh(new THREE.CircleGeometry(0.06, 32), pawMat);
+  pad.rotation.x = -Math.PI / 2;
+  pad.scale.set(1.2, 1, 1);
+  pad.position.set(0.16, 0.0007, TABLE.length / 2 - 0.02);
+  tableGroup.add(pad);
+  for (const [dx, dz] of [[-0.07, 0.07], [-0.025, 0.1], [0.025, 0.1], [0.07, 0.07]]) {
+    const toe = new THREE.Mesh(new THREE.CircleGeometry(0.022, 24), pawMat);
+    toe.rotation.x = -Math.PI / 2;
+    toe.position.set(0.16 + dx, 0.0007, TABLE.length / 2 - 0.02 + dz);
+    tableGroup.add(toe);
+  }
+  const edgeMat = new THREE.MeshStandardMaterial({ color: "#b8693a", roughness: 0.35, metalness: 0.6 });
+  for (const side of [-1, 1]) {
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.04, TABLE.length + 0.04), edgeMat);
+    edge.position.set(side * (TABLE.width / 2 + 0.01), -0.02, TABLE.length / 2);
+    tableGroup.add(edge);
+    const end = new THREE.Mesh(new THREE.BoxGeometry(TABLE.width + 0.04, 0.04, 0.02), edgeMat);
+    end.position.set(0, -0.02, side < 0 ? -0.01 : TABLE.length + 0.01);
+    tableGroup.add(end);
+  }
+  const legMat = new THREE.MeshStandardMaterial({ color: "#20110c", roughness: 0.8 });
+  for (const lx of [-1, 1])
+    for (const lz of [0.1, TABLE.length - 0.1]) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.74, 0.05), legMat);
+      leg.position.set(lx * (TABLE.width / 2 - 0.05), -0.4, lz);
+      tableGroup.add(leg);
+    }
+  scene.add(tableGroup);
+
+  // Warm string lights far behind, for depth.
+  const bulbMat = new THREE.MeshBasicMaterial({ color: "#ffb36b" });
+  const bulbGeo = new THREE.SphereGeometry(0.03, 10, 8);
+  for (let i = 0; i < 26; i++) {
+    for (const end of [-1, 1]) {
+      const b = new THREE.Mesh(bulbGeo, bulbMat);
+      const t = i / 25;
+      b.position.set(-2.6 + 5.2 * t, 1.5 - Math.sin(t * Math.PI) * 0.35, end < 0 ? -2.6 : TABLE.length + 2.6);
+      scene.add(b);
+    }
+  }
+
+  const materials = {
+    cup: new THREE.MeshStandardMaterial({ color: "#ff6a1f", roughness: 0.42, metalness: 0.0 }),
+    inside: new THREE.MeshStandardMaterial({ color: "#fff1dc", roughness: 0.6, side: THREE.BackSide }),
+    drink: new THREE.MeshStandardMaterial({ color: "#e0a030", roughness: 0.15, transparent: true, opacity: 0.92 }),
+    band: new THREE.MeshStandardMaterial({ color: "#fff1dc", roughness: 0.5 }),
+    ring: new THREE.MeshBasicMaterial({ color: "#7cf0ff", transparent: true, opacity: 0.9, side: THREE.DoubleSide }),
+    ball: new THREE.MeshStandardMaterial({ color: "#fbf8f2", roughness: 0.35 }),
+  };
+  const geometries = {
+    cup: cupGeometry(),
+    drink: new THREE.CircleGeometry(CUP.rim - 0.012, 32),
+    band: new THREE.CylinderGeometry(CUP.base + (CUP.rim - CUP.base) * 0.565, CUP.base + (CUP.rim - CUP.base) * 0.535, 0.008, 36, 1, true),
+    ring: new THREE.RingGeometry(CUP.rim + 0.006, CUP.rim + 0.024, 40),
+  };
+
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(BALL.r, 24, 18), materials.ball);
+  ball.castShadow = true;
+  scene.add(ball);
+
+  const splash = new THREE.Mesh(
+    new THREE.RingGeometry(0.01, 0.02, 32),
+    new THREE.MeshBasicMaterial({ color: "#ffe2a8", transparent: true, opacity: 0, side: THREE.DoubleSide }),
+  );
+  splash.rotation.x = -Math.PI / 2;
+  scene.add(splash);
+
+  return { renderer, scene, camera, materials, geometries, ball, splash };
+}
+
+export default function Table({ game, canThrow, called, onCall, onThrow, onReplayDone }) {
+  const canvasRef = useRef(null);
+  const wrapRef = useRef(null);
+  const live = useRef({});
+  // Everything the animation loop reads lives in this ref so the scene is
+  // built only once.
+  useLayoutEffect(() => {
+    Object.assign(live.current, { game, canThrow, called, onCall, onThrow, onReplayDone });
+  });
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const wrap = wrapRef.current;
+    const three = makeScene(canvas);
+    const { renderer, scene, camera, materials, geometries, ball, splash } = three;
+    const L = live.current;
+    const cupMeshes = new Map(); // key "seat:id" → group
+    let flight = null; // { seat, path, start, events, cup, n, fromServer }
+    let shownN = L.game?.last?.n ?? 0; // newest throw already shown
+    let drag = null;
+    let raf = 0;
+    let disposed = false;
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    function resize() {
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.fov = w / h < 0.8 ? 40 : w / h < 1.3 ? 38 : 32;
+      camera.updateProjectionMatrix();
+    }
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(wrap);
+
+    // The seat whose eyes the camera uses: the thrower of a flight in the
+    // air, else yours, else whoever's turn it is.
+    function viewSeat() {
+      const g = L.game;
+      if (flight) return flight.seat;
+      if (!g) return 0;
+      if (g.me >= 0) return g.me;
+      return g.turn?.seat ?? 0;
+    }
+
+    // Which cups to draw: while a throw flies, its target rack as it was.
+    function syncCups() {
+      const g = L.game;
+      const want = new Map();
+      if (g) {
+        for (const seat of [0, 1]) {
+          const shooter = 1 - seat;
+          let cups = g.racks[seat];
+          if (flight && flight.seat === shooter) cups = flight.cups;
+          for (const c of cups) want.set(`${seat}:${c.id}`, { shooter, c });
+        }
+      }
+      for (const [key, mesh] of cupMeshes) {
+        if (!want.has(key) && !mesh.userData.sinking) {
+          scene.remove(mesh);
+          cupMeshes.delete(key);
+        }
+      }
+      for (const [key, { shooter, c }] of want) {
+        let mesh = cupMeshes.get(key);
+        if (!mesh) {
+          mesh = makeCup(materials, geometries);
+          mesh.userData.key = key;
+          scene.add(mesh);
+          cupMeshes.set(key, mesh);
+        }
+        mesh.userData.cup = c;
+        mesh.userData.shooter = shooter;
+        if (!mesh.userData.sinking) mesh.position.copy(toWorld(shooter, c.x, 0, cupZ(c.d)));
+        const isCalled = flight ? flight.called === c.id && flight.seat === shooter : L.canThrow && L.called === c.id && g.turn?.seat === shooter;
+        mesh.userData.ring.visible = Boolean(isCalled);
+        if (isCalled) mesh.userData.ring.scale.setScalar(1 + 0.08 * Math.sin(performance.now() / 160));
+        mesh.userData.body.material.emissive.set(isCalled ? "#1fb8d0" : "#000000");
+        mesh.userData.body.material.emissiveIntensity = isCalled ? 0.55 + 0.25 * Math.sin(performance.now() / 160) : 0;
+      }
+    }
+
+    function wobble(t) {
+      const g = L.game;
+      const p = g && g.me >= 0 ? g.pressure[g.me] : 0;
+      return {
+        aim: WOBBLE.aim * p * (Math.sin(t * 1.7) * 0.6 + Math.sin(t * 3.1 + 1) * 0.4),
+        power: WOBBLE.power * p * (Math.sin(t * 2.3 + 2) * 0.6 + Math.sin(t * 4.1) * 0.4),
+      };
+    }
+
+    function startFlight(last, fromServer) {
+      const result = simulate({ swipe: last.swipe, wind: last.wind, shake: last.shake ?? { power: 0, aim: 0 }, cups: last.cups });
+      flight = {
+        seat: last.seat,
+        path: result.path,
+        events: result.events,
+        cup: result.cup,
+        cups: last.cups,
+        called: last.called,
+        n: last.n,
+        start: performance.now() / 1000 - (last.skip ?? 0),
+        fired: new Set(),
+        fromServer,
+      };
+      if (fromServer) shownN = Math.max(shownN, last.n);
+      whooshSound();
+    }
+
+    // Pick up a throw from the server that hasn't been shown yet.
+    function checkServer() {
+      const last = L.game?.last;
+      if (!last || last.n <= shownN) return;
+      if (flight && !flight.fromServer && flight.n === last.n) {
+        // Our own throw: switch from the guess to the real flight mid-air.
+        const elapsed = performance.now() / 1000 - flight.start;
+        startFlight({ ...last, skip: elapsed }, true);
+        return;
+      }
+      if (flight) return;
+      startFlight(last, true);
+    }
+
+    function placeCamera(now) {
+      const seat = viewSeat();
+      const tall = camera.aspect < 0.8;
+      // Leaning over your own cups, looking down the table at the far rack.
+      const eye = toWorld(seat, 0, tall ? 0.76 : 0.72, tall ? -0.2 : -0.2);
+      const look = toWorld(seat, 0, 0, tall ? 1.85 : 2.0);
+      L.cam ??= { eye: eye.clone(), look: look.clone() };
+      const k = 1 - Math.exp(-(now - (L.camT ?? now)) * 4);
+      L.camT = now;
+      L.cam.eye.lerp(eye, k || 1);
+      L.cam.look.lerp(look, k || 1);
+      camera.position.copy(L.cam.eye);
+      camera.lookAt(L.cam.look);
+    }
+
+    function frame() {
+      if (disposed) return;
+      raf = requestAnimationFrame(frame);
+      const now = performance.now() / 1000;
+      checkServer();
+      syncCups();
+      placeCamera(now);
+
+      if (flight) {
+        const t = now - flight.start;
+        const path = flight.path;
+        let i = 1;
+        while (i < path.length && path[i][3] < t) i++;
+        const a = path[Math.min(i - 1, path.length - 1)];
+        const b = path[Math.min(i, path.length - 1)];
+        const span = b[3] - a[3] || 1;
+        const f = Math.min(1, Math.max(0, (t - a[3]) / span));
+        ball.visible = true;
+        ball.position.copy(toWorld(flight.seat, a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f));
+        for (const [k, e] of flight.events.entries()) {
+          if (e.t <= t && !flight.fired.has(k)) {
+            flight.fired.add(k);
+            if (e.type === "rim" || e.type === "wall") rimSound();
+            if (e.type === "table") bounceSound();
+            if (e.type === "in" && flight.fromServer) {
+              plopSound();
+              const c = flight.cups.find((cc) => cc.id === e.cup);
+              const mesh = cupMeshes.get(`${1 - flight.seat}:${e.cup}`);
+              if (c) {
+                splash.position.copy(toWorld(flight.seat, c.x, CUP.height + 0.01, cupZ(c.d)));
+                splash.userData.t0 = now;
+              }
+              if (mesh) mesh.userData.sinking = now + 0.5;
+            }
+          }
+        }
+        const end = path[path.length - 1][3];
+        if (t > end + 0.65) {
+          if (flight.fromServer) {
+            const n = flight.n;
+            flight = null;
+            L.onReplayDone?.(n);
+          } else if (t > end + 6) {
+            // The server never answered: give up on the guess.
+            flight = null;
+          }
+        }
+      } else if (L.canThrow && L.game) {
+        // The ball sits in your hand, a little shaky under pressure.
+        const seat = L.game.me;
+        const w = wobble(now);
+        let x = RELEASE.x + w.aim * 0.06;
+        let y = RELEASE.y + w.power * 0.12;
+        if (drag) {
+          x += drag.ballX;
+          y += drag.ballY;
+        }
+        ball.visible = true;
+        ball.position.copy(toWorld(seat, x, y, RELEASE.z));
+      } else {
+        ball.visible = false;
+      }
+
+      // Made cups sink into the table and vanish.
+      for (const [key, mesh] of cupMeshes) {
+        if (mesh.userData.sinking) {
+          const left = mesh.userData.sinking - now;
+          if (left < 0) {
+            mesh.position.y -= 0.004;
+            mesh.scale.setScalar(Math.max(0.01, mesh.scale.x * 0.9));
+            if (mesh.scale.x < 0.05) {
+              scene.remove(mesh);
+              cupMeshes.delete(key);
+            }
+          }
+        }
+      }
+      if (splash.userData.t0) {
+        const age = now - splash.userData.t0;
+        splash.material.opacity = Math.max(0, 0.9 - age * 1.5);
+        splash.scale.setScalar(1 + age * 5);
+        if (age > 0.7) splash.userData.t0 = 0;
+      }
+
+      renderer.render(scene, camera);
+    }
+    raf = requestAnimationFrame(frame);
+
+    // Swipes and taps.
+    function cupAt(ev) {
+      const g = L.game;
+      if (!g || g.me < 0) return null;
+      const rect = canvas.getBoundingClientRect();
+      pointer.set(((ev.clientX - rect.left) / rect.width) * 2 - 1, -((ev.clientY - rect.top) / rect.height) * 2 + 1);
+      raycaster.setFromCamera(pointer, camera);
+      const targets = [...cupMeshes.values()].filter((m) => m.userData.shooter === g.me && !m.userData.sinking);
+      const hit = raycaster.intersectObjects(targets, true)[0];
+      if (!hit) return null;
+      let o = hit.object;
+      while (o && !o.userData.cup) o = o.parent;
+      return o?.userData.cup?.id ?? null;
+    }
+
+    function down(ev) {
+      if (!L.canThrow || flight) return;
+      canvas.setPointerCapture?.(ev.pointerId);
+      drag = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, pts: [[ev.clientX, ev.clientY, performance.now()]], ballX: 0, ballY: 0 };
+    }
+    function move(ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      drag.pts.push([ev.clientX, ev.clientY, performance.now()]);
+      const h = canvas.clientHeight;
+      drag.ballX = ((ev.clientX - drag.x0) / h) * 0.35;
+      drag.ballY = (-(ev.clientY - drag.y0) / h) * 0.25;
+    }
+    function up(ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      const d = drag;
+      drag = null;
+      const dx = ev.clientX - d.x0;
+      const dy = d.y0 - ev.clientY; // up is positive
+      const h = canvas.clientHeight;
+      if (Math.hypot(dx, dy) < 12) {
+        const id = cupAt(ev);
+        if (id != null) L.onCall?.(L.called === id ? null : id);
+        return;
+      }
+      if (dy < h * 0.06) return; // not a throw: too short or downward
+      // How far up you swiped is the power, the line from start to end is
+      // the aim, and how far the middle of the swipe bowed out is the curve.
+      const power = Math.min(1, Math.max(0, dy / (h * 0.72)));
+      const aim = Math.max(-1, Math.min(1, dx / dy / 0.8));
+      let bow = 0;
+      const len = Math.hypot(dx, dy);
+      for (const [px, py] of d.pts) {
+        const off = ((px - d.x0) * dy - (d.y0 - py) * dx) / len; // + = bowed right
+        if (Math.abs(off) > Math.abs(bow)) bow = off;
+      }
+      const curve = Math.max(-1, Math.min(1, bow / (len * 0.25)));
+      const w = wobble(performance.now() / 1000);
+      const swipe = {
+        power: Math.round(Math.min(1, Math.max(0, power + w.power)) * 1000) / 1000,
+        aim: Math.round(Math.max(-1, Math.min(1, aim + w.aim)) * 1000) / 1000,
+        // A bow to the right means the ball was swung around from the left,
+        // so it bends back left: like a real flick with spin.
+        curve: Math.abs(curve) < 0.15 ? 0 : Math.round(-curve * 1000) / 1000,
+      };
+      const g = L.game;
+      const seat = g.me;
+      const n = g.turn.n;
+      // Show a guess straight away; the server's real flight takes over.
+      startFlight({ seat, swipe, wind: g.turn.wind, shake: null, cups: g.racks[1 - seat], called: L.called, n }, false);
+      Promise.resolve(L.onThrow?.(swipe, n)).then((after) => {
+        if (!after && flight && !flight.fromServer) flight = null;
+      });
+    }
+    canvas.addEventListener("pointerdown", down);
+    canvas.addEventListener("pointermove", move);
+    canvas.addEventListener("pointerup", up);
+    canvas.addEventListener("pointercancel", () => (drag = null));
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      canvas.removeEventListener("pointerdown", down);
+      canvas.removeEventListener("pointermove", move);
+      canvas.removeEventListener("pointerup", up);
+      renderer.dispose();
+      scene.traverse((o) => {
+        o.geometry?.dispose?.();
+        if (o.material) [].concat(o.material).forEach((m) => m.dispose?.());
+      });
+    };
+  }, []);
+
+  return (
+    <div className="cf-table" ref={wrapRef}>
+      <canvas ref={canvasRef} className="cf-canvas" />
+    </div>
+  );
+}

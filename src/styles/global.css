@@ -42,6 +42,7 @@
   --snowfox: #1769d1;
   --keysfox: #f2b544;
   --fishbowl: #5ee0d6;
+  --cupfox: #ff7a2e;
   --cribfox: #ffe08a;
   --flyfox: #4c8dff;
   --climbfox: #e0552a;
@@ -502,6 +503,17 @@ select {
       145deg,
       #3b3f8f,
       #0e1026
+    );
+}
+
+.app-icon--cupfox {
+  color: #fff1dc;
+
+  background:
+    linear-gradient(
+      145deg,
+      #ff7a2e,
+      #3b1a10
     );
 }
 

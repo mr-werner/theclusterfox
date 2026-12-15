@@ -592,6 +592,11 @@ export const freeAppDetails = {
   "Slovakiana": { note: "Free public collections from Slovak museums, galleries and libraries." },
   "Sygic": { limits: ["freeTier"], note: "Offline maps and basic navigation are free; live traffic and premium features are paid." },
   "Slovník JÚĽŠ": { note: "Free public dictionaries from the Ľudovít Štúr Institute of Linguistics." },
+  "BNT": { limits: ["region"], note: "Free public TV; some films and sports only play in Bulgaria." },
+  "Binar": { note: "Free public radio and podcasts, available worldwide." },
+  "National Library of Bulgaria": { note: "Free public digital collections from the National Library." },
+  "Ucha.se": { limits: ["freeTier"], note: "Some lessons are free; full access needs a paid subscription." },
+  "Rechnik na balgarskiya ezik": { note: "Free public dictionary from the Institute for Bulgarian Language." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1024,4 +1029,9 @@ export const freeAppCountries = {
   "Slovakiana": "Slovakia",
   "Sygic": "Slovakia",
   "Slovník JÚĽŠ": "Slovakia",
+  "BNT": "Bulgaria",
+  "Binar": "Bulgaria",
+  "National Library of Bulgaria": "Bulgaria",
+  "Ucha.se": "Bulgaria",
+  "Rechnik na balgarskiya ezik": "Bulgaria",
 };

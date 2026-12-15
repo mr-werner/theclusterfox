@@ -63,6 +63,7 @@ export default function Practice({ drinks, wind }) {
     <main className="cf-stage">
       <Table game={game} canThrow={canThrow} called={called} onCall={setCalled} onThrow={onThrow} onReplayDone={onReplayDone} />
 
+      <div className="cf-hud">
       <div className="cf-hud-top">
         <div className="cf-score is-turn">
           <span className="cf-score-name">Practice</span>
@@ -77,7 +78,7 @@ export default function Practice({ drinks, wind }) {
           </span>
         </div>
         <div className="cf-wind" title="Wind for this throw">
-          <Wind size={14} />
+          <Wind size={14} className="cf-wind-icon" />
           {mph ? (
             <>
               <span className="cf-wind-arrow" style={{ transform: `rotate(${windAngle}deg)` }}>
@@ -96,9 +97,10 @@ export default function Practice({ drinks, wind }) {
 
       <div className="cf-hud-mid">
         <p className="cf-status">
-          {flying ? "Throwing…" : called != null ? "Cup called. Swipe up to throw." : "Swipe up on the ball. Tap a cup first to call it."}
+          {flying ? "Throwing…" : called != null ? "Cup called. Swipe up to throw." : "Swipe up to throw. Tap a cup first to call it."}
         </p>
         {toast ? <p className="cf-last">{toast}</p> : lastLine && !canThrow && <p className="cf-last">{lastLine}</p>}
+      </div>
       </div>
 
       <div className="cf-hud-bottom">

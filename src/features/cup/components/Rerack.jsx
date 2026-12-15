@@ -86,7 +86,7 @@ export default function Rerack({ cups, left, onSave, onCancel }) {
       <div className="cf-sheet-card">
         <h2>Rerack</h2>
         <p className="cf-muted">
-          Drag the cups anywhere on the end of the table, or pick a shape. {left === 1 ? "This is your last rerack." : `You have ${left} reracks.`}
+          Drag the cups anywhere on the end of the table, or pick a shape. {left === Infinity ? "Practice: rerack as often as you like." : left === 1 ? "This is your last rerack." : `You have ${left} reracks.`}
         </p>
         <div className="cf-shapes">
           {options.map((o) => (

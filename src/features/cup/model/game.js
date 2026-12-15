@@ -297,3 +297,90 @@ export function view(state, playerId, now = Date.now()) {
     rackArea: RACK_AREA,
   };
 }
+
+// Practice: you alone against a full rack, no server. Drinks stand in for
+// pressure: each one makes your hand shakier, the same way an opponent's
+// made cups do in a real game (and past 8 drinks it gets worse than any
+// real game). Clear the rack to see how you did; it resets for another go.
+export const MAX_DRINKS = 10;
+export const drinksPressure = (drinks) => r4(Math.max(0, Math.min(MAX_DRINKS, Number(drinks) || 0)) / 8);
+
+export function newPractice({ drinks = 0, wind = "light", seed = 1 } = {}) {
+  const state = {
+    practice: true,
+    me: 0,
+    settings: { wind: WIND_LEVELS[wind] ? wind : "light" },
+    drinks: Math.max(0, Math.min(MAX_DRINKS, Math.round(Number(drinks) || 0))),
+    phase: "play",
+    players: [{ name: "You" }, null],
+    racks: [[], pyramid(4)],
+    made: [0, 0],
+    reracks: [Infinity, 0],
+    ot: 0,
+    throws: 0,
+    racksCleared: 0,
+    stats: { throws: 0, made: 0, called: 0, calledMade: 0 },
+    last: null,
+    history: [],
+    rng: (Number(seed) >>> 0) || 1,
+  };
+  state.pressure = [drinksPressure(state.drinks), 0];
+  startTurn(state, 0);
+  return state;
+}
+
+/** One practice throw. Returns the new state. */
+export function practiceThrow(state0, { swipe, called }) {
+  const state = structuredClone(state0);
+  const target = state.racks[1];
+  const call = target.some((c) => c.id === called) ? called : null;
+  const p = drinksPressure(state.drinks);
+  const shake = {
+    power: r4(gauss(state) * (SHAKE.power.base + (SHAKE.power.full - SHAKE.power.base) * p)),
+    aim: r4(gauss(state) * (SHAKE.aim.base + (SHAKE.aim.full - SHAKE.aim.base) * p)),
+  };
+  const clean = cleanSwipe(swipe);
+  const result = simulate({ swipe: clean, wind: state.turn.wind, shake, cups: target });
+  state.throws += 1;
+  state.stats.throws += 1;
+  if (call != null) state.stats.called += 1;
+  state.last = { n: state.turn.n, seat: 0, swipe: clean, wind: state.turn.wind, shake, pressure: p, called: call, cups: target, cup: result.cup, rim: result.rimTouches > 0 };
+  if (result.cup != null) {
+    state.racks[1] = target.filter((c) => c.id !== result.cup);
+    state.made[0] += 1;
+    state.stats.made += 1;
+    if (call === result.cup) state.stats.calledMade += 1;
+    note(state, call === result.cup ? "Called it and made it!" : `Made one. ${state.racks[1].length} left.`);
+  } else note(state, result.rimTouches ? "Rimmed out." : "Missed.");
+  if (!state.racks[1].length) {
+    state.racksCleared += 1;
+    state.phase = "done";
+    note(state, `Rack cleared in ${state.throws} throws.`);
+  }
+  startTurn(state, 0);
+  return state;
+}
+
+/** Practice: set the cups anywhere (no limit on reracks). */
+export function practiceRerack(state0, spots) {
+  const state = structuredClone(state0);
+  const clean = spots.map((s) => ({ x: r4(Number(s?.x)), d: r4(Number(s?.d)) }));
+  const problem = placementProblem(clean);
+  if (problem) fail(problem);
+  state.racks[1] = clean.map((s, i) => ({ id: i, x: s.x, d: s.d }));
+  return state;
+}
+
+/** Practice: a fresh rack, keeping the drinks, wind and running totals. */
+export function practiceReset(state0, { drinks, wind } = {}) {
+  const state = structuredClone(state0);
+  if (drinks != null) state.drinks = Math.max(0, Math.min(MAX_DRINKS, Math.round(Number(drinks) || 0)));
+  if (wind && WIND_LEVELS[wind]) state.settings.wind = wind;
+  state.pressure = [drinksPressure(state.drinks), 0];
+  state.racks = [[], pyramid(4)];
+  state.made = [0, 0];
+  state.throws = 0;
+  state.phase = "play";
+  startTurn(state, 0);
+  return state;
+}

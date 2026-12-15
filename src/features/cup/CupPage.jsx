@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Check, Copy, MessageCircle, RotateCcw, Share2, Shuffle, Target, Wind } from "lucide-react";
+import { Beer, Check, Copy, MessageCircle, RotateCcw, Share2, Shuffle, Target, Wind } from "lucide-react";
 
 import AppBar from "../../components/AppBar";
 import { NAME_KEY, read, recentGames, useCupGame, write } from "./state/useCupGame";
 import { WIND_LEVELS, OT_CUPS, START_CUPS } from "./model/game";
+import Practice from "./components/Practice";
+import DrinksPicker from "./components/DrinksPicker";
 import { windMph } from "./model/physics";
 import Table from "./components/Table";
 import Rerack from "./components/Rerack";
@@ -15,6 +17,7 @@ import "./identity.css";
 export default function CupPage() {
   const [params] = useSearchParams();
   const code = (params.get("g") || "").toLowerCase();
+  if (params.get("practice")) return <PracticePage drinks={params.get("drinks")} wind={params.get("wind")} />;
   return <CupGame key={code} code={code} />;
 }
 
@@ -63,8 +66,10 @@ const saveName = (name) => {
 function Start({ cup }) {
   const [name, setName] = useState(savedName);
   const [wind, setWind] = useState(() => read("cupfox-wind-v1") || "light");
+  const [drinks, setDrinks] = useState(() => read("cupfox-drinks-v1") ?? 0);
   const navigate = useNavigate();
   const recent = recentGames();
+  useEffect(() => write("cupfox-drinks-v1", drinks), [drinks]);
 
   async function submit(event) {
     event.preventDefault();
@@ -106,6 +111,15 @@ function Start({ cup }) {
         <p className="cf-muted">You'll get a link to text to a friend. The game starts when they open it.</p>
       </form>
 
+      <section className="cf-card">
+        <h2>Practice alone</h2>
+        <p className="cf-muted">No opponent, just you and a rack. Pick how many drinks you've had: each one makes your hand shakier.</p>
+        <DrinksPicker value={drinks} onChange={setDrinks} />
+        <button type="button" className="cf-btn cf-btn--ghost" onClick={() => navigate(`/cup?practice=1&drinks=${drinks}&wind=${wind}`)}>
+          <Beer size={18} /> Start practice
+        </button>
+      </section>
+
       {recent.length > 0 && (
         <section className="cf-card">
           <h2>Your games</h2>
@@ -120,6 +134,15 @@ function Start({ cup }) {
 
       <HowToPlay />
     </main>
+  );
+}
+
+function PracticePage({ drinks, wind }) {
+  return (
+    <div className="cf" onPointerDown={unlockSound}>
+      <AppBar appId="cupfox" />
+      <Practice drinks={Number(drinks) || 0} wind={WIND_LEVELS[wind] ? wind : "light"} />
+    </div>
   );
 }
 

@@ -262,3 +262,40 @@ assert.deepEqual(s.reracks, [2, 2]);
 }
 
 console.log("cup ok");
+
+// Practice: alone, drinks make it harder, clearing the rack ends a round.
+{
+  const { newPractice, practiceThrow, practiceReset, practiceRerack, drinksPressure } = await import("../model/game.js");
+  assert.equal(drinksPressure(0), 0);
+  assert.equal(drinksPressure(8), 1);
+  assert.ok(drinksPressure(10) > 1, "past 8 drinks is worse than any real game");
+  const line = shots.get(5);
+  const rate = (drinks) => {
+    let hits = 0;
+    for (let i = 0; i < 200; i++) {
+      const p = newPractice({ drinks, wind: "off", seed: 500 + i });
+      if (practiceThrow(p, { swipe: line }).last.cup != null) hits++;
+    }
+    return hits / 200;
+  };
+  const sober = rate(0);
+  const drunk = rate(10);
+  assert.ok(sober > drunk + 0.2, `drinks hurt (${sober} vs ${drunk})`);
+  let p = newPractice({ drinks: 0, wind: "off", seed: 3 });
+  let guard = 0;
+  while (p.phase !== "done" && guard++ < 200) {
+    const target = p.racks[1];
+    const shot = aimFor(target, target[0].id);
+    p = practiceThrow(p, { swipe: shot, called: target[0].id });
+  }
+  assert.equal(p.phase, "done");
+  assert.equal(p.stats.made, 10);
+  assert.ok(p.stats.calledMade > 0);
+  p = practiceReset(p, { drinks: 4 });
+  assert.equal(p.racks[1].length, 10);
+  assert.equal(p.drinks, 4);
+  assert.equal(p.stats.made, 10, "running totals carry over");
+  p = practiceRerack(p, p.racks[1].map((c) => ({ x: c.x, d: c.d + 0.02 })));
+  assert.equal(p.racks[1][0].d, 0.02);
+}
+console.log("practice ok");

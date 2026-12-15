@@ -323,3 +323,16 @@ code.cf-link {
 @media (min-width: 900px) {
   .cf-hud-top { left: 50%; right: auto; transform: translateX(-50%); width: min(760px, calc(100% - 20px)); }
 }
+
+/* Drinks picker for practice. */
+.cf-drinks { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
+.cf-drinks .cf-chip { width: 44px; height: 44px; justify-content: center; font-size: 1.4rem; padding: 0; pointer-events: auto; }
+.cf-drinks .cf-chip:disabled { opacity: 0.35; }
+.cf-drinks-count { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; flex: 1; }
+.cf-drinks-mugs { font-size: 1.15rem; letter-spacing: 1px; min-height: 1.5em; word-break: break-all; }
+.cf-drinks--compact { gap: 4px; }
+.cf-drinks--compact .cf-drinks-count { min-width: 0; }
+.cf-drinks--compact .cf-chip { width: 30px; height: 30px; font-size: 1.1rem; }
+.cf-drinks--compact .cf-drinks-mugs { font-size: 0.9rem; }
+.cf-drinks--compact b { font-size: 0.85rem; white-space: nowrap; }
+.cf-score--drinks { pointer-events: auto; }

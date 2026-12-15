@@ -15,7 +15,8 @@ import { makeBody, bindBody } from '../anatomy3d/bodyRig.js';
 
 const pushup = MOVEMENTS.pushup;
 assert.equal(movementFor(exercisesById.get('push-up')), pushup);
-assert.equal(movementFor(exercisesById.get('db-calf-raise')), null, 'later batches wait for their own data');
+// Every exercise in the library has its muscle view now.
+for (const id of exercisesById.keys()) assert(movementFor(exercisesById.get(id)), `${id}: no muscle view yet`);
 
 // Every muscle belongs to a real LiftFox group and matches parts in the 3D model.
 const index = JSON.parse(fs.readFileSync(new URL('../../../../public/anatomy/index.json', import.meta.url)));
@@ -162,6 +163,7 @@ for (const depth of [0, 1]) {
     'hanging-knee-raise': 'abs', 'cable-crunch': 'abs', 'side-plank': 'obliques', 'pallof-press': 'obliques', 'kb-windmill': 'obliques',
     'bird-dog': 'lowerBack', 'back-extension': 'lowerBack', 'nordic-curl': 'hamstrings', 'band-leg-curl': 'hamstrings', 'machine-leg-curl': 'hamstrings',
     'leg-press': 'quads', 'leg-extension': 'quads', 'band-kickback': 'glutes', 'kb-goblet-squat': 'quads', 'calf-raise': 'calves',
+    'db-calf-raise': 'calves', 'machine-calf-raise': 'calves',
   };
   for (const [id, leader] of Object.entries(batch)) {
     const movement = movementFor(exercisesById.get(id));
@@ -219,7 +221,7 @@ for (const depth of [0, 1]) {
       const a2 = p.flat.legs[0].ankle;
       // (The side plank is rolled onto its side after, so its ankle moves.)
       if (key !== 'sidePlank') assert(Math.abs(p.ankles[0].y - a2[1]) < 0.01 && Math.abs(p.ankles[0].z - a2[0]) < 0.01, `${key}: ankle off its spot`);
-      if (!movement.jump && !hanging && !['hamstringWalkout', 'walkingLunge', 'farmerCarry', 'dips', 'towelCurl', 'superman', 'deadBug', 'legRaise', 'bicycleCrunch', 'bandLegCurl', 'machineLegCurl', 'legPress', 'legExtension', 'bandKickback', 'calfRaise'].includes(key)) assert(p.ankles[0].distanceTo(firstAnkle) < 0.01, `${key}: the planted foot slides at ${depth}`);
+      if (!movement.jump && !hanging && !['hamstringWalkout', 'walkingLunge', 'farmerCarry', 'dips', 'towelCurl', 'superman', 'deadBug', 'legRaise', 'bicycleCrunch', 'bandLegCurl', 'machineLegCurl', 'legPress', 'legExtension', 'bandKickback', 'calfRaise', 'dbCalfRaise', 'machineCalfRaise'].includes(key)) assert(p.ankles[0].distanceTo(firstAnkle) < 0.01, `${key}: the planted foot slides at ${depth}`);
       if (lying) assert(p.flat.shoulder[1] < 0.6, `${key}: shoulders should be down`);
       // 2D: every joint above the floor and inside the frame.
       const [vx, vy, vw, vh] = r2.view;
@@ -533,6 +535,22 @@ for (const depth of [0, 1]) {
     const [c0, c1] = [cr.pose(0, {}), cr.pose(1, {})];
     assert(c1.hips[0].y > c0.hips[0].y + 0.08, 'calf raise: the body rises onto the toes');
     assert(c0.ankles[0].y < 0.15 + 0.06, 'calf raise: heels drop below the step at the bottom');
+    // Batch 20, calves: the dumbbells hang at the sides and rise with the
+    // body; the machine's yoke rides on the shoulders, hands on it.
+    for (const pose of ['dbCalfRaise', 'machineCalfRaise']) {
+      const r = makeBody({ pose });
+      const [b0, b1] = [r.pose(0, {}), r.pose(1, {})];
+      assert(b1.hips[0].y > b0.hips[0].y + 0.08, `${pose}: the body rises onto the toes`);
+      assert(b0.ankles[0].y < 0.15 + 0.06, `${pose}: heels drop below the step at the bottom`);
+      for (const p of [b0, b1]) {
+        const top = p.sides[0].shoulder.y;
+        if (pose === 'dbCalfRaise') assert(p.gear[0].positions.every(g => g.y < p.hips[0].y), 'db calf raise: the dumbbells hang by the sides');
+        else {
+          assert(Math.abs(p.gear[0].position.y - top) < 0.12, 'machine calf raise: the yoke sits on the shoulders');
+          assert(p.sides[0].grip.distanceTo(p.gear[0].arms[0].to) < 0.15, 'machine calf raise: the hands hold the yoke');
+        }
+      }
+    }
     const gs = makeBody({ pose: 'kbGobletSquat' });
     const g0 = gs.pose(1, {});
     assert(g0.gear[0].position.y < g0.sides[0].grip.y, 'kb goblet squat: the bell hangs below the hands');
@@ -632,6 +650,8 @@ console.log('lift muscle demos ok');
   // Done exercises have real movement data, and every movement has a known rig.
   for (const [id, key] of Object.entries(BY_EXERCISE)) assert(MOVEMENTS[key] && exercisesById.has(id), `${id}: bad mapping`);
   for (const m of Object.values(MOVEMENTS)) assert(typeof m.rig === 'string', `${m.name}: no rig`);
-  assert.deepEqual(nextBatch(Object.keys(BY_EXERCISE)).index >= 0, true);
+  // Every batch is done: the queue has nothing left.
+  assert.equal(nextBatch(Object.keys(BY_EXERCISE)), null, 'the queue should be empty');
+  assert.equal(nextBatch([]).index, 0);
   console.log(`muscle view queue: ${queued.length} exercises in ${MUSCLE_VIEW_QUEUE.length} days`);
 }

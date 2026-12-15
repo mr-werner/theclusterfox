@@ -474,6 +474,7 @@ const categories = [
       { name: "LRT Mediateka", alt: "Netflix", url: "https://www.lrt.lt/mediateka", mark: "LR", color: "#c8102e", description: "Lithuania's public broadcaster LRT, with free films, series, documentaries and live channels." },
       { name: "RTV 365", alt: "Netflix", url: "https://365.rtvslo.si/", mark: "RT", color: "#0057a8", description: "Slovenia's public broadcaster RTV SLO, with free TV shows, films, live channels and radio." },
       { name: "STVR", alt: "Netflix", url: "https://www.stvr.sk/", mark: "ST", color: "#0b4ea2", description: "Slovakia's public broadcaster, with free TV archives, films, news and live channels." },
+      { name: "BNT", alt: "Netflix", url: "https://bnt.bg/", mark: "BN", color: "#00966e", description: "Bulgarian National Television, with live channels, archive programs and news online." },
     ],
   },
   {
@@ -591,6 +592,7 @@ const categories = [
       { name: "SLBC", alt: "Spotify", url: "https://www.slbc.lk/", mark: "SL", color: "#8d153a", description: "The Sri Lanka Broadcasting Corporation, Asia's oldest radio station, streaming live in Sinhala, Tamil and English." },
       { name: "LRT Radioteka", alt: "Spotify", url: "https://www.lrt.lt/radioteka", mark: "LR", color: "#c8102e", description: "LRT's public radio stations and an archive of programs and podcasts." },
       { name: "STVR Rádio", alt: "Spotify", url: "https://www.stvr.sk/radio", mark: "SR", color: "#0b4ea2", description: "Slovakia's public radio stations, including Rádio Slovensko and Devín, live and on demand." },
+      { name: "Binar", alt: "Spotify", url: "https://binar.bg/", mark: "Bi", color: "#d62612", description: "Bulgarian National Radio's free platform for live radio, podcasts and music." },
     ],
   },
   {
@@ -643,6 +645,7 @@ const categories = [
       { name: "dLib", alt: "Scribd", url: "https://www.dlib.si/", mark: "dL", color: "#7a1f2b", description: "The Digital Library of Slovenia, with free books, newspapers, maps and photos from the National Library." },
       { name: "Biblos", alt: "Kindle Unlimited", url: "https://www.biblos.si/", mark: "Bi", color: "#e85d04", description: "Borrow Slovenian e-books for free with a public library membership." },
       { name: "Slovakiana", alt: "Scribd", url: "https://www.slovakiana.sk/", mark: "Sk", color: "#7b2d26", description: "Slovakia's digital cultural heritage portal, with free books, artworks, photos and recordings." },
+      { name: "National Library of Bulgaria", alt: "Scribd", url: "https://www.nationallibrary.bg/", mark: "NL", color: "#7b2d26", description: "Bulgaria's National Library, with free digitized manuscripts, old books and periodicals." },
     ],
   },
   {
@@ -876,6 +879,7 @@ const categories = [
       { name: "e-Thaksalawa", alt: "paid tutoring", url: "https://www.ethaksalawa.moe.gov.lk/", mark: "eT", color: "#8d153a", description: "Sri Lanka's free national e-learning portal, with lessons for every grade in Sinhala, Tamil and English." },
       { name: "Emokykla", alt: "paid tutoring", url: "https://www.emokykla.lt/", mark: "eM", color: "#006a44", description: "Lithuania's free national portal of school lessons and digital learning resources." },
       { name: "E-učbeniki", alt: "paid textbooks", url: "https://eucbeniki.sio.si/", mark: "eU", color: "#0057a8", description: "Slovenia's free interactive e-textbooks for primary and secondary school subjects." },
+      { name: "Ucha.se", alt: "paid tutoring", url: "https://ucha.se/", mark: "Us", color: "#2e7d32", description: "Bulgaria's largest video lesson library for school subjects, from a Bulgarian company." },
     ],
   },
   {
@@ -927,6 +931,7 @@ const categories = [
       { name: "E. kalba", alt: "paid dictionaries", url: "https://ekalba.lt/", mark: "eK", color: "#fdb913", description: "The Lithuanian language institute's free portal of dictionaries, grammar and spelling tools." },
       { name: "Fran", alt: "paid dictionaries", url: "https://fran.si/", mark: "Fr", color: "#1b5e20", description: "The Slovenian Academy's free portal of Slovene dictionaries and language advice." },
       { name: "Slovník JÚĽŠ", alt: "paid dictionaries", url: "https://slovnik.juls.savba.sk/", mark: "SJ", color: "#0b4ea2", description: "The Slovak Academy's free search across the main Slovak dictionaries and spelling rules." },
+      { name: "Rechnik na balgarskiya ezik", alt: "paid dictionaries", url: "https://ibl.bas.bg/rbe/", mark: "RB", color: "#00966e", description: "The Bulgarian Academy of Sciences' free online dictionary of the Bulgarian language." },
     ],
   },
 ];

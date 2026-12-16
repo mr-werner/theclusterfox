@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 
 import { sql } from "../plan/_db.js";
-import { act, newGame, view, GameError, GAME_CODE, cleanCode, cleanName } from "../../src/features/cup/model/game.js";
+import { act, newGame, tick, view, GameError, GAME_CODE, cleanCode, cleanName } from "../../src/features/cup/model/game.js";
 
 // /api/apps/cup — live CupFox games (db/migrations/025).
 //   GET  ?game=&player=&v=      the game as this player sees it;
@@ -89,10 +89,12 @@ export default async function cup(req, res) {
       const now = Date.now();
       const result = await update(db, code, (state) => {
         const i = state.players.findIndex((p) => p?.id === player);
+        // A throw waiting on the other player moves on once their time is up.
+        const ticked = tick(state, now);
         // Note when each phone was last here, now and then, so the other
         // player can see if someone's gone quiet.
-        if (i < 0 || now - (state.players[i].seen ?? 0) < 15000) return null;
-        const s = structuredClone(state);
+        if (i < 0 || now - (state.players[i].seen ?? 0) < 15000) return ticked;
+        const s = ticked ?? structuredClone(state);
         s.players[i].seen = now;
         return s;
       });

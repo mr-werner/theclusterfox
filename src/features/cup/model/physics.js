@@ -16,6 +16,10 @@ const BACK_INSET = 0.07;
 export const RELEASE = { x: 0, y: 0.5, z: 0.22 };
 const PITCH = (47 * Math.PI) / 180;
 export const POWER = { min: 3.55, max: 4.55 };
+// A bounce shot is thrown down at the table so it skips up into the cups.
+export const BOUNCE = { pitch: (-20 * Math.PI) / 180, min: 2.6, max: 4.2 };
+// How far you can step left or right along your end of the table.
+export const STAND_MAX = 0.22;
 export const AIM_MAX = 0.17; // radians either side
 export const CURVE_MAX = 0.9; // m/s² of sideways "spin" at full curve
 
@@ -65,6 +69,8 @@ export function cleanSwipe(swipe) {
     power: round(clamp(Number(swipe?.power), 0, 1)),
     aim: round(clamp(Number(swipe?.aim), -1, 1)),
     curve: round(clamp(Number(swipe?.curve), -1, 1)),
+    stand: round(clamp(Number(swipe?.stand), -1, 1)),
+    bounce: Boolean(swipe?.bounce),
   };
 }
 
@@ -76,13 +82,15 @@ export function cleanSwipe(swipe) {
  */
 export function simulate({ swipe, wind = { x: 0, z: 0 }, shake = { power: 0, aim: 0 }, cups }) {
   const s = cleanSwipe(swipe);
-  const speed = POWER.min + (POWER.max - POWER.min) * s.power + (shake.power || 0);
+  const range = s.bounce ? BOUNCE : POWER;
+  const pitch = s.bounce ? BOUNCE.pitch : PITCH;
+  const speed = range.min + (range.max - range.min) * s.power + (shake.power || 0);
   const yaw = s.aim * AIM_MAX + (shake.aim || 0);
-  const flat = speed * Math.cos(PITCH);
+  const flat = speed * Math.cos(pitch);
   let vx = flat * Math.sin(yaw);
   let vz = flat * Math.cos(yaw);
-  let vy = speed * Math.sin(PITCH);
-  let x = RELEASE.x;
+  let vy = speed * Math.sin(pitch);
+  let x = RELEASE.x + s.stand * STAND_MAX;
   let y = RELEASE.y;
   let z = RELEASE.z;
   const spin = s.curve * CURVE_MAX;
@@ -185,7 +193,7 @@ export function simulate({ swipe, wind = { x: 0, z: 0 }, shake = { power: 0, aim
         vy = 0;
         resting = true;
       } else {
-        vy = -vy * 0.5;
+        vy = -vy * 0.8;
         tableBounces++;
         events.push({ type: "table", t });
       }

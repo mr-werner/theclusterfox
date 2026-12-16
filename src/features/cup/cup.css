@@ -367,3 +367,27 @@ code.cf-link {
 @media (max-width: 400px) {
   .cf-rack-mini { width: 60px; height: 36px; }
 }
+
+/* Throw setup: where you stand, bounce shot, the guide. */
+.cf-throw-controls { pointer-events: auto; align-items: center; }
+.cf-chip--icon { padding: 6px 8px; }
+.cf-chip:disabled { opacity: 0.4; cursor: default; }
+.cf-chip.is-on { background: var(--fox); color: #2a0f04; border-color: var(--fox); }
+.cf-stand { display: inline-flex; align-items: center; gap: 4px; }
+.cf-stand-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  min-width: 6.5ch;
+  text-align: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(26, 15, 12, 0.72);
+}
+.cf-guide ol { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 8px; }
+.cf-hint { color: #ffd9a8; }
+.cf-block-tip { font-weight: 700; color: #7cf0ff; }
+@media (max-height: 640px) {
+  .cf-throw-controls .cf-chip { padding: 5px 10px; font-size: 0.85rem; }
+}
+.cf-drink-chip { background: var(--fox); color: #2a0f04; border-color: var(--fox); }
+.cf-hud-bottom .cf-row { gap: 6px; }

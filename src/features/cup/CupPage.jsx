@@ -9,6 +9,9 @@ import Practice from "./components/Practice";
 import DrinksPicker from "./components/DrinksPicker";
 import { windMph } from "./model/physics";
 import Table from "./components/Table";
+import { ThrowControls, ThrowGuide } from "./components/ThrowControls";
+import { useThrowSetup } from "./state/useThrowSetup";
+import { missHint } from "./model/hint";
 import Rerack from "./components/Rerack";
 import RackMini from "./components/RackMini";
 import { turnSound, unlockSound, winSound } from "./components/sound";
@@ -159,7 +162,13 @@ function HowToPlay() {
           <b>Take turns:</b> one ball each, back and forth. A made cup comes off the table.
         </li>
         <li>
-          <b>Call it:</b> tap a cup before you throw. Make that exact cup and you get the ball back.
+          <b>Call it:</b> tap a cup before you throw. Make that exact cup and you get the ball back. Land in a different cup and it doesn't count.
+        </li>
+        <li>
+          <b>Bounce shot:</b> turn on Bounce and throw down at the table. If it bounces in, that's 2 cups (your friend picks the second) and the ball back.
+        </li>
+        <li>
+          <b>Block:</b> when a bounce shot comes at you, tap the ball to swat it. Any of your cups you hit come off. Blocking a shot that didn't bounce is a foul: you pull a cup.
         </li>
         <li>
           <b>Rerack:</b> twice a game, on your turn, move the cups you're shooting at anywhere you like.
@@ -291,6 +300,7 @@ function Play({ cup, game }) {
   const [rerack, setRerack] = useState(false);
   const [replaying, setReplaying] = useState(false);
   const [shownN, setShownN] = useState(game.last?.n ?? 0);
+  const setup = useThrowSetup();
   const me = game.me;
   const watching = me < 0;
   const you = watching ? 0 : me;
@@ -299,7 +309,10 @@ function Play({ cup, game }) {
   const myTurn = !watching && game.turn?.seat === me && (game.phase === "play" || game.phase === "rebuttal");
   // Hold the next move until the newest throw has finished flying.
   const pendingReplay = (game.last?.n ?? 0) > shownN;
-  const canThrow = myTurn && !pendingReplay && !replaying && !rerack;
+  const pending = game.pending;
+  const canThrow = myTurn && !pending && !pendingReplay && !replaying && !rerack;
+  // Pulling one of your own cups (after a bounce shot goes in, or a foul).
+  const picking = !watching && pending?.stage === "choose" && pending.defender === me && !pendingReplay && !replaying;
 
   const sendThrow = useCallback(
     async (swipe, n) => {
@@ -311,6 +324,8 @@ function Play({ cup, game }) {
     },
     [cup, called],
   );
+  const sendBlock = useCallback((b) => cup.send({ type: "block", ...b }), [cup]);
+  const pickCup = useCallback((id) => cup.send({ type: "giveCup", cup: id }), [cup]);
   const replayDone = useCallback((n) => {
     setShownN((s) => Math.max(s, n));
     setReplaying(false);
@@ -348,12 +363,22 @@ function Play({ cup, game }) {
   const mph = windMph(wind);
   const pressure = game.pressure[you] ?? 0;
   const lastLine = game.history[game.history.length - 1];
+  // After your own miss, a tip on what to change.
+  const hint =
+    !watching && !pendingReplay && !replaying && game.last?.seat === me && game.last.blocked === false && game.last.made == null && !game.last.knocked?.length
+      ? missHint(game.last)
+      : null;
   const showDone = game.phase === "done" && !pendingReplay && !replaying;
 
   let status;
   if (watching) status = `You're watching ${game.players[0]?.name} vs ${game.players[1]?.name}.`;
   else if (game.phase === "done") status = game.winner === me ? "You win!" : `${name(game.winner)} wins.`;
+  else if ((pendingReplay || replaying) && pending?.stage === "block" && pending.defender === me)
+    status = game.last?.bounce ? "Bounce shot! Tap the ball to block it." : "Incoming! (Blocking a shot that didn't bounce is a foul.)";
   else if (pendingReplay || replaying) status = game.last?.seat === me || !game.last ? "Throwing…" : `${name(game.last?.seat)} threw…`;
+  else if (picking) status = pending.reason === "foul" ? "Foul! Tap one of your cups to pull it." : "They bounced it in. Tap one of your cups to pull it.";
+  else if (pending?.stage === "choose") status = `${name(pending.defender)} is picking a cup to pull…`;
+  else if (pending?.stage === "block") status = `Waiting for ${name(pending.defender)}…`;
   else if (myTurn && game.phase === "rebuttal") status = "Rebuttal! Make every cup left to force overtime. Miss and it's over.";
   else if (myTurn) status = called != null ? "Cup called. Swipe up to throw." : "Your throw: swipe up. Tap a cup first to call it.";
   else if (game.phase === "rebuttal") status = `${name(game.turn.seat)} is on a rebuttal…`;
@@ -361,7 +386,19 @@ function Play({ cup, game }) {
 
   return (
     <main className="cf-stage">
-      <Table game={game} canThrow={canThrow} called={called} onCall={setCalled} onThrow={sendThrow} onReplayDone={replayDone} />
+      <Table
+        game={game}
+        canThrow={canThrow && !setup.guide}
+        called={called}
+        stand={setup.stand}
+        bounce={setup.bounce}
+        picking={picking}
+        onCall={setCalled}
+        onThrow={sendThrow}
+        onReplayDone={replayDone}
+        onBlock={sendBlock}
+        onPick={pickCup}
+      />
 
       <div className="cf-hud">
       <div className="cf-hud-top">
@@ -406,11 +443,12 @@ function Play({ cup, game }) {
 
       <div className="cf-hud-mid">
         <p className="cf-status">{status}</p>
-        {lastLine && !canThrow && <p className="cf-last">{lastLine}</p>}
+        {hint ? <p className="cf-last cf-hint">{hint}</p> : lastLine && !canThrow && <p className="cf-last">{lastLine}</p>}
       </div>
       </div>
 
       <div className="cf-hud-bottom">
+        {canThrow && <ThrowControls setup={setup} />}
         {canThrow && (
           <div className="cf-row">
             {called != null && (
@@ -426,6 +464,8 @@ function Play({ cup, game }) {
           </div>
         )}
       </div>
+
+      {setup.guide && !watching && <ThrowGuide versus onClose={setup.closeGuide} />}
 
       {rerack && (
         <Rerack

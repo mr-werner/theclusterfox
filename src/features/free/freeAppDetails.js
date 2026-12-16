@@ -597,6 +597,9 @@ export const freeAppDetails = {
   "National Library of Bulgaria": { note: "Free public digital collections from the National Library." },
   "Ucha.se": { limits: ["freeTier"], note: "Some lessons are free; full access needs a paid subscription." },
   "Rechnik na balgarskiya ezik": { note: "Free public dictionary from the Institute for Bulgarian Language." },
+  "RTS Planeta": { limits: ["region", "freeTier"], note: "Much is free to stream; some shows only play in Serbia or need a paid plan." },
+  "RTS Radio": { note: "Live public radio, available worldwide." },
+  "Digitalna NBS": { note: "Free public collections from the National Library of Serbia." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1034,4 +1037,7 @@ export const freeAppCountries = {
   "National Library of Bulgaria": "Bulgaria",
   "Ucha.se": "Bulgaria",
   "Rechnik na balgarskiya ezik": "Bulgaria",
+  "RTS Planeta": "Serbia",
+  "RTS Radio": "Serbia",
+  "Digitalna NBS": "Serbia",
 };

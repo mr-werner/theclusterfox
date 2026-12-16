@@ -475,6 +475,7 @@ const categories = [
       { name: "RTV 365", alt: "Netflix", url: "https://365.rtvslo.si/", mark: "RT", color: "#0057a8", description: "Slovenia's public broadcaster RTV SLO, with free TV shows, films, live channels and radio." },
       { name: "STVR", alt: "Netflix", url: "https://www.stvr.sk/", mark: "ST", color: "#0b4ea2", description: "Slovakia's public broadcaster, with free TV archives, films, news and live channels." },
       { name: "BNT", alt: "Netflix", url: "https://bnt.bg/", mark: "BN", color: "#00966e", description: "Bulgarian National Television, with live channels, archive programs and news online." },
+      { name: "RTS Planeta", alt: "Netflix", url: "https://www.rtsplaneta.rs/", mark: "RP", color: "#c6363c", description: "Serbia's public broadcaster RTS, with series, films, archive programs and live channels." },
     ],
   },
   {
@@ -593,6 +594,7 @@ const categories = [
       { name: "LRT Radioteka", alt: "Spotify", url: "https://www.lrt.lt/radioteka", mark: "LR", color: "#c8102e", description: "LRT's public radio stations and an archive of programs and podcasts." },
       { name: "STVR Rádio", alt: "Spotify", url: "https://www.stvr.sk/radio", mark: "SR", color: "#0b4ea2", description: "Slovakia's public radio stations, including Rádio Slovensko and Devín, live and on demand." },
       { name: "Binar", alt: "Spotify", url: "https://binar.bg/", mark: "Bi", color: "#d62612", description: "Bulgarian National Radio's free platform for live radio, podcasts and music." },
+      { name: "RTS Radio", alt: "Spotify", url: "https://www.rts.rs/page/radio/sr.html", mark: "RR", color: "#c6363c", description: "Serbia's public radio stations, including Radio Beograd 1, 2 and 202, live and on demand." },
     ],
   },
   {
@@ -646,6 +648,7 @@ const categories = [
       { name: "Biblos", alt: "Kindle Unlimited", url: "https://www.biblos.si/", mark: "Bi", color: "#e85d04", description: "Borrow Slovenian e-books for free with a public library membership." },
       { name: "Slovakiana", alt: "Scribd", url: "https://www.slovakiana.sk/", mark: "Sk", color: "#7b2d26", description: "Slovakia's digital cultural heritage portal, with free books, artworks, photos and recordings." },
       { name: "National Library of Bulgaria", alt: "Scribd", url: "https://www.nationallibrary.bg/", mark: "NL", color: "#7b2d26", description: "Bulgaria's National Library, with free digitized manuscripts, old books and periodicals." },
+      { name: "Digitalna NBS", alt: "Scribd", url: "https://digitalna.nb.rs/", mark: "NB", color: "#0c4076", description: "The National Library of Serbia's digital library, with free old books, manuscripts and newspapers." },
     ],
   },
   {

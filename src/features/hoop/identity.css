@@ -1,0 +1,19 @@
+/* HoopFox identity: an arcade at night. A deep violet cabinet, neon purple
+   trim, a fox-orange ball and rim, and a blocky marquee type with LED
+   numbers on the scoreboard. */
+@import url("https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@500;600;700&display=swap");
+
+.appbar[data-app="hoopfox"] {
+  --ab-bg: rgba(14, 10, 28, 0.92);
+  --ab-fg: #f4efff;
+  --ab-muted: rgba(244, 239, 255, 0.62);
+  --ab-line: rgba(143, 107, 255, 0.24);
+  --ab-accent: #8f6bff;
+  --ab-accent-ink: #0e0a1c;
+  --ab-font: "Bungee", system-ui, sans-serif;
+  --ab-name-size: 1.15rem;
+  --ab-name-weight: 400;
+  --ab-name-spacing: 0.02em;
+  --ab-radius: 12px;
+  --ab-menu-bg: #1c1536;
+}

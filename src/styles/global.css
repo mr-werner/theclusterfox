@@ -43,6 +43,7 @@
   --keysfox: #f2b544;
   --fishbowl: #5ee0d6;
   --cupfox: #ff7a2e;
+  --hoopfox: #8f6bff;
   --cribfox: #ffe08a;
   --flyfox: #4c8dff;
   --climbfox: #e0552a;
@@ -514,6 +515,17 @@ select {
       145deg,
       #ff7a2e,
       #3b1a10
+    );
+}
+
+.app-icon--hoopfox {
+  color: #ffb347;
+
+  background:
+    linear-gradient(
+      145deg,
+      #8f6bff,
+      #1a1236
     );
 }
 

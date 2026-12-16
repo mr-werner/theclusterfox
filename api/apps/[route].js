@@ -9,6 +9,7 @@
 //   /api/apps/food-search?q=      F4T (also answers at /api/f4t/food-search)
 //   /api/apps/fishbowl            Fishbowl: live game rooms (GET to watch, POST to play)
 //   /api/apps/cup                 CupFox: live cup pong games (GET to watch, POST to throw)
+//   /api/apps/hoop                HoopFox: one-minute shootout challenges (GET to watch, POST to shoot)
 //   /api/apps/crib      (POST)    CribFox: pairs a baby monitor phone with a viewer
 //   /api/apps/overpass  (POST)    OpenStreetMap data for every app, when the
 //                                 browser can't reach Overpass itself
@@ -19,8 +20,9 @@ import overpass from "./_overpass.js";
 import fishbowl from "./_fishbowl.js";
 import crib from "./_crib.js";
 import cup from "./_cup.js";
+import hoop from "./_hoop.js";
 
-const ROUTES = { books, book, standard, "book-text": bookText, "food-search": foodSearch, overpass, fishbowl, crib, cup };
+const ROUTES = { books, book, standard, "book-text": bookText, "food-search": foodSearch, overpass, fishbowl, crib, cup, hoop };
 
 export const config = { maxDuration: 30 };
 
@@ -32,7 +34,7 @@ export default async function handler(req, res) {
   } catch (error) {
     console.error(`/api/apps/${req.query.route}:`, error);
     if (req.query.route === "crib") return res.status(502).json({ error: "The server hiccuped. Trying again…" });
-    if (req.query.route === "cup") return res.status(502).json({ error: "The game server hiccuped. Try again in a moment." });
+    if (req.query.route === "cup" || req.query.route === "hoop") return res.status(502).json({ error: "The game server hiccuped. Try again in a moment." });
     if (req.query.route === "fishbowl") return res.status(502).json({ error: "The game server hiccuped. Try again in a moment." });
     return res.status(502).json({ error: "The book source didn't answer. Try again in a moment." });
   }

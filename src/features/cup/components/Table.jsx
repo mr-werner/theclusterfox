@@ -227,14 +227,23 @@ export default function Table({ game, canThrow, called, onCall, onThrow, onRepla
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
 
-    // The seat whose eyes the camera uses: the thrower of a flight in the
-    // air, else yours, else whoever's turn it is.
+    // The seat whose eyes the camera uses: yours whenever you're playing
+    // (your opponent's throws fly toward your cups), the thrower's for
+    // someone just watching.
     function viewSeat() {
       const g = L.game;
+      if (g && g.me >= 0) return g.me;
       if (flight) return flight.seat;
-      if (!g) return 0;
-      if (g.me >= 0) return g.me;
-      return g.turn?.seat ?? 0;
+      return g?.turn?.seat ?? 0;
+    }
+
+    // Lean in over your own cups to throw; otherwise stand back so both
+    // racks are on screen: yours up close, theirs down the table.
+    function wideView() {
+      const g = L.game;
+      if (!g || g.me < 0) return false;
+      if (flight) return flight.seat !== g.me;
+      return !L.canThrow;
     }
 
     // Which cups to draw: while a throw flies, its target rack as it was.
@@ -318,9 +327,11 @@ export default function Table({ game, canThrow, called, onCall, onThrow, onRepla
     function placeCamera(now) {
       const seat = viewSeat();
       const tall = camera.aspect < 0.8;
-      // Leaning over your own cups, looking down the table at the far rack.
-      const eye = toWorld(seat, 0, tall ? 0.76 : 0.72, tall ? -0.2 : -0.2);
-      const look = toWorld(seat, 0, 0, tall ? 1.85 : 2.0);
+      const wide = wideView();
+      // Leaning over your own cups, looking down the table at the far rack,
+      // or standing back with your cups in front of you.
+      const eye = wide ? toWorld(seat, 0, tall ? 0.85 : 0.8, -0.9) : toWorld(seat, 0, tall ? 0.76 : 0.72, -0.2);
+      const look = wide ? toWorld(seat, 0, 0, tall ? 1.5 : 1.6) : toWorld(seat, 0, 0, tall ? 1.85 : 2.0);
       L.cam ??= { eye: eye.clone(), look: look.clone() };
       const k = 1 - Math.exp(-(now - (L.camT ?? now)) * 4);
       L.camT = now;

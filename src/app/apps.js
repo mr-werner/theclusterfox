@@ -100,7 +100,7 @@ export const apps = [
     category: "fun",
     name: "Hoop",
     subtitle: "HoopFox",
-    description: "Arcade basketball • 60-second shootout • Challenge friends",
+    description: "Arcade basketball • 3-point contest • Challenge friends",
     path: "/hoop",
     icon: Basketball,
     accent: "hoopfox",

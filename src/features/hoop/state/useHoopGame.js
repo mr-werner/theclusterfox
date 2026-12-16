@@ -123,11 +123,11 @@ export function useHoopGame(code) {
   }, [code, take]);
 
   const create = useCallback(
-    async ({ name }) => {
+    async ({ name, mode }) => {
       setBusy(true);
       setError(null);
       try {
-        const data = await call("POST", { op: "create", player: playerId(), name });
+        const data = await call("POST", { op: "create", player: playerId(), name, mode });
         take(data);
         return data.game.code;
       } catch (e) {

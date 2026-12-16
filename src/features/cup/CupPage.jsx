@@ -4,12 +4,13 @@ import { Beer, Check, Copy, MessageCircle, RotateCcw, Share2, Shuffle, Target, W
 
 import AppBar from "../../components/AppBar";
 import { NAME_KEY, read, recentGames, useCupGame, write } from "./state/useCupGame";
-import { WIND_LEVELS, OT_CUPS, START_CUPS } from "./model/game";
+import { WIND_LEVELS } from "./model/game";
 import Practice from "./components/Practice";
 import DrinksPicker from "./components/DrinksPicker";
 import { windMph } from "./model/physics";
 import Table from "./components/Table";
 import Rerack from "./components/Rerack";
+import RackMini from "./components/RackMini";
 import { turnSound, unlockSound, winSound } from "./components/sound";
 import "./cup.css";
 import "./identity.css";
@@ -338,7 +339,6 @@ function Play({ cup, game }) {
   }, [game.phase, game.winner, me, pendingReplay]);
 
   // The cups each side has left, and how many it started the period with.
-  const total = game.ot ? OT_CUPS : START_CUPS;
   const theirCupsLeft = game.racks[them].length;
   const myCupsLeft = game.racks[you].length;
   const wind = game.turn?.wind ?? { x: 0, z: 0 };
@@ -368,7 +368,7 @@ function Play({ cup, game }) {
         <div className={`cf-score${game.turn?.seat === you ? " is-turn" : ""}`}>
           <span className="cf-score-name">{watching ? game.players[0]?.name : "You"}</span>
           <span className="cf-score-cups">{theirCupsLeft} to go</span>
-          <CupDots left={theirCupsLeft} total={total} />
+          <RackMini cups={game.racks[them]} ot={game.ot} label={`${game.players[them]?.name ?? "Their"} cups: ${theirCupsLeft} left`} />
         </div>
         <div className="cf-wind" title="Wind for this throw">
           <Wind size={14} className="cf-wind-icon" />
@@ -390,7 +390,7 @@ function Play({ cup, game }) {
             {game.players[them]?.away ? " (away)" : ""}
           </span>
           <span className="cf-score-cups">{myCupsLeft} to go</span>
-          <CupDots left={myCupsLeft} total={total} />
+          <RackMini cups={game.racks[you]} ot={game.ot} near label={`${watching ? game.players[0]?.name : "Your"} cups: ${myCupsLeft} left`} />
         </div>
       </div>
 
@@ -456,16 +456,6 @@ function Play({ cup, game }) {
         </div>
       )}
     </main>
-  );
-}
-
-function CupDots({ left, total }) {
-  return (
-    <span className="cf-dots" aria-hidden="true">
-      {Array.from({ length: total }, (_, i) => (
-        <i key={i} className={i < left ? "is-on" : ""} />
-      ))}
-    </span>
   );
 }
 

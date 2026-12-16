@@ -359,3 +359,11 @@ code.cf-link {
   .cf-drinks--compact .cf-chip { width: 26px; height: 26px; font-size: 1rem; }
   .cf-drinks--compact b { font-size: 0.8rem; }
 }
+
+/* Little top-down racks in the score cards. */
+.cf-rack-mini { width: 74px; height: 44px; display: block; }
+.cf-rack-mini-cup { fill: var(--fox); stroke: #fff1dc; stroke-width: 0.008; }
+.cf-rack-mini-drink { fill: #e0a030; }
+@media (max-width: 400px) {
+  .cf-rack-mini { width: 60px; height: 36px; }
+}

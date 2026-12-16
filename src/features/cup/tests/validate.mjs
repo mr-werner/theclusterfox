@@ -2,12 +2,19 @@
 // Plays CupFox games through the same rules the server runs:
 // node src/features/cup/tests/validate.mjs
 import assert from "node:assert/strict";
-import { act, newGame, pressure, view, GameError, START_CUPS } from "../model/game.js";
-import { simulate, pyramid, placementProblem, cupZ, MIN_GAP, AIM_MAX, RELEASE } from "../model/physics.js";
+import { act, newGame, newPractice, practiceThrow, pressure, tick, view, GameError, START_CUPS } from "../model/game.js";
+import { simulate, pyramid, placementProblem, cupZ, MIN_GAP, AIM_MAX, RELEASE, STAND_MAX } from "../model/physics.js";
 
 const fails = (fn, re) => assert.throws(fn, (e) => e instanceof GameError && re.test(e.message));
 let now = 1_000_000;
-const play = (s, id, action) => act(s, id, action, { now: (now += 1000) });
+const step = (s, id, action) => act(s, id, action, { now: (now += 1000) });
+// Every throw waits for the other player to block or not. Most tests just
+// let the ball through.
+const play = (s, id, action) => {
+  const next = step(s, id, action);
+  if (action.type !== "throw" || next.pending?.stage !== "block") return next;
+  return step(next, next.players[next.pending.defender].id, { type: "block", blocked: false, n: next.pending.n });
+};
 
 // Racks.
 assert.equal(pyramid(4).length, 10);
@@ -261,11 +268,125 @@ assert.deepEqual(s.reracks, [2, 2]);
   if (process.env.VERBOSE) console.log({ easy, hard });
 }
 
+
+// Stepping to the side moves where the ball starts.
+{
+  const mid = simulate({ swipe: { power: 0.95, aim: 0, curve: 0 }, cups: [] });
+  const right = simulate({ swipe: { power: 0.95, aim: 0, curve: 0, stand: 1 }, cups: [] });
+  assert.ok(Math.abs(right.path[0][0] - mid.path[0][0] - STAND_MAX) < 1e-6, "standing to the side moves the release");
+}
+
+// Called shots, bounces and blocks. Each case starts from a fresh game and
+// retries the seeded shake until the ball does what the case needs.
+{
+  const fresh = (seed) => {
+    let g = newGame({ code: "block1234", hostId: "h", hostName: "A", now, seed, wind: "off" });
+    return step(g, "g", { type: "join", name: "B" });
+  };
+  // Throws until the ball (before any block) lands as wanted.
+  const until = (swipe, called, want) => {
+    for (let seed = 1; seed < 400; seed++) {
+      const g = fresh(seed);
+      const r = step(g, ids[g.turn.seat], { type: "throw", swipe, called, n: g.turn.n });
+      if (want(r.last)) return r;
+    }
+    assert.fail("no throw found");
+  };
+  const defenderId = (g) => ids[g.pending.defender];
+
+  // A called shot that drops in another cup doesn't count.
+  {
+    const g = until(shots.get(5), 0, (l) => l.cup === 5);
+    assert.equal(g.pending.stage, "block");
+    const shooterSeat = g.last.seat;
+    fails(() => step(g, ids[shooterSeat], { type: "block", blocked: true }), /Only the player being shot at/);
+    fails(() => step(g, ids[shooterSeat], { type: "throw", swipe: shots.get(5) }), /Wait for that throw/);
+    const r = step(g, defenderId(g), { type: "block", blocked: false });
+    assert.equal(r.racks[1 - shooterSeat].length, 10, "wrong cup stays on the table");
+    assert.equal(r.made[shooterSeat], 0);
+    assert.equal(r.turn.seat, 1 - shooterSeat, "and the turn passes");
+    assert.equal(r.pending, null);
+  }
+
+  // A bounce shot that goes in: that cup, one the defender picks, ball back.
+  let bounce = null;
+  for (let p = 0; p <= 1 && !bounce; p += 0.01)
+    for (let aim = -0.3; aim <= 0.3 && !bounce; aim += 0.02) {
+      const swipe = { power: p, aim, curve: 0, bounce: true };
+      const r = simulate({ swipe, cups: rack });
+      if (r.cup != null && r.events[0]?.type === "table") bounce = swipe;
+    }
+  assert.ok(bounce, "a bounce shot can go in");
+  {
+    const g = until(bounce, null, (l) => l.cup != null && l.bounce);
+    const seat = g.last.seat;
+    const r = step(g, defenderId(g), { type: "block", blocked: false });
+    assert.equal(r.pending.stage, "choose");
+    assert.equal(r.racks[1 - seat].length, 9);
+    fails(() => step(r, ids[seat], { type: "giveCup", cup: r.racks[1 - seat][0].id }), /other player picks/);
+    const pick = r.racks[1 - seat][0].id;
+    const d = step(r, defenderId(r), { type: "giveCup", cup: pick });
+    assert.equal(d.racks[1 - seat].length, 8, "a bounce takes two cups");
+    assert.equal(d.made[seat], 2);
+    assert.equal(d.turn.seat, seat, "ball back after a bounce");
+    // Blocked instead: a miss.
+    const b = step(g, defenderId(g), { type: "block", blocked: true });
+    assert.equal(b.racks[1 - seat].length, 10);
+    assert.equal(b.turn.seat, 1 - seat);
+    // Knocking your own cups over while blocking takes them off.
+    const k = step(g, defenderId(g), { type: "block", blocked: true, knocked: [0, 1, 1, 99] });
+    assert.equal(k.racks[1 - seat].length, 8);
+    assert.equal(k.made[seat], 2);
+    // Nobody answers: the ball goes through, then a cup is pulled for them.
+    assert.equal(tick(g, now), null, "not yet");
+    const t1 = tick(g, g.pending.deadline + 1);
+    assert.equal(t1.pending.stage, "choose");
+    const t2 = tick(t1, t1.pending.deadline + 1);
+    assert.equal(t2.racks[1 - seat].length, 8);
+    assert.equal(t2.turn.seat, seat);
+  }
+
+  // Blocking a straight shot is a foul: the blocker pulls a cup.
+  {
+    const g = until(shots.get(5), null, (l) => l.cup === 5 && !l.bounce);
+    const seat = g.last.seat;
+    const r = step(g, defenderId(g), { type: "block", blocked: true });
+    assert.equal(r.pending.stage, "choose");
+    assert.equal(r.pending.reason, "foul");
+    assert.equal(r.racks[1 - seat].length, 10, "the blocked ball didn't count");
+    const d = step(r, defenderId(r), { type: "giveCup", cup: 3 });
+    assert.equal(d.racks[1 - seat].length, 9);
+    assert.equal(d.turn.seat, 1 - seat, "turn passes after a foul");
+  }
+
+  // Practice: a bounce that goes in takes two cups; a wrong call doesn't count.
+  {
+    let done = false;
+    for (let seed = 1; seed < 400 && !done; seed++) {
+      const p = practiceThrow(newPractice({ wind: "off", seed }), { swipe: bounce });
+      if (p.last.cup != null && p.last.bounce) {
+        assert.equal(p.racks[1].length, 8);
+        done = true;
+      }
+    }
+    assert.ok(done);
+    done = false;
+    for (let seed = 1; seed < 400 && !done; seed++) {
+      const p = practiceThrow(newPractice({ wind: "off", seed }), { swipe: shots.get(5), called: 0 });
+      if (p.last.cup === 5) {
+        assert.equal(p.racks[1].length, 10);
+        done = true;
+      }
+    }
+    assert.ok(done);
+  }
+}
+
 console.log("cup ok");
 
 // Practice: alone, drinks make it harder, clearing the rack ends a round.
 {
-  const { newPractice, practiceThrow, practiceReset, practiceRerack, drinksPressure } = await import("../model/game.js");
+  const { practiceReset, practiceRerack, drinksPressure } = await import("../model/game.js");
   assert.equal(drinksPressure(0), 0);
   assert.equal(drinksPressure(8), 1);
   assert.ok(drinksPressure(10) > 1, "past 8 drinks is worse than any real game");

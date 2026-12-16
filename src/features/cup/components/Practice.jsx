@@ -5,6 +5,9 @@ import { RotateCcw, Shuffle, Target, Wind } from "lucide-react";
 import { MAX_DRINKS, drinksPressure, newPractice, practiceReset, practiceRerack, practiceThrow, START_CUPS } from "../model/game.js";
 import { windMph } from "../model/physics.js";
 import Table from "./Table";
+import { ThrowControls, ThrowGuide } from "./ThrowControls";
+import { useThrowSetup } from "../state/useThrowSetup";
+import { missHint } from "../model/hint.js";
 import Rerack from "./Rerack";
 import DrinksPicker from "./DrinksPicker";
 import { gulpSound, winSound } from "./sound";
@@ -22,6 +25,7 @@ export default function Practice({ drinks, wind }) {
   const [flying, setFlying] = useState(false);
   const [rerack, setRerack] = useState(false);
   const [toast, setToast] = useState(null);
+  const setup = useThrowSetup();
   useEffect(() => {
     if (!toast) return undefined;
     const t = setTimeout(() => setToast(null), 2500);
@@ -58,10 +62,20 @@ export default function Practice({ drinks, wind }) {
   const s = game.stats;
   const pct = s.throws ? Math.round((s.made / s.throws) * 100) : 0;
   const lastLine = game.history[game.history.length - 1];
+  const hint = !flying && game.last && game.last.made == null ? missHint(game.last) : null;
 
   return (
     <main className="cf-stage">
-      <Table game={game} canThrow={canThrow} called={called} onCall={setCalled} onThrow={onThrow} onReplayDone={onReplayDone} />
+      <Table
+        game={game}
+        canThrow={canThrow && !setup.guide}
+        called={called}
+        stand={setup.stand}
+        bounce={setup.bounce}
+        onCall={setCalled}
+        onThrow={onThrow}
+        onReplayDone={onReplayDone}
+      />
 
       <div className="cf-hud">
       <div className="cf-hud-top">
@@ -99,27 +113,28 @@ export default function Practice({ drinks, wind }) {
         <p className="cf-status">
           {flying ? "Throwing…" : called != null ? "Cup called. Swipe up to throw." : "Swipe up to throw. Tap a cup first to call it."}
         </p>
-        {toast ? <p className="cf-last">{toast}</p> : lastLine && !canThrow && <p className="cf-last">{lastLine}</p>}
+        {toast ? <p className="cf-last">{toast}</p> : hint ? <p className="cf-last cf-hint">{hint}</p> : lastLine && !canThrow && <p className="cf-last">{lastLine}</p>}
       </div>
       </div>
 
       <div className="cf-hud-bottom">
-        {game.phase === "play" && (
-          <button
-            className="cf-btn cf-drink-btn"
-            type="button"
-            disabled={game.drinks >= MAX_DRINKS}
-            onClick={() => {
-              setDrinks(game.drinks + 1);
-              gulpSound();
-              setToast(drinkToast(game.drinks + 1));
-            }}
-          >
-            🍺 {game.drinks >= MAX_DRINKS ? "That's plenty" : "Have a drink"}
-          </button>
-        )}
+        {canThrow && <ThrowControls setup={setup} />}
         {canThrow && (
           <div className="cf-row">
+            {game.phase === "play" && (
+              <button
+                className="cf-chip cf-drink-chip"
+                type="button"
+                disabled={game.drinks >= MAX_DRINKS}
+                onClick={() => {
+                  setDrinks(game.drinks + 1);
+                  gulpSound();
+                  setToast(drinkToast(game.drinks + 1));
+                }}
+              >
+                🍺 {game.drinks >= MAX_DRINKS ? "That's plenty" : "Have a drink"}
+              </button>
+            )}
             {called != null && (
               <button className="cf-chip" type="button" onClick={() => setCalled(null)}>
                 <Target size={15} /> Clear call
@@ -134,6 +149,8 @@ export default function Practice({ drinks, wind }) {
           </div>
         )}
       </div>
+
+      {setup.guide && <ThrowGuide onClose={setup.closeGuide} />}
 
       {rerack && (
         <Rerack

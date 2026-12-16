@@ -27,9 +27,30 @@ function tone(freq, start, length, type = "sine", gain = 0.2, slide = null) {
 }
 
 export const whooshSound = () => tone(500, 0, 0.25, "triangle", 0.05, 160);
+// A short burst of filtered noise: the dull "tock" of a plastic cup.
+function knock(freq, start, length, gain, q = 2.5) {
+  if (!ctx) return;
+  const n = Math.ceil(ctx.sampleRate * length);
+  const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const filter = ctx.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.value = freq;
+  filter.Q.value = q;
+  const g = ctx.createGain();
+  const t0 = ctx.currentTime + start;
+  g.gain.setValueAtTime(gain, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + length);
+  src.connect(filter).connect(g).connect(ctx.destination);
+  src.start(t0);
+}
+// Ball on a plastic cup: a hollow tock with a low thunk under it, no ring.
 export const rimSound = () => {
-  tone(2400, 0, 0.12, "triangle", 0.1);
-  tone(3100, 0.01, 0.08, "sine", 0.05);
+  knock(1100, 0, 0.06, 0.9);
+  tone(260, 0, 0.05, "sine", 0.12, 180);
 };
 export const bounceSound = () => tone(330, 0, 0.07, "square", 0.06, 180);
 export function plopSound() {

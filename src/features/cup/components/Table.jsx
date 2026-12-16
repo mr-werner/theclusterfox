@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
 
-import { BALL, CUP, RELEASE, TABLE, cupZ, simulate } from "../model/physics.js";
+import { BALL, CUP, RELEASE, STAND_MAX, TABLE, cupZ, simulate } from "../model/physics.js";
 import { bounceSound, plopSound, rimSound, whooshSound } from "./sound.js";
 
 // The table in 3D, drawn with three.js from simple shapes (no model files to
@@ -14,10 +14,25 @@ import { bounceSound, plopSound, rimSound, whooshSound } from "./sound.js";
 //   game       the game as this phone sees it
 //   canThrow   whether a swipe throws now
 //   called     the called cup id (or null); onCall(id) to change it
+//   stand      where you stand along your end, −1…1 (left…right)
+//   bounce     whether your next throw is a bounce shot
 //   onThrow(swipe) → Promise of the game after the throw (or null)
 //   onReplayDone() when the newest throw has finished animating
+//   onBlock({ n, blocked, knocked }) when you've had your chance to swat
+//     the ball your opponent threw at you
+//   picking    you're pulling one of your own cups: onPick(id) on a tap
+//
+// Blocking: when your opponent throws, the ball flies at your cups and you
+// can tap it to swat it away. After a bounce the replay slows down so you
+// can react. Tap a cup instead and you knock it over (it's gone). The
+// thrower's phone holds the ball where it reaches your cups until you've
+// had your go, then plays on (or shows it swatted away).
 
 const WOBBLE = { aim: 0.14, power: 0.06 };
+// How close (in screen pixels) a tap has to be to the ball to swat it, and
+// how slowly a bounce shot plays on the defender's phone once it bounces.
+const SWAT_PX = 90;
+const SLOW = 0.35;
 
 // Physics coordinates are from the thrower's end, with +x on the thrower's
 // right. A camera looking down +z sees world +x on its left, so seat 0's x
@@ -190,14 +205,14 @@ function makeScene(canvas) {
   return { renderer, scene, camera, materials, geometries, ball, splash };
 }
 
-export default function Table({ game, canThrow, called, onCall, onThrow, onReplayDone }) {
+export default function Table({ game, canThrow, called, stand = 0, bounce = false, picking = false, onCall, onThrow, onReplayDone, onBlock, onPick }) {
   const canvasRef = useRef(null);
   const wrapRef = useRef(null);
   const live = useRef({});
   // Everything the animation loop reads lives in this ref so the scene is
   // built only once.
   useLayoutEffect(() => {
-    Object.assign(live.current, { game, canThrow, called, onCall, onThrow, onReplayDone });
+    Object.assign(live.current, { game, canThrow, called, stand, bounce, picking, onCall, onThrow, onReplayDone, onBlock, onPick });
   });
 
   useEffect(() => {
@@ -254,15 +269,17 @@ export default function Table({ game, canThrow, called, onCall, onThrow, onRepla
         for (const seat of [0, 1]) {
           const shooter = 1 - seat;
           let cups = g.racks[seat];
-          if (flight && flight.seat === shooter) cups = flight.cups;
+          if (flight && flight.seat === shooter) {
+            const gone = new Set([...flight.knocked, ...(flight.last?.knocked ?? [])]);
+            cups = flight.cups.filter((c) => !gone.has(c.id));
+          }
           for (const c of cups) want.set(`${seat}:${c.id}`, { shooter, c });
         }
       }
+      // Cups that come off the table (made, pulled or knocked over) sink
+      // away rather than blink out.
       for (const [key, mesh] of cupMeshes) {
-        if (!want.has(key) && !mesh.userData.sinking) {
-          scene.remove(mesh);
-          cupMeshes.delete(key);
-        }
+        if (!want.has(key) && !mesh.userData.sinking) mesh.userData.sinking = performance.now() / 1000;
       }
       for (const [key, { shooter, c }] of want) {
         let mesh = cupMeshes.get(key);
@@ -294,6 +311,8 @@ export default function Table({ game, canThrow, called, onCall, onThrow, onRepla
 
     function startFlight(last, fromServer) {
       const result = simulate({ swipe: last.swipe, wind: last.wind, shake: last.shake ?? { power: 0, aim: 0 }, cups: last.cups });
+      const first = result.events[0];
+      const g = L.game;
       flight = {
         seat: last.seat,
         path: result.path,
@@ -302,12 +321,37 @@ export default function Table({ game, canThrow, called, onCall, onThrow, onRepla
         cups: last.cups,
         called: last.called,
         n: last.n,
-        start: performance.now() / 1000 - (last.skip ?? 0),
+        // The flight's own clock, so it can slow down or wait.
+        t: last.skip ?? 0,
+        at: performance.now() / 1000,
         fired: new Set(),
         fromServer,
+        last: fromServer ? last : null,
+        bounceT: first?.type === "table" ? first.t : null,
+        holdT: first ? first.t : result.duration,
+        // Am I the one being shot at, with a chance to block?
+        defending: fromServer && g && g.me >= 0 && last.pending === "block" && g.pending?.defender === g.me,
+        knocked: new Set(),
+        swat: null,
+        sent: false,
       };
+      if (!fromServer) flight.pos = null;
       if (fromServer) shownN = Math.max(shownN, last.n);
-      whooshSound();
+      if (!last.skip) whooshSound();
+    }
+
+    // The defender's answer: once, when they swat or the ball has gone by.
+    function sendBlock(blocked) {
+      if (!flight || !flight.defending || flight.sent) return;
+      flight.sent = true;
+      L.onBlock?.({ n: flight.n, blocked, knocked: [...flight.knocked] });
+    }
+
+    function startSwat() {
+      const p = ball.position.clone();
+      const side = Math.random() < 0.5 ? -1 : 1;
+      flight.swat = { t0: performance.now() / 1000, p, v: new THREE.Vector3(side * 1.6, 1.4, (flight.seat === 0 ? -1 : 1) * 0.8) };
+      bounceSound();
     }
 
     // Pick up a throw from the server that hasn't been shown yet.
@@ -316,8 +360,7 @@ export default function Table({ game, canThrow, called, onCall, onThrow, onRepla
       if (!last || last.n <= shownN) return;
       if (flight && !flight.fromServer && flight.n === last.n) {
         // Our own throw: switch from the guess to the real flight mid-air.
-        const elapsed = performance.now() / 1000 - flight.start;
-        startFlight({ ...last, skip: elapsed }, true);
+        startFlight({ ...last, skip: flight.t }, true);
         return;
       }
       if (flight) return;
@@ -330,8 +373,10 @@ export default function Table({ game, canThrow, called, onCall, onThrow, onRepla
       const wide = wideView();
       // Leaning over your own cups, looking down the table at the far rack,
       // or standing back with your cups in front of you.
-      const eye = wide ? toWorld(seat, 0, tall ? 0.85 : 0.8, -0.9) : toWorld(seat, 0, tall ? 0.76 : 0.72, -0.2);
-      const look = wide ? toWorld(seat, 0, 0, tall ? 1.5 : 1.6) : toWorld(seat, 0, 0, tall ? 1.85 : 2.0);
+      // Leaning in, you see the table from where you're standing.
+      const sx = wide ? 0 : (L.stand || 0) * STAND_MAX;
+      const eye = wide ? toWorld(seat, 0, tall ? 0.85 : 0.8, -0.9) : toWorld(seat, sx, tall ? 0.76 : 0.72, -0.2);
+      const look = wide ? toWorld(seat, 0, 0, tall ? 1.5 : 1.6) : toWorld(seat, sx * 0.4, 0, tall ? 1.85 : 2.0);
       L.cam ??= { eye: eye.clone(), look: look.clone() };
       const k = 1 - Math.exp(-(now - (L.camT ?? now)) * 4);
       L.camT = now;
@@ -350,49 +395,80 @@ export default function Table({ game, canThrow, called, onCall, onThrow, onRepla
       placeCamera(now);
 
       if (flight) {
-        const t = now - flight.start;
+        const dt = Math.min(0.1, now - flight.at);
+        flight.at = now;
+        // Keep up with the server's record of this throw (blocked or not).
+        const cur = L.game?.last;
+        if (flight.fromServer && cur?.n === flight.n) flight.last = cur;
+        const waiting = !flight.defending && (!flight.fromServer || flight.last?.pending === "block");
+        let rate = 1;
+        if (flight.defending && flight.bounceT != null && flight.t >= flight.bounceT && !flight.sent) rate = SLOW;
+        flight.t += dt * rate;
+        // The thrower (and anyone watching) waits at the cups for the block.
+        if (waiting && flight.t > flight.holdT) flight.t = flight.holdT;
+        if (flight.fromServer && flight.last?.blocked && !flight.swat && !flight.defending && flight.t >= flight.holdT - 1e-6) startSwat();
+        const t = flight.t;
         const path = flight.path;
-        let i = 1;
-        while (i < path.length && path[i][3] < t) i++;
-        const a = path[Math.min(i - 1, path.length - 1)];
-        const b = path[Math.min(i, path.length - 1)];
-        const span = b[3] - a[3] || 1;
-        const f = Math.min(1, Math.max(0, (t - a[3]) / span));
-        ball.visible = true;
-        ball.position.copy(toWorld(flight.seat, a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f));
-        for (const [k, e] of flight.events.entries()) {
-          if (e.t <= t && !flight.fired.has(k)) {
-            flight.fired.add(k);
-            if (e.type === "rim" || e.type === "wall") rimSound();
-            if (e.type === "table") bounceSound();
-            if (e.type === "in" && flight.fromServer) {
-              plopSound();
-              const c = flight.cups.find((cc) => cc.id === e.cup);
-              const mesh = cupMeshes.get(`${1 - flight.seat}:${e.cup}`);
-              if (c) {
-                splash.position.copy(toWorld(flight.seat, c.x, CUP.height + 0.01, cupZ(c.d)));
-                splash.userData.t0 = now;
+        if (flight.swat) {
+          const age = now - flight.swat.t0;
+          const s = flight.swat;
+          ball.visible = true;
+          ball.position.set(s.p.x + s.v.x * age, s.p.y + s.v.y * age - 4.9 * age * age, s.p.z + s.v.z * age);
+          if (age > 0.9) {
+            const n = flight.n;
+            const fromServer = flight.fromServer;
+            flight = null;
+            if (fromServer) L.onReplayDone?.(n);
+          }
+        } else {
+          let i = 1;
+          while (i < path.length && path[i][3] < t) i++;
+          const a = path[Math.min(i - 1, path.length - 1)];
+          const b = path[Math.min(i, path.length - 1)];
+          const span = b[3] - a[3] || 1;
+          const f = Math.min(1, Math.max(0, (t - a[3]) / span));
+          ball.visible = true;
+          ball.position.copy(toWorld(flight.seat, a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f));
+          if (import.meta.env.DEV) {
+            // For the local test scripts: where the ball is on screen.
+            const sp = ball.position.clone().project(camera);
+            canvas.dataset.ball = `${((sp.x + 1) / 2).toFixed(3)},${((1 - sp.y) / 2).toFixed(3)}`;
+          }
+          for (const [k, e] of flight.events.entries()) {
+            if (e.t <= t && !flight.fired.has(k)) {
+              flight.fired.add(k);
+              if (e.type === "rim" || e.type === "wall") rimSound();
+              if (e.type === "table") bounceSound();
+              if (e.type === "in" && flight.fromServer) {
+                plopSound();
+                const c = flight.cups.find((cc) => cc.id === e.cup);
+                if (c) {
+                  splash.position.copy(toWorld(flight.seat, c.x, CUP.height + 0.01, cupZ(c.d)));
+                  splash.userData.t0 = now;
+                }
+                // The cup only comes off if the shot counts (the server's
+                // racks say so once the flight is over).
               }
-              if (mesh) mesh.userData.sinking = now + 0.5;
             }
           }
-        }
-        const end = path[path.length - 1][3];
-        if (t > end + 0.65) {
-          if (flight.fromServer) {
-            const n = flight.n;
-            flight = null;
-            L.onReplayDone?.(n);
-          } else if (t > end + 6) {
-            // The server never answered: give up on the guess.
-            flight = null;
+          const end = path[path.length - 1][3];
+          if (flight.defending && !flight.sent && t > end) sendBlock(false);
+          if (t > end + 0.65) {
+            if (flight.fromServer) {
+              const n = flight.n;
+              flight = null;
+              L.onReplayDone?.(n);
+            } else if (t > end + 6) {
+              // The server never answered: give up on the guess.
+              flight = null;
+            }
           }
         }
       } else if (L.canThrow && L.game) {
         // The ball sits in your hand, a little shaky under pressure.
         const seat = L.game.me;
         const w = wobble(now);
-        let x = RELEASE.x + w.aim * 0.06;
+        let x = RELEASE.x + (L.stand || 0) * STAND_MAX + w.aim * 0.06;
         let y = RELEASE.y + w.power * 0.12;
         if (drag) {
           x += drag.ballX;
@@ -430,13 +506,15 @@ export default function Table({ game, canThrow, called, onCall, onThrow, onRepla
     raf = requestAnimationFrame(frame);
 
     // Swipes and taps.
-    function cupAt(ev) {
+    // The cup under a tap: one you're shooting at, or (mine) one of yours.
+    function cupAt(ev, mine = false) {
       const g = L.game;
       if (!g || g.me < 0) return null;
       const rect = canvas.getBoundingClientRect();
       pointer.set(((ev.clientX - rect.left) / rect.width) * 2 - 1, -((ev.clientY - rect.top) / rect.height) * 2 + 1);
       raycaster.setFromCamera(pointer, camera);
-      const targets = [...cupMeshes.values()].filter((m) => m.userData.shooter === g.me && !m.userData.sinking);
+      const shooter = mine ? 1 - g.me : g.me;
+      const targets = [...cupMeshes.values()].filter((m) => m.userData.shooter === shooter && !m.userData.sinking);
       const hit = raycaster.intersectObjects(targets, true)[0];
       if (!hit) return null;
       let o = hit.object;
@@ -444,7 +522,39 @@ export default function Table({ game, canThrow, called, onCall, onThrow, onRepla
       return o?.userData.cup?.id ?? null;
     }
 
+    // Swat at the ball flying at your cups. Hit the ball (a generous
+    // circle around it on screen) and it's blocked; hit one of your cups
+    // and it's knocked over.
+    function defend(ev) {
+      if (flight.sent || flight.swat) return;
+      const bounced = flight.bounceT == null || flight.t >= flight.bounceT;
+      const rect = canvas.getBoundingClientRect();
+      const sp = ball.position.clone().project(camera);
+      const bx = rect.left + ((sp.x + 1) / 2) * rect.width;
+      const by = rect.top + ((1 - sp.y) / 2) * rect.height;
+      const reached = flight.events.some((e) => e.type !== "table" && e.t <= flight.t);
+      if (bounced && !reached && Math.hypot(ev.clientX - bx, ev.clientY - by) <= SWAT_PX) {
+        startSwat();
+        sendBlock(true);
+        return;
+      }
+      const id = cupAt(ev, true);
+      if (id != null && !flight.knocked.has(id)) {
+        flight.knocked.add(id);
+        rimSound();
+      }
+    }
+
     function down(ev) {
+      if (flight?.defending) {
+        defend(ev);
+        return;
+      }
+      if (L.picking && !flight) {
+        const id = cupAt(ev, true);
+        if (id != null) L.onPick?.(id);
+        return;
+      }
       if (!L.canThrow || flight) return;
       canvas.setPointerCapture?.(ev.pointerId);
       drag = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, pts: [[ev.clientX, ev.clientY, performance.now()]], ballX: 0, ballY: 0 };
@@ -487,6 +597,8 @@ export default function Table({ game, canThrow, called, onCall, onThrow, onRepla
         // A bow to the right means the ball was swung around from the left,
         // so it bends back left: like a real flick with spin.
         curve: Math.abs(curve) < 0.15 ? 0 : Math.round(-curve * 1000) / 1000,
+        stand: L.stand || 0,
+        bounce: Boolean(L.bounce),
       };
       const g = L.game;
       const seat = g.me;

@@ -1,0 +1,19 @@
+/* BowlFox identity: cosmic bowling night. A midnight-navy alley, neon pink
+   and electric blue trim, star-speckled carpet yellow, and a rounded
+   retro marquee type. */
+@import url("https://fonts.googleapis.com/css2?family=Righteous&family=DM+Sans:wght@500;600;700&display=swap");
+
+.appbar[data-app="bowlfox"] {
+  --ab-bg: rgba(8, 12, 30, 0.94);
+  --ab-fg: #f2f5ff;
+  --ab-muted: rgba(242, 245, 255, 0.62);
+  --ab-line: rgba(255, 63, 164, 0.24);
+  --ab-accent: #ff3fa4;
+  --ab-accent-ink: #160716;
+  --ab-font: "Righteous", system-ui, sans-serif;
+  --ab-name-size: 1.2rem;
+  --ab-name-weight: 400;
+  --ab-name-spacing: 0.02em;
+  --ab-radius: 12px;
+  --ab-menu-bg: #121a3a;
+}

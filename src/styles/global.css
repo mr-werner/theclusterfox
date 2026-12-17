@@ -44,6 +44,7 @@
   --fishbowl: #5ee0d6;
   --cupfox: #ff7a2e;
   --hoopfox: #8f6bff;
+  --bowlfox: #ff3fa4;
   --cribfox: #ffe08a;
   --flyfox: #4c8dff;
   --climbfox: #e0552a;
@@ -526,6 +527,17 @@ select {
       145deg,
       #8f6bff,
       #1a1236
+    );
+}
+
+.app-icon--bowlfox {
+  color: #ffd23f;
+
+  background:
+    linear-gradient(
+      145deg,
+      #ff3fa4,
+      #0f1638
     );
 }
 

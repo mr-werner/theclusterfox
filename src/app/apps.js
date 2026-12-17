@@ -1,5 +1,6 @@
 import Parachute from "../components/icons/Parachute.js";
 import Basketball from "../components/icons/Basketball.js";
+import BowlingPin from "../components/icons/BowlingPin.js";
 import Stretch from "../components/icons/Stretch.js";
 import { Activity, Ambulance, Baby, BookOpen, CalendarRange, CarFront, ChefHat, ChevronsUp, CloudSun, CupSoda, Cog, DraftingCompass, Droplets, Dumbbell, Fish, Flame, Flashlight, Languages, Flower2, GraduationCap, Guitar, Luggage, Medal, MonitorPlay, Mountain, MountainSnow, PersonStanding, Piano, Plane, ShoppingBasket, Sigma, Sprout, Trophy, Wind, Wrench, Zap } from "lucide-react";
 
@@ -104,6 +105,16 @@ export const apps = [
     path: "/hoop",
     icon: Basketball,
     accent: "hoopfox",
+  },
+  {
+    id: "bowlfox",
+    category: "fun",
+    name: "Bowl",
+    subtitle: "BowlFox",
+    description: "Ten-pin bowling • Play with friends • Live chat",
+    path: "/bowl",
+    icon: BowlingPin,
+    accent: "bowlfox",
   },
   {
     id: "cribfox",

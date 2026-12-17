@@ -15,6 +15,7 @@ import "./putt.css";
 import "./identity.css";
 
 const bestKey = (course) => `puttfox-best-${course}-v1`;
+const TIPS_KEY = "puttfox-tips-seen-v1";
 
 export default function PuttPage() {
   const [params] = useSearchParams();
@@ -349,6 +350,8 @@ function GameScreen({ putt, game, practice = false, onAgain }) {
   const [toastGone, setToastGone] = useState(firstChat);
   const [leaving, setLeaving] = useState(false);
   const [bestBefore] = useState(() => read(bestKey(game.course)) ?? null);
+  // The how-to tip shows until your first putt on this phone, then stays out of the way.
+  const [tipsSeen, setTipsSeen] = useState(() => Boolean(read(TIPS_KEY)));
   useWakeLock(true);
   const course = courseOf(game.course);
 
@@ -377,6 +380,10 @@ function GameScreen({ putt, game, practice = false, onAgain }) {
   const onShoot = useCallback(
     async (shot) => {
       if (!game.turn || !myBall) return;
+      if (!tipsSeen) {
+        setTipsSeen(true);
+        write(TIPS_KEY, true);
+      }
       const n = game.n + 1;
       setMyNs((list) => [...list, n]);
       setMyShot({ key: `m${n}`, n, seat: me, hole: game.turn.hole, stroke: game.players[me].strokes, from: myBall, shot, color: colorOf(me), mine: true });
@@ -385,7 +392,7 @@ function GameScreen({ putt, game, practice = false, onAgain }) {
       if (!after) setMyNs((list) => list.filter((k) => k !== n));
       setSending(false);
     },
-    [putt, game.n, game.turn, game.players, me, myBall],
+    [putt, game.n, game.turn, game.players, me, myBall, tipsSeen],
   );
 
   const onReplayDone = useCallback(
@@ -445,7 +452,7 @@ function GameScreen({ putt, game, practice = false, onAgain }) {
   let status;
   if (replay) status = replay.seat === me ? "Rolling…" : `${rolling?.name} is putting…`;
   else if (game.phase === "done") status = "Round over";
-  else if (myTurn) status = `Your putt · Stroke ${myStrokes + 1}`;
+  else if (myTurn) status = `Your putt · ${myStrokes + 1}`;
   else if (up) status = `${up.name} is up${up.away ? " (away)" : ""}`;
   const focus = replay ? null : balls.find((b) => b.seat === game.turn?.seat)?.at ?? null;
   const hole = course.holes[showHole];
@@ -456,16 +463,16 @@ function GameScreen({ putt, game, practice = false, onAgain }) {
     <div className="pf-game">
       <div className="pf-stage">
         <Course key={`${game.course}-${showHole}`} courseId={game.course} holeIndex={showHole} balls={balls} focus={focus} activeSeat={game.turn?.seat ?? null} canShoot={canShoot} shooter={canShoot && myBall ? { at: myBall, color: colorOf(me) } : null} onShoot={onShoot} replay={replay} onReplayDone={onReplayDone} />
-        <div className="pf-holebar">
-          <b>Hole {showHole + 1}</b>
-          <span>Par {hole.par}</span>
-          <span className="pf-holename">{hole.name}</span>
-        </div>
-        <div className="pf-status">
-          <span className={`pf-status-text${myTurn && !replay ? " is-you" : ""}`}>{status}</span>
+        {/* One small tag up top, so the hole stays in view. */}
+        <div className="pf-tag">
+          <span className={`pf-tag-main${myTurn && !replay ? " is-you" : ""}`}>
+            <b>{showHole + 1}</b>
+            <span className="pf-tag-par">Par {hole.par}</span>
+            <span className="pf-tag-status">{status}</span>
+          </span>
           {game.canSkip && !myTurn && !replay && up && !practice && (
             <button type="button" className="pf-btn pf-btn--small pf-btn--ghost" onClick={() => putt.send({ type: "skip" })}>
-              <SkipForward size={15} /> Skip {up.name}
+              <SkipForward size={15} /> Skip
             </button>
           )}
         </div>
@@ -477,7 +484,7 @@ function GameScreen({ putt, game, practice = false, onAgain }) {
             </small>
           </div>
         )}
-        {canShoot && <p className="pf-hint">Drag sideways to aim · Pull back, then push forward to putt</p>}
+        {canShoot && !tipsSeen && <p className="pf-hint">Drag sideways to aim · Pull back, push forward to putt</p>}
         {callout && (
           <div key={callout.at} className={`pf-callout is-${callout.kind}`}>
             {callout.who && <small>{callout.who}</small>}

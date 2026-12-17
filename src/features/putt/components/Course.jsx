@@ -797,7 +797,7 @@ export default function Course({ courseId, holeIndex, balls = [], focus = null, 
           dir = aimVector(towardCup(at));
         }
         const backBy = (rolling ? 3.2 : CAM_BACK) * (portrait ? 1.15 : 1);
-        const up = rolling ? 2.1 : portrait ? 1.45 : 1.25;
+        const up = rolling ? 2.1 : portrait ? 1.7 : 1.4;
         const gh = groundAt(at[0], at[1]);
         wantPos = W(at[0] - dir[0] * backBy, at[1] - dir[1] * backBy, gh + up);
         wantLook = W(at[0] + dir[0] * (rolling ? 1.2 : 2.0), at[1] + dir[1] * (rolling ? 1.2 : 2.0), gh);
@@ -881,9 +881,11 @@ export default function Course({ courseId, holeIndex, balls = [], focus = null, 
       </div>
       <div className="pf-tools">
         <button type="button" className="pf-tool" aria-label="See the whole hole" onClick={() => overviewToggle.current?.()}>
-          <MapIcon size={20} />
+          <MapIcon size={18} />
         </button>
-        {canShoot && !replay && (
+      </div>
+      {canShoot && !replay && (
+        <div className="pf-aim">
           <>
             <button type="button" className="pf-tool" aria-label="Aim left" onPointerDown={(e) => startTurn(e, -0.012)} onPointerUp={stopTurn} onPointerLeave={stopTurn} onPointerCancel={stopTurn}>
               <RotateCcw size={20} />
@@ -892,8 +894,8 @@ export default function Course({ courseId, holeIndex, balls = [], focus = null, 
               <RotateCw size={20} />
             </button>
           </>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

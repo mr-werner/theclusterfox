@@ -69,6 +69,21 @@ const kingL = "B2/1 F#3 B2 F#3 | C#3 G#3 C3 G3 | B2 F#3 B2 F#3 | D3 A3 D3/2 |";
 const sca = { Am: "A2/1 E3 A3", G: "G2/1 D3 G3", C: "C3/1 G3 C4", D: "D3/1 A3 D4", Em: "E2/1 B2 E3" };
 const scarboroughLeft = ["Am", "Am", "G", "Am", "C", "Am", "D", "Em", "Am", "C", "Am", "G", "Am", "G", "G"].map(c => sca[c]).join(" | ");
 
+// Added 2026-12-17
+const joyR =
+  "D5/2 C#5/1.5 B4/.5 | A4/3 G4/1 | F#4/2 E4/2 | D4/3 A4/1 | B4/3 B4/1 | C#5/3 C#5/1 | D5/3 D5/1 | " +
+  "D5/1 C#5 B4 A4 | A4/1.5 G4/.5 F#4/1 D5 | D5/1 C#5 B4 A4 | A4/1.5 G4/.5 F#4/1 F#4 | F#4/1 F#4 F#4 F#4/.5 G4 | A4/3 G4/.5 F#4 | " +
+  "E4/1 E4 E4 E4/.5 F#4 | G4/3 F#4/.5 E4 | D4/1 D5/2 B4/1 | A4/1.5 G4/.5 F#4/1 G4 | F#4/2 E4/2 | D4/4 |";
+const jD = "[D3 A3]";
+const jA = "[A2 G3]";
+const joyL =
+  `${jD}/3 ${jA}/1 | ${jD}/4 | ${jD}/2 ${jA}/2 | ${jD}/4 | [G2 D3]/4 | ${jA}/4 | ${jD}/4 | ` +
+  `${jD}/4 | ${jD}/4 | ${jD}/4 | ${jD}/4 | ${jD}/4 | ${jD}/4 | ` +
+  `${jA}/4 | ${jA}/4 | ${jD}/2 [G2 D3]/2 | ${jD}/2 ${jA}/2 | ${jD}/2 ${jA}/2 | [D3 A3 D4]/4 |`;
+
+const largoR = "E4/1.5 G4/.5 G4/2 | E4/1.5 D4/.5 C4/2 | D4/1 E4 G4 E4 | D4/4 | E4/1.5 G4/.5 G4/2 | E4/1.5 D4/.5 C4/2 | D4/1 E4 D4/1.5 C4/.5 | C4/4 |";
+const largoL = "[C3 G3]/4 | [C3 G3]/4 | [C3 G3]/2 [G2 D3]/2 | [G2 D3]/4 | [C3 G3]/4 | [A2 E3]/2 [F2 C3]/2 | [G2 D3]/4 | [C3 G3]/4 |";
+
 export const NEW_SONGS = [
   makeSong({
     id: "silent-night",
@@ -166,6 +181,44 @@ export const NEW_SONGS = [
     about: "The opening of the Serenade in G (1787), ending on a G chord.",
     right: "G4/1 r/.5 D4 G4/1 r/.5 D4 | G4/.5 D4 G4 B4 D5/2 | C5/1 r/.5 A4 C5/1 r/.5 A4 | C5/.5 A4 F#4 A4 D4/2 | G4/1 r/.5 D4 G4/1 r/.5 D4 | G4/.5 D4 G4 B4 D5/2 | C5/1 r/.5 A4 C5/1 r/.5 A4 | C5/.5 A4 F#4 A4 [B3 D4 G4]/2 |",
     left: "[G2 G3]/2 r | G2 [B2 D3] | [D3 F#3] r | D2 [C3 F#3] | [G2 G3] r | G2 [B2 D3] | [D3 F#3] r | D2 G2 |",
+  }),
+  // Added 2026-12-17
+  makeSong({
+    id: "london-bridge",
+    title: "London Bridge Is Falling Down",
+    composer: "Traditional English",
+    tags: ["start", "folk"],
+    level: 1,
+    bpm: 100,
+    added: "2026-12-17",
+    about: "A nursery rhyme sung for centuries. The left hand holds one chord for each bar.",
+    right: "G4/1.5 A4/.5 G4/1 F4 | E4 F4 G4/2 | D4/1 E4 F4/2 | E4/1 F4 G4/2 | G4/1.5 A4/.5 G4/1 F4 | E4 F4 G4/2 | D4/2 G4 | E4 C4 |",
+    left: "[C3 G3]/4 | [C3 G3]/4 | [G2 D3]/4 | [C3 G3]/4 | [C3 G3]/4 | [C3 G3]/4 | [G2 D3]/4 | [C3 G3]/4 |",
+  }),
+  makeSong({
+    id: "joy-to-the-world",
+    title: "Joy to the World",
+    composer: "Lowell Mason",
+    tags: ["folk"],
+    level: 2,
+    bpm: 96,
+    key: 2,
+    added: "2026-12-17",
+    about: "The hymn tune Antioch (1839), set to Isaac Watts's words. It opens by walking straight down the D major scale.",
+    right: joyR,
+    left: joyL,
+  }),
+  makeSong({
+    id: "new-world-largo",
+    title: "Largo from the New World Symphony",
+    composer: "Antonín Dvořák",
+    tags: ["classical"],
+    level: 2,
+    bpm: 60,
+    added: "2026-12-17",
+    about: "The slow English horn tune from Symphony No. 9 (1893), played twice: once with a plain left hand, then with chords that move.",
+    right: `${largoR} ${largoR}`,
+    left: `${largoL.replace("[A2 E3]/2 [F2 C3]/2", "[C3 G3]/4")} ${largoL}`,
   }),
 ];
 

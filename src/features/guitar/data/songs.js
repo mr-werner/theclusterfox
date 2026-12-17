@@ -248,6 +248,53 @@ export const SONGS = [
       "A4/2 A4/1 | E5/2 E5/1 | B4/1.5 C5/0.5 B4/1 | A4/3 | r/1 E5/1 G5/1 | A5/2 G5/1 | E5/1 F#5/1 D5/1 | E5/3 | " +
       "A5/2 A5/1 | G5/2 E5/1 | E5/1 D5/1 C5/1 | B4/3 | A4/2 E5/1 | D5/2 C5/1 | B4/1 A4/1 G4/1 | A4/3",
   },
+  // Added 2026-12-17
+  {
+    id: "deck-the-halls",
+    title: "Deck the Halls",
+    by: "Traditional Welsh (1700s)",
+    sig: "4/4",
+    bpm: 108,
+    key: "C",
+    level: 1,
+    added: "2026-12-17",
+    chords: "C | C | G7 | G7 C | C | C | G7 | G7 C | G7 | C G | Em D | G | C | C | F C | G7 C",
+    melody:
+      "G4/1.5 F4/0.5 E4/1 D4/1 | C4/1 D4/1 E4/1 C4/1 | D4/0.5 E4/0.5 F4/0.5 D4/0.5 E4/1.5 D4/0.5 | C4/1 B3/1 C4/2 | " +
+      "G4/1.5 F4/0.5 E4/1 D4/1 | C4/1 D4/1 E4/1 C4/1 | D4/0.5 E4/0.5 F4/0.5 D4/0.5 E4/1.5 D4/0.5 | C4/1 B3/1 C4/2 | " +
+      "D4/1.5 E4/0.5 F4/1 D4/1 | E4/1.5 F4/0.5 G4/1 D4/1 | E4/0.5 F#4/0.5 G4/1 A4/0.5 B4/0.5 C5/1 | B4/1 A4/1 G4/2 | " +
+      "G4/1.5 F4/0.5 E4/1 D4/1 | C4/1 D4/1 E4/1 C4/1 | A4/0.5 A4/0.5 A4/0.5 A4/0.5 G4/1.5 F4/0.5 | E4/1 D4/1 C4/2",
+  },
+  {
+    id: "frere-jacques",
+    title: "Frère Jacques",
+    by: "Traditional French (1700s)",
+    sig: "4/4",
+    bpm: 100,
+    key: "C",
+    level: 1,
+    added: "2026-12-17",
+    chords: "C | C | C | C | C | C | C G7 | C",
+    melody:
+      "C4/1 D4/1 E4/1 C4/1 | C4/1 D4/1 E4/1 C4/1 | E4/1 F4/1 G4/2 | E4/1 F4/1 G4/2 | " +
+      "G4/0.5 A4/0.5 G4/0.5 F4/0.5 E4/1 C4/1 | G4/0.5 A4/0.5 G4/0.5 F4/0.5 E4/1 C4/1 | C4/1 G3/1 C4/2 | C4/1 G3/1 C4/2",
+  },
+  {
+    id: "we-wish-you",
+    title: "We Wish You a Merry Christmas",
+    by: "Traditional English (West Country)",
+    sig: "3/4",
+    bpm: 120,
+    key: "G",
+    level: 2,
+    added: "2026-12-17",
+    pickup: 1,
+    chords: "G | C | A7 | D | B7 | Em | C D7 | G | G | D | A7 | D | G | D7 | C D7 | G",
+    melody:
+      "D4/1 | G4/1 G4/0.5 A4/0.5 G4/0.5 F#4/0.5 | E4/1 E4/1 E4/1 | A4/1 A4/0.5 B4/0.5 A4/0.5 G4/0.5 | F#4/1 D4/1 D4/1 | " +
+      "B4/1 B4/0.5 C5/0.5 B4/0.5 A4/0.5 | G4/1 E4/1 D4/0.5 D4/0.5 | E4/1 A4/1 F#4/1 | G4/2 D4/1 | " +
+      "G4/1 G4/1 G4/1 | F#4/2 F#4/1 | G4/1 F#4/1 E4/1 | D4/2 A4/1 | B4/1 A4/1 G4/1 | D5/1 D4/1 D4/0.5 D4/0.5 | E4/1 A4/1 F#4/1 | G4/3",
+  },
 ];
 
 /** Scales and warm-ups: lead practice that isn't a song. */

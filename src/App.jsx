@@ -73,6 +73,8 @@ const CupPage = lazy(() => import("./features/cup/CupPage"));
 const HoopPage = lazy(() => import("./features/hoop/HoopPage"));
 // BowlFox is 3D bowling with friends (three.js); it loads on demand too.
 const BowlPage = lazy(() => import("./features/bowl/BowlPage"));
+// PuttFox is 3D mini golf with friends (three.js); it loads on demand too.
+const PuttPage = lazy(() => import("./features/putt/PuttPage"));
 // CribFox is the two-phone baby monitor; it loads on demand too.
 const CribPage = lazy(() => import("./features/crib/CribPage"));
 // DeutschFuchs carries its word list, path and drills, so it loads on demand too.
@@ -162,6 +164,14 @@ export default function App() {
                 element={
                     <Suspense fallback={null}>
                         <BowlPage />
+                    </Suspense>
+                }
+            />
+            <Route
+                path="/putt"
+                element={
+                    <Suspense fallback={null}>
+                        <PuttPage />
                     </Suspense>
                 }
             />

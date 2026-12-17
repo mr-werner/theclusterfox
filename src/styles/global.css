@@ -45,6 +45,7 @@
   --cupfox: #ff7a2e;
   --hoopfox: #8f6bff;
   --bowlfox: #ff3fa4;
+  --puttfox: #48e07a;
   --cribfox: #ffe08a;
   --flyfox: #4c8dff;
   --climbfox: #e0552a;
@@ -538,6 +539,17 @@ select {
       145deg,
       #ff3fa4,
       #0f1638
+    );
+}
+
+.app-icon--puttfox {
+  color: #ffd23f;
+
+  background:
+    linear-gradient(
+      145deg,
+      #48e07a,
+      #0b2016
     );
 }
 

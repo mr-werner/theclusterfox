@@ -1,0 +1,19 @@
+/* PuttFox identity: a summer evening at the putt-putt. Deep turf green,
+   sunshine yellow flags, flamingo pink, and a chunky, friendly scoreboard
+   type. */
+@import url("https://fonts.googleapis.com/css2?family=Lilita+One&family=DM+Sans:wght@500;600;700&display=swap");
+
+.appbar[data-app="puttfox"] {
+  --ab-bg: rgba(8, 26, 17, 0.94);
+  --ab-fg: #f3fff5;
+  --ab-muted: rgba(243, 255, 245, 0.64);
+  --ab-line: rgba(72, 224, 122, 0.24);
+  --ab-accent: #48e07a;
+  --ab-accent-ink: #062010;
+  --ab-font: "Lilita One", system-ui, sans-serif;
+  --ab-name-size: 1.25rem;
+  --ab-name-weight: 400;
+  --ab-name-spacing: 0.02em;
+  --ab-radius: 12px;
+  --ab-menu-bg: #123222;
+}

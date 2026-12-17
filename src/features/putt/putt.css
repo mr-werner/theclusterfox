@@ -1,0 +1,495 @@
+.pf {
+  --bg: #0b2016;
+  --card: #123222;
+  --card-2: #1b4430;
+  --line: rgba(120, 230, 150, 0.2);
+  --fg: #f3fff5;
+  --muted: rgba(243, 255, 245, 0.66);
+  --pink: #ff6f91;
+  --blue: #48e07a;
+  --gold: #ffd23f;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 46px, transparent 46px 92px),
+    radial-gradient(120% 50% at 50% -10%, rgba(255, 210, 63, 0.2), transparent 60%),
+    var(--bg);
+  color: var(--fg);
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 17px;
+}
+.pf * { box-sizing: border-box; }
+.pf h1, .pf h2, .pf h3 { margin: 0; line-height: 1.1; font-family: "Lilita One", system-ui, sans-serif; font-weight: 400; }
+.pf h1 { font-size: 2.3rem; }
+.pf h2 { font-size: 1.25rem; }
+.pf h3 { font-size: 1rem; }
+.pf p { margin: 0; line-height: 1.4; }
+.pf-muted { color: var(--muted); font-size: 0.95rem; }
+.pf-center { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pf-pad { padding: 40px 16px; }
+.pf-big { font-size: 1.7rem !important; }
+.pf-round { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+.pf-note { margin-top: 10px; }
+
+.pf-wrap {
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 18px 16px calc(32px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pf-wrap--wide { max-width: 980px; }
+.pf-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pf-banner, .pf-error {
+  margin: 8px 16px 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  position: relative;
+  z-index: 30;
+}
+.pf-banner { background: #3a3210; color: #ffe58a; text-align: center; }
+.pf-error { background: #4a1424; color: #ffd6e8; cursor: pointer; }
+.pf-playing .pf-banner, .pf-playing .pf-error { position: absolute; top: 64px; left: 0; right: 0; }
+
+/* The start page. */
+.pf-hero { text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; padding: 8px 0 4px; }
+.pf-hero p { color: var(--muted); max-width: 34ch; }
+.pf label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.pf label span { font-size: 0.85rem; color: var(--muted); letter-spacing: 0.02em; }
+.pf input {
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  min-width: 0;
+}
+.pf input:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+.pf-btn {
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #062010;
+  background: linear-gradient(180deg, #7cf0a0, #34c463);
+  border: 0;
+  border-radius: 14px;
+  padding: 13px 18px;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(72, 224, 122, 0.3);
+}
+.pf-btn:disabled { opacity: 0.5; cursor: default; }
+.pf-btn--ghost { background: rgba(8, 26, 17, 0.55); color: var(--fg); border: 1px solid var(--line); box-shadow: none; }
+.pf-btn--small { padding: 8px 12px; font-size: 0.92rem; }
+.pf-btn--go { font-family: "Lilita One", system-ui, sans-serif; font-weight: 400; font-size: 1.2rem; padding: 15px 24px; width: 100%; }
+.pf-btn--icon { padding: 0; width: 46px; height: 46px; flex: none; border-radius: 12px; }
+.pf-link { font: inherit; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; padding: 6px; align-self: center; display: inline-flex; align-items: center; gap: 6px; }
+.pf-col { display: flex; flex-direction: column; gap: 14px; width: 100%; min-width: 0; }
+.pf-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.pf-linkbox {
+  display: block;
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88rem;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px dashed rgba(255, 111, 145, 0.6);
+  border-radius: 12px;
+  padding: 10px 12px;
+  word-break: break-all;
+}
+.pf-recent {
+  font: inherit;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  text-align: left;
+}
+.pf-rules summary { font-family: "Lilita One", system-ui, sans-serif; font-size: 1.1rem; cursor: pointer; }
+.pf-rules ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; color: var(--muted); }
+.pf-rules b { color: var(--fg); }
+.pf-dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 6px currentColor; }
+.pf-crown { color: var(--gold); }
+
+/* The lobby. */
+.pf-lobby { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 860px) {
+  .pf-lobby { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; }
+  .pf-chat-card { position: sticky; top: 12px; height: min(640px, calc(100dvh - 100px)); }
+}
+.pf-chat-card { min-height: 360px; min-width: 0; }
+.pf-roster { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.pf-roster li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  text-align: left;
+}
+.pf-roster em { font-style: normal; font-weight: 500; font-size: 0.85rem; color: var(--muted); }
+
+/* The game: the course on top (or on the left), scores and chat below (or on the right). */
+.pf-playing { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.pf-playing > .appbar { flex: none; }
+.pf-game { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 58fr) minmax(0, 42fr); position: relative; }
+@media (min-width: 900px) {
+  .pf-game { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) 400px; }
+}
+.pf-stage { position: relative; min-height: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.pf-course { position: absolute; inset: 0; }
+.pf-canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.pf-status {
+  position: absolute;
+  top: 48px;
+  left: 10px;
+  right: 64px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+.pf-status > * { pointer-events: auto; }
+.pf-status-text {
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(6, 22, 14, 0.78);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(6px);
+}
+.pf-status-text.is-you { color: #2a0610; background: var(--gold); border-color: var(--gold); box-shadow: 0 0 16px rgba(255, 210, 63, 0.5); }
+.pf-hint {
+  position: absolute;
+  top: 92px;
+  left: 10px;
+  max-width: calc(100% - 80px);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(6, 22, 14, 0.7);
+  color: var(--muted);
+  pointer-events: none;
+  animation: pf-fade 0.4s ease-out;
+}
+.pf-callout {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: "Lilita One", system-ui, sans-serif;
+  font-size: clamp(1.8rem, 8vw, 3.4rem);
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 0 18px rgba(72, 224, 122, 0.9), 0 3px 0 rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  animation: pf-pop 1.8s ease-out forwards;
+}
+.pf-callout small { font-family: "DM Sans", system-ui, sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--muted); text-shadow: none; }
+.pf-callout.is-ace { color: var(--gold); text-shadow: 0 0 22px rgba(255, 111, 145, 0.95), 0 3px 0 rgba(0, 0, 0, 0.4); font-size: clamp(2.4rem, 12vw, 4.6rem); }
+.pf-callout.is-birdie, .pf-callout.is-in { color: var(--blue); }
+.pf-callout.is-miss { color: #c9cfe6; font-size: clamp(1.4rem, 6vw, 2.4rem); }
+@keyframes pf-pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  12% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+  20% { transform: translate(-50%, -50%) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -60%) scale(1); }
+}
+@keyframes pf-fade { from { opacity: 0; } }
+.pf-toast {
+  font: inherit;
+  position: absolute;
+  left: 10px;
+  bottom: 52px;
+  max-width: min(80%, 360px);
+  text-align: left;
+  padding: 8px 12px;
+  border-radius: 14px 14px 14px 4px;
+  background: rgba(16, 44, 29, 0.92);
+  border: 1px solid rgba(255, 111, 145, 0.4);
+  color: var(--fg);
+  font-size: 0.92rem;
+  cursor: pointer;
+  animation: pf-fade 0.25s ease-out;
+}
+@media (min-width: 900px) { .pf-toast { display: none; } }
+.pf-over {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(3, 12, 7, 0.55);
+  backdrop-filter: blur(3px);
+}
+.pf-over-card {
+  width: min(380px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  background: var(--card);
+  border: 1px solid rgba(255, 111, 145, 0.4);
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: 0 0 40px rgba(255, 111, 145, 0.25);
+}
+.pf-final { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.pf-final li { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+.pf-final li.is-you { border-color: var(--pink); }
+.pf-final li span { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.pf-final b { font-family: "Lilita One", system-ui, sans-serif; font-weight: 400; font-size: 1.4rem; color: var(--gold); }
+
+/* Scores, chat and invite: tabs on a phone, a column on a computer. */
+.pf-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: rgba(8, 26, 17, 0.92); border-top: 1px solid var(--line); }
+@media (min-width: 900px) { .pf-side { border-top: 0; border-left: 1px solid var(--line); } }
+.pf-tabs { display: flex; flex: none; gap: 4px; padding: 8px 10px 0; }
+.pf-tabs button {
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  flex: 1;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 8px 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.pf-tabs button.is-on { color: var(--fg); border-bottom-color: var(--pink); }
+.pf-badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--pink); color: #2a0610; font-size: 0.78rem; display: inline-grid; place-items: center; }
+.pf-panel { display: none; flex: 1; min-height: 0; overflow: auto; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); flex-direction: column; gap: 10px; }
+.pf-panel.is-on { display: flex; }
+.pf-panel--invite { align-items: center; text-align: center; }
+.pf-panel--chat { overflow: hidden; }
+.pf-leave { font-size: 0.88rem; }
+.pf-leave.is-sure { color: #ffa3b8; }
+.pf-history h3 { margin-bottom: 6px; }
+.pf-history ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.92rem; }
+.pf-history li { display: flex; justify-content: space-between; gap: 12px; }
+
+/* Chat. */
+.pf-chat { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.pf-chat-list { list-style: none; margin: 0; padding: 4px 2px; flex: 1; min-height: 80px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.pf-chat-list li { max-width: 86%; padding: 7px 11px; border-radius: 14px 14px 14px 4px; background: var(--card-2); line-height: 1.35; overflow-wrap: anywhere; align-self: flex-start; }
+.pf-chat-list li b { display: block; font-size: 0.78rem; }
+.pf-chat-list li.is-mine { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: rgba(255, 111, 145, 0.2); }
+.pf-chat-list li.pf-chat-empty { background: none; max-width: none; align-self: center; text-align: center; }
+.pf-quick { display: flex; gap: 6px; overflow-x: auto; flex: none; padding-bottom: 2px; }
+.pf-quick button {
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  flex: none;
+  color: var(--fg);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+.pf-chat-form { display: flex; gap: 8px; flex: none; }
+.pf-chat-form input { flex: 1; padding: 11px 12px; }
+
+/* The hero on the start page: a ball rolling into a cup with a flag. */
+.pf-hero-art { position: relative; width: 190px; height: 110px; }
+.pf-hero-art::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%, #4fd07a, #1f7a3e 70%);
+  box-shadow: 0 0 24px rgba(72, 224, 122, 0.35);
+}
+.pf-hero-cup { position: absolute; right: 44px; bottom: 9px; width: 26px; height: 10px; border-radius: 50%; background: #071209; }
+.pf-hero-flag { position: absolute; right: 56px; bottom: 14px; width: 3px; height: 86px; background: #f4f4f4; border-radius: 2px; }
+.pf-hero-flag::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 2px;
+  width: 34px;
+  height: 24px;
+  background: var(--pink);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transform-origin: 0 50%;
+  animation: pf-flag 1.2s ease-in-out infinite alternate;
+}
+.pf-hero-ball {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #ffd9a8 45%, #ff8a3a);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+  animation: pf-hero-roll 3.2s ease-in-out infinite;
+}
+@keyframes pf-flag { to { transform: scaleX(0.8) skewY(4deg); } }
+@keyframes pf-hero-roll {
+  0% { transform: translateX(0) scale(1); opacity: 1; }
+  55% { transform: translateX(112px) scale(1); opacity: 1; }
+  65% { transform: translateX(118px) translateY(6px) scale(0.6); opacity: 0; }
+  100% { transform: translateX(0) scale(1); opacity: 0; }
+}
+
+/* Course choice. */
+.pf-courses { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.pf-course-pick {
+  font: inherit;
+  color: var(--fg);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  cursor: pointer;
+  min-width: 0;
+}
+.pf-course-pick b { font-family: "Lilita One", system-ui, sans-serif; font-weight: 400; font-size: 1.1rem; }
+.pf-course-pick span { font-size: 0.84rem; color: var(--muted); line-height: 1.3; }
+.pf-course-pick small { font-size: 0.75rem; font-weight: 700; color: var(--gold); }
+.pf-course-pick--park { background: linear-gradient(160deg, #1f6b3a, #12301f 70%); }
+.pf-course-pick--space { background: linear-gradient(160deg, #3a1f7a, #1a0e3a 70%); }
+.pf-course-pick.is-on { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255, 210, 63, 0.25), 0 0 18px rgba(255, 210, 63, 0.25); }
+.pf-course-pick:disabled { cursor: default; opacity: 0.8; }
+@media (max-width: 380px) { .pf-courses { grid-template-columns: 1fr; } }
+.pf-row small { font-weight: 500; color: var(--muted); }
+
+/* Over the course: hole, aim buttons, power meter. */
+.pf-holebar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 64px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  pointer-events: none;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.pf-holebar b { font-family: "Lilita One", system-ui, sans-serif; font-weight: 400; font-size: 1.25rem; color: var(--gold); }
+.pf-holebar span { font-size: 0.9rem; }
+.pf-holename { color: rgba(255, 255, 255, 0.85); overflow: hidden; text-overflow: ellipsis; }
+.pf-holebanner {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: "Lilita One", system-ui, sans-serif;
+  font-size: clamp(2.2rem, 10vw, 3.6rem);
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 20px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: pf-pop 2.4s ease-out forwards;
+}
+.pf-holebanner small { font-family: "DM Sans", system-ui, sans-serif; font-size: 1rem; font-weight: 700; }
+.pf-tools { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 8px; }
+.pf-tool {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(6, 22, 14, 0.62);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.pf-tool:active { background: rgba(255, 210, 63, 0.4); }
+.pf-meter {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 46%;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  background: rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+.pf-meter span { position: absolute; inset: 0; transform-origin: 50% 100%; transform: scaleY(0); }
+.pf-canvas { cursor: crosshair; }
+
+/* The scorecard. */
+.pf-coursename { font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+.pf-card-scroll { overflow-x: auto; flex: none; -webkit-overflow-scrolling: touch; border-radius: 12px; border: 1px solid var(--line); }
+.pf-sheet { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 0.88rem; background: var(--bg); }
+.pf-sheet th, .pf-sheet td { border: 1px solid rgba(72, 224, 122, 0.14); padding: 5px 0; text-align: center; font-weight: 700; }
+.pf-sheet thead th { font-size: 0.75rem; color: var(--muted); }
+.pf-sheet thead th.is-now { color: var(--gold); }
+.pf-par td, .pf-par th { font-size: 0.75rem; color: var(--muted); font-weight: 600 !important; }
+.pf-sheet-name { text-align: left !important; padding: 5px 8px !important; white-space: nowrap; position: sticky; left: 0; background: var(--bg); z-index: 1; min-width: 92px; max-width: 120px; }
+.pf-sheet-row { display: flex; align-items: center; gap: 6px; }
+.pf-sheet-who { overflow: hidden; text-overflow: ellipsis; }
+.pf-sheet-name em { font-style: normal; font-weight: 500; font-size: 0.72rem; color: var(--muted); }
+.pf-sheet tr.is-up .pf-sheet-name { color: var(--gold); }
+.pf-sheet tr.is-you { background: rgba(255, 111, 145, 0.06); }
+.pf-sheet td { min-width: 30px; }
+.pf-sheet td.is-now { box-shadow: inset 0 0 0 2px var(--gold); }
+.pf-sheet td small { color: var(--muted); font-weight: 600; }
+.pf-sheet td.is-under { color: var(--blue); }
+.pf-sheet td.is-ace { color: var(--gold); text-shadow: 0 0 8px rgba(255, 210, 63, 0.8); }
+.pf-sheet td.is-over { color: var(--pink); }
+.pf-sheet td.is-skipped { opacity: 0.45; }
+.pf-total { font-family: "Lilita One", system-ui, sans-serif; font-weight: 400 !important; font-size: 1.1rem; color: var(--gold); min-width: 52px; }
+.pf-total small { display: block; font-family: "DM Sans", system-ui, sans-serif; font-size: 0.7rem; color: var(--muted); }
+.pf-final b small { font-family: "DM Sans", system-ui, sans-serif; font-size: 0.8rem; color: var(--muted); }
+.pf a.pf-btn { color: #062010; }

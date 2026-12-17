@@ -1,6 +1,7 @@
 import Parachute from "../components/icons/Parachute.js";
 import Basketball from "../components/icons/Basketball.js";
 import BowlingPin from "../components/icons/BowlingPin.js";
+import GolfFlag from "../components/icons/GolfFlag.js";
 import Stretch from "../components/icons/Stretch.js";
 import { Activity, Ambulance, Baby, BookOpen, CalendarRange, CarFront, ChefHat, ChevronsUp, CloudSun, CupSoda, Cog, DraftingCompass, Droplets, Dumbbell, Fish, Flame, Flashlight, Languages, Flower2, GraduationCap, Guitar, Luggage, Medal, MonitorPlay, Mountain, MountainSnow, PersonStanding, Piano, Plane, ShoppingBasket, Sigma, Sprout, Trophy, Wind, Wrench, Zap } from "lucide-react";
 
@@ -115,6 +116,16 @@ export const apps = [
     path: "/bowl",
     icon: BowlingPin,
     accent: "bowlfox",
+  },
+  {
+    id: "puttfox",
+    category: "fun",
+    name: "Putt",
+    subtitle: "PuttFox",
+    description: "Silly mini golf • Play with friends • Live chat",
+    path: "/putt",
+    icon: GolfFlag,
+    accent: "puttfox",
   },
   {
     id: "cribfox",

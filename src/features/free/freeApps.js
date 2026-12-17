@@ -476,6 +476,7 @@ const categories = [
       { name: "STVR", alt: "Netflix", url: "https://www.stvr.sk/", mark: "ST", color: "#0b4ea2", description: "Slovakia's public broadcaster, with free TV archives, films, news and live channels." },
       { name: "BNT", alt: "Netflix", url: "https://bnt.bg/", mark: "BN", color: "#00966e", description: "Bulgarian National Television, with live channels, archive programs and news online." },
       { name: "RTS Planeta", alt: "Netflix", url: "https://www.rtsplaneta.rs/", mark: "RP", color: "#c6363c", description: "Serbia's public broadcaster RTS, with series, films, archive programs and live channels." },
+      { name: "TNU", alt: "Netflix", url: "https://www.tnu.com.uy/", mark: "TN", color: "#0038a8", description: "Televisión Nacional Uruguay, the public TV channel, with live TV and programs online." },
     ],
   },
   {
@@ -595,6 +596,7 @@ const categories = [
       { name: "STVR Rádio", alt: "Spotify", url: "https://www.stvr.sk/radio", mark: "SR", color: "#0b4ea2", description: "Slovakia's public radio stations, including Rádio Slovensko and Devín, live and on demand." },
       { name: "Binar", alt: "Spotify", url: "https://binar.bg/", mark: "Bi", color: "#d62612", description: "Bulgarian National Radio's free platform for live radio, podcasts and music." },
       { name: "RTS Radio", alt: "Spotify", url: "https://www.rts.rs/page/radio/sr.html", mark: "RR", color: "#c6363c", description: "Serbia's public radio stations, including Radio Beograd 1, 2 and 202, live and on demand." },
+      { name: "Radio Uruguay", alt: "Spotify", url: "https://radiouruguay.uy/", mark: "RU", color: "#0038a8", description: "Uruguay's public radio stations, streaming live news, culture and music." },
     ],
   },
   {
@@ -649,6 +651,7 @@ const categories = [
       { name: "Slovakiana", alt: "Scribd", url: "https://www.slovakiana.sk/", mark: "Sk", color: "#7b2d26", description: "Slovakia's digital cultural heritage portal, with free books, artworks, photos and recordings." },
       { name: "National Library of Bulgaria", alt: "Scribd", url: "https://www.nationallibrary.bg/", mark: "NL", color: "#7b2d26", description: "Bulgaria's National Library, with free digitized manuscripts, old books and periodicals." },
       { name: "Digitalna NBS", alt: "Scribd", url: "https://digitalna.nb.rs/", mark: "NB", color: "#0c4076", description: "The National Library of Serbia's digital library, with free old books, manuscripts and newspapers." },
+      { name: "Biblioteca País", alt: "Kindle Unlimited", url: "https://bibliotecapais.ceibal.edu.uy/", mark: "BP", color: "#00a3e0", description: "Plan Ceibal's free digital library of e-books for readers in Uruguay." },
     ],
   },
   {
@@ -883,6 +886,8 @@ const categories = [
       { name: "Emokykla", alt: "paid tutoring", url: "https://www.emokykla.lt/", mark: "eM", color: "#006a44", description: "Lithuania's free national portal of school lessons and digital learning resources." },
       { name: "E-učbeniki", alt: "paid textbooks", url: "https://eucbeniki.sio.si/", mark: "eU", color: "#0057a8", description: "Slovenia's free interactive e-textbooks for primary and secondary school subjects." },
       { name: "Ucha.se", alt: "paid tutoring", url: "https://ucha.se/", mark: "Us", color: "#2e7d32", description: "Bulgaria's largest video lesson library for school subjects, from a Bulgarian company." },
+      { name: "Ceibal", alt: "paid tutoring", url: "https://www.ceibal.edu.uy/", mark: "Ce", color: "#00a3e0", description: "Uruguay's national digital education programme, with free learning platforms and English courses." },
+      { name: "Uruguay Educa", alt: "paid tutoring", url: "https://uruguayeduca.anep.edu.uy/", mark: "UE", color: "#0038a8", description: "Uruguay's free public education portal, with lessons and resources for students and teachers." },
     ],
   },
   {

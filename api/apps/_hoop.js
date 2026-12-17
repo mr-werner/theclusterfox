@@ -6,7 +6,8 @@ import { act, newGame, view, GameError, GAME_CODE, cleanCode, cleanName } from "
 // /api/apps/hoop — HoopFox challenges (db/migrations/026).
 //   GET  ?game=&player=&v=      the challenge as this player sees it;
 //                               { same: true } when nothing changed since v
-//   POST { op: "create", player, name }      a new challenge and its code
+//   POST { op: "create", player, name, mode }  a new challenge and its code
+//                               (mode "arcade" or "threes")
 //   POST { op: "join"|"act", game, player, name, action }
 //
 // The invite link carries the code, which is long and random, so the link
@@ -72,7 +73,7 @@ export default async function hoop(req, res) {
       await db`delete from public.hoop_games where updated_at < now() - interval '30 days'`;
       for (let attempt = 0; attempt < 5; attempt++) {
         const code = newCode();
-        const state = newGame({ code, hostId: player, hostName: name, now: Date.now() });
+        const state = newGame({ code, hostId: player, hostName: name, now: Date.now(), mode: input.mode });
         const rows = await db`
           insert into public.hoop_games (code, state) values (${code}, ${JSON.stringify(state)}::jsonb)
           on conflict (code) do nothing returning version`;

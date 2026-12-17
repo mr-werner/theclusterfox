@@ -340,3 +340,38 @@
   .hf-led-num { font-size: 1.55rem; }
   .hf-tip, .hf-three { font-size: 0.9rem; padding: 5px 12px; }
 }
+
+/* Game picker and the bigger practice buttons. */
+.hf-seg { border: 0; padding: 0; margin: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+.hf-seg legend { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+.hf-seg button {
+  flex: 1;
+  font: inherit;
+  font-weight: 700;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+  cursor: pointer;
+}
+.hf-seg button.is-on { background: var(--neon); color: #0e0a1c; border-color: var(--neon); }
+.hf-btn--mode { justify-content: flex-start; text-align: left; }
+.hf-btn--mode span { display: flex; flex-direction: column; }
+.hf-btn--mode small { font-weight: 500; font-size: 0.82rem; opacity: 0.8; }
+
+/* The hoop starting to move: a cooler banner than 3-point time. */
+.hf-three--move { background: linear-gradient(90deg, var(--neon), #2bb8d6); animation: none; }
+.hf-tip--money { color: #1a0a02; background: linear-gradient(90deg, #fff4e8, #c9b6ff); font-weight: 700; }
+
+/* The contest's 25 balls: five racks of five, the money ball bigger. */
+.hf-racks { display: flex; gap: 8px; padding: 6px 10px; border-radius: 999px; background: rgba(8, 6, 16, 0.78); border: 1px solid rgba(143, 107, 255, 0.35); }
+.hf-rack { display: flex; align-items: center; gap: 3px; }
+.hf-racks i { display: block; width: 9px; height: 9px; border-radius: 50%; background: rgba(244, 239, 255, 0.2); }
+.hf-racks i.is-money { width: 12px; height: 12px; box-shadow: 0 0 0 2px rgba(201, 182, 255, 0.5); }
+.hf-racks i.is-made { background: var(--led); }
+.hf-racks i.is-money.is-made { background: linear-gradient(90deg, #fff4e8 50%, var(--neon) 50%); }
+.hf-racks i.is-miss { background: rgba(255, 61, 110, 0.55); }
+.hf-racks--small { display: flex; width: fit-content; gap: 5px; padding: 3px 6px; margin-top: 4px; background: transparent; border: 0; }
+.hf-racks--small i { width: 6px; height: 6px; }
+.hf-racks--small i.is-money { width: 8px; height: 8px; }

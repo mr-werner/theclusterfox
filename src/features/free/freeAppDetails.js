@@ -600,6 +600,11 @@ export const freeAppDetails = {
   "RTS Planeta": { limits: ["region", "freeTier"], note: "Much is free to stream; some shows only play in Serbia or need a paid plan." },
   "RTS Radio": { note: "Live public radio, available worldwide." },
   "Digitalna NBS": { note: "Free public collections from the National Library of Serbia." },
+  "TNU": { note: "Free public TV livestreams and programs." },
+  "Radio Uruguay": { note: "Live public radio, available worldwide." },
+  "Biblioteca País": { limits: ["region"], note: "Free for people in Uruguay; most books need a free Ceibal or national account." },
+  "Ceibal": { limits: ["region"], note: "Free public programme; most platforms are for students and teachers in Uruguay." },
+  "Uruguay Educa": { note: "Free public portal from Uruguay's education authority ANEP." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1040,4 +1045,9 @@ export const freeAppCountries = {
   "RTS Planeta": "Serbia",
   "RTS Radio": "Serbia",
   "Digitalna NBS": "Serbia",
+  "TNU": "Uruguay",
+  "Radio Uruguay": "Uruguay",
+  "Biblioteca País": "Uruguay",
+  "Ceibal": "Uruguay",
+  "Uruguay Educa": "Uruguay",
 };

@@ -477,6 +477,7 @@ const categories = [
       { name: "BNT", alt: "Netflix", url: "https://bnt.bg/", mark: "BN", color: "#00966e", description: "Bulgarian National Television, with live channels, archive programs and news online." },
       { name: "RTS Planeta", alt: "Netflix", url: "https://www.rtsplaneta.rs/", mark: "RP", color: "#c6363c", description: "Serbia's public broadcaster RTS, with series, films, archive programs and live channels." },
       { name: "TNU", alt: "Netflix", url: "https://www.tnu.com.uy/", mark: "TN", color: "#0038a8", description: "Televisión Nacional Uruguay, the public TV channel, with live TV and programs online." },
+      { name: "LSM Replay", alt: "Netflix", url: "https://replay.lsm.lv/", mark: "LS", color: "#9e3039", description: "Latvia's public media platform, with free shows, films, documentaries and live LTV channels." },
     ],
   },
   {
@@ -597,6 +598,7 @@ const categories = [
       { name: "Binar", alt: "Spotify", url: "https://binar.bg/", mark: "Bi", color: "#d62612", description: "Bulgarian National Radio's free platform for live radio, podcasts and music." },
       { name: "RTS Radio", alt: "Spotify", url: "https://www.rts.rs/page/radio/sr.html", mark: "RR", color: "#c6363c", description: "Serbia's public radio stations, including Radio Beograd 1, 2 and 202, live and on demand." },
       { name: "Radio Uruguay", alt: "Spotify", url: "https://radiouruguay.uy/", mark: "RU", color: "#0038a8", description: "Uruguay's public radio stations, streaming live news, culture and music." },
+      { name: "Latvijas Radio", alt: "Spotify", url: "https://replay.lsm.lv/lv/radio", mark: "LR", color: "#9e3039", description: "Latvia's public radio stations and podcasts, live and on demand." },
     ],
   },
   {
@@ -652,6 +654,7 @@ const categories = [
       { name: "National Library of Bulgaria", alt: "Scribd", url: "https://www.nationallibrary.bg/", mark: "NL", color: "#7b2d26", description: "Bulgaria's National Library, with free digitized manuscripts, old books and periodicals." },
       { name: "Digitalna NBS", alt: "Scribd", url: "https://digitalna.nb.rs/", mark: "NB", color: "#0c4076", description: "The National Library of Serbia's digital library, with free old books, manuscripts and newspapers." },
       { name: "Biblioteca País", alt: "Kindle Unlimited", url: "https://bibliotecapais.ceibal.edu.uy/", mark: "BP", color: "#00a3e0", description: "Plan Ceibal's free digital library of e-books for readers in Uruguay." },
+      { name: "Latvian National Digital Library", alt: "Scribd", url: "https://gramatas.lndb.lv/", mark: "LN", color: "#5d4037", description: "Free digitized Latvian books, from early prints to modern works, from the National Library of Latvia." },
     ],
   },
   {
@@ -940,6 +943,7 @@ const categories = [
       { name: "Fran", alt: "paid dictionaries", url: "https://fran.si/", mark: "Fr", color: "#1b5e20", description: "The Slovenian Academy's free portal of Slovene dictionaries and language advice." },
       { name: "Slovník JÚĽŠ", alt: "paid dictionaries", url: "https://slovnik.juls.savba.sk/", mark: "SJ", color: "#0b4ea2", description: "The Slovak Academy's free search across the main Slovak dictionaries and spelling rules." },
       { name: "Rechnik na balgarskiya ezik", alt: "paid dictionaries", url: "https://ibl.bas.bg/rbe/", mark: "RB", color: "#00966e", description: "The Bulgarian Academy of Sciences' free online dictionary of the Bulgarian language." },
+      { name: "Tēzaurs.lv", alt: "paid dictionaries", url: "https://tezaurs.lv/", mark: "Tē", color: "#9e3039", description: "The largest free dictionary of the Latvian language, from the University of Latvia." },
     ],
   },
 ];

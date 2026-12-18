@@ -605,6 +605,10 @@ export const freeAppDetails = {
   "Biblioteca País": { limits: ["region"], note: "Free for people in Uruguay; most books need a free Ceibal or national account." },
   "Ceibal": { limits: ["region"], note: "Free public programme; most platforms are for students and teachers in Uruguay." },
   "Uruguay Educa": { note: "Free public portal from Uruguay's education authority ANEP." },
+  "LSM Replay": { limits: ["region"], note: "Free public TV; some films and sports only play in Latvia." },
+  "Latvijas Radio": { note: "Live public radio and podcasts, available worldwide." },
+  "Latvian National Digital Library": { note: "Free public collections from the National Library of Latvia." },
+  "Tēzaurs.lv": { note: "Free dictionary from the University of Latvia's AI lab." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1050,4 +1054,8 @@ export const freeAppCountries = {
   "Biblioteca País": "Uruguay",
   "Ceibal": "Uruguay",
   "Uruguay Educa": "Uruguay",
+  "LSM Replay": "Latvia",
+  "Latvijas Radio": "Latvia",
+  "Latvian National Digital Library": "Latvia",
+  "Tēzaurs.lv": "Latvia",
 };

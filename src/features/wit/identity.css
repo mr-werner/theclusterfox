@@ -1,0 +1,31 @@
+/* WitFox identity: a late-night comedy club. A deep curtain-red stage, a
+   warm spotlight yellow, a brick-dark backdrop, chunky marquee letters and a
+   friendly rounded body face. Follows the phone's light or dark setting. */
+@import url("https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@500;700;800;900&display=swap");
+
+.appbar[data-app="witfox"] {
+  --ab-bg: rgba(24, 10, 16, 0.92);
+  --ab-fg: #fff4e6;
+  --ab-muted: rgba(255, 244, 230, 0.62);
+  --ab-line: rgba(255, 209, 102, 0.22);
+  --ab-accent: #ffd166;
+  --ab-accent-ink: #2a0d14;
+  --ab-font: "Nunito", system-ui, sans-serif;
+  --ab-name-size: 1.1rem;
+  --ab-name-weight: 900;
+  --ab-name-spacing: 0.01em;
+  --ab-radius: 12px;
+  --ab-menu-bg: #2a121c;
+}
+
+@media (prefers-color-scheme: light) {
+  .appbar[data-app="witfox"] {
+    --ab-bg: rgba(255, 247, 236, 0.94);
+    --ab-fg: #2a0d14;
+    --ab-muted: rgba(42, 13, 20, 0.6);
+    --ab-line: rgba(200, 40, 60, 0.2);
+    --ab-accent: #d62845;
+    --ab-accent-ink: #ffffff;
+    --ab-menu-bg: #fff7ec;
+  }
+}

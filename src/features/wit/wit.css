@@ -1,0 +1,298 @@
+.wit {
+  --wit-bg: #180a10;
+  --wit-bg-2: #22101a;
+  --wit-panel: #2a121c;
+  --wit-panel-2: #361826;
+  --wit-line: rgba(255, 220, 200, 0.12);
+  --wit-line-strong: rgba(255, 209, 102, 0.5);
+  --wit-fg: #fff4e6;
+  --wit-muted: rgba(255, 244, 230, 0.66);
+  --wit-accent: #ff4d5e;
+  --wit-accent-2: #ffd166;
+  --wit-accent-ink: #ffffff;
+  --wit-spot: #ffd166;
+  --wit-spot-ink: #2a0d14;
+  --wit-good: #43d9a3;
+  --wit-bad: #ff6b6b;
+  --wit-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(60% 45% at 50% -8%, rgba(255, 209, 102, 0.2), transparent 65%),
+    repeating-linear-gradient(90deg, rgba(120, 10, 30, 0.22) 0 18px, rgba(60, 0, 15, 0.22) 18px 36px) top / 100% 90px no-repeat,
+    var(--wit-bg);
+  color: var(--wit-fg);
+  font-family: "Nunito", system-ui, sans-serif;
+  font-size: 17px;
+  overflow-x: hidden;
+}
+@media (prefers-color-scheme: light) {
+  .wit {
+    --wit-bg: #fff7ec;
+    --wit-bg-2: #fbeedd;
+    --wit-panel: #ffffff;
+    --wit-panel-2: #fff1df;
+    --wit-line: rgba(80, 20, 30, 0.12);
+    --wit-line-strong: rgba(214, 40, 69, 0.45);
+    --wit-fg: #2a0d14;
+    --wit-muted: rgba(42, 13, 20, 0.64);
+    --wit-accent: #d62845;
+    --wit-accent-2: #c98a00;
+    --wit-spot: #ffcf4a;
+    --wit-good: #0f9e6e;
+    --wit-bad: #d63a3a;
+    --wit-shadow: 0 8px 24px rgba(90, 30, 20, 0.12);
+    background:
+      radial-gradient(60% 45% at 50% -8%, rgba(255, 196, 60, 0.28), transparent 65%),
+      repeating-linear-gradient(90deg, rgba(214, 40, 69, 0.12) 0 18px, rgba(214, 40, 69, 0.05) 18px 36px) top / 100% 90px no-repeat,
+      var(--wit-bg);
+  }
+}
+.wit * { box-sizing: border-box; }
+.wit-wrap {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px 14px calc(28px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.wit h1, .wit h2 { margin: 0; line-height: 1.15; }
+.wit h1 { font-family: "Luckiest Guy", system-ui, sans-serif; font-weight: 400; font-size: clamp(2rem, 9vw, 2.8rem); letter-spacing: 0.03em; }
+.wit h2 { font-size: 1.25rem; font-weight: 900; }
+.wit p { margin: 0; line-height: 1.45; }
+.wit-muted { color: var(--wit-muted); font-size: 0.93rem; }
+.wit-small { font-size: 0.85rem; }
+.wit-center { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.wit-pad { padding: 40px 0; }
+.wit-label { font-size: 0.75rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--wit-muted); font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
+.wit-stack { display: flex; flex-direction: column; gap: 14px; }
+.wit-stack-sm { display: flex; flex-direction: column; gap: 10px; }
+.wit-row { display: flex; gap: 10px; align-items: center; }
+.wit-row.wit-wrap { flex-wrap: wrap; padding: 0; max-width: none; margin: 0; flex-direction: row; }
+.wit-row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.wit-grow { flex: 1 1 0; min-width: 0; }
+.wit-count { font-weight: 600; color: var(--wit-muted); font-size: 0.95rem; }
+
+.wit-card {
+  background: var(--wit-panel);
+  border: 1px solid var(--wit-line);
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--wit-shadow);
+  min-width: 0;
+}
+.wit-enter { animation: wit-in 0.35s ease both; }
+@keyframes wit-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes wit-pop { from { opacity: 0; transform: scale(0.9) translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* buttons and inputs */
+.wit-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 50px; padding: 10px 18px; border-radius: 14px; border: 2px solid transparent;
+  font: inherit; font-weight: 900; font-size: 1.02rem; cursor: pointer; color: var(--wit-fg);
+  transition: transform 0.12s ease, filter 0.12s ease, background 0.12s ease;
+}
+.wit-btn:active:not(:disabled) { transform: scale(0.97); }
+.wit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.wit-btn-primary { background: var(--wit-accent); color: var(--wit-accent-ink); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3); }
+.wit-btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+.wit-btn-ghost { background: transparent; border-color: var(--wit-line-strong); }
+.wit-btn-ghost:hover:not(:disabled) { background: var(--wit-panel-2); }
+.wit-btn-ready { background: var(--wit-good); color: #062a1d; }
+.wit-btn-danger { background: transparent; border-color: var(--wit-bad); color: var(--wit-bad); }
+.wit-btn-sm { min-height: 40px; padding: 6px 12px; font-size: 0.92rem; border-radius: 12px; }
+.wit-btn-xl { min-height: 60px; font-size: 1.15rem; width: 100%; }
+.wit-icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--wit-line); background: transparent; color: var(--wit-fg); cursor: pointer; }
+.wit-link { background: none; border: 0; padding: 4px; color: var(--wit-muted); text-decoration: underline; font: inherit; font-size: 0.9rem; cursor: pointer; }
+.wit-btn:focus-visible, .wit-icon-btn:focus-visible, .wit-pick:focus-visible, .wit-swatch:focus-visible, .wit-seg button:focus-visible, .wit-answer:focus-visible, .wit-chip.is-button:focus-visible, .wit-hb-btn:focus-visible, .wit-link:focus-visible {
+  outline: 3px solid var(--wit-accent-2);
+  outline-offset: 2px;
+}
+.wit-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.wit-input {
+  width: 100%; min-height: 50px; padding: 10px 14px; border-radius: 14px; border: 2px solid var(--wit-line);
+  background: var(--wit-bg-2); color: var(--wit-fg); font: inherit; font-size: 1.05rem; font-weight: 700;
+}
+.wit-input:focus { outline: none; border-color: var(--wit-accent-2); }
+.wit-input-xl { font-size: 1.25rem; resize: none; line-height: 1.35; }
+.wit-code-input { font-family: "Luckiest Guy", system-ui, sans-serif; letter-spacing: 0.25em; font-size: 1.6rem; text-align: center; text-transform: uppercase; }
+
+/* start */
+.wit-start { display: flex; flex-direction: column; gap: 14px; }
+.wit-hero { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 10px 0 4px; }
+.wit-hero h1 { color: var(--wit-spot); text-shadow: 0 3px 0 var(--wit-accent), 0 0 30px rgba(255, 209, 102, 0.35); }
+@media (prefers-color-scheme: light) { .wit-hero h1 { color: var(--wit-accent); text-shadow: 0 3px 0 var(--wit-spot); } }
+.wit-tagline { font-weight: 800; font-size: 1.08rem; }
+.wit-emblem { filter: drop-shadow(0 8px 24px rgba(255, 209, 102, 0.25)); }
+.wit-invite { align-items: center; text-align: center; border-color: var(--wit-line-strong); }
+.wit-code-big { font-family: "Luckiest Guy", system-ui, sans-serif; font-size: clamp(2rem, 10vw, 2.8rem); letter-spacing: 0.16em; color: var(--wit-spot); }
+@media (prefers-color-scheme: light) { .wit-code-big { color: var(--wit-accent); } }
+.wit-or { display: flex; align-items: center; gap: 10px; color: var(--wit-muted); font-size: 0.85rem; }
+.wit-or::before, .wit-or::after { content: ""; flex: 1; height: 1px; background: var(--wit-line); }
+.wit-how summary { font-weight: 900; cursor: pointer; font-size: 1.05rem; }
+.wit-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
+.wit-profile { display: flex; flex-direction: column; gap: 14px; }
+.wit-avatar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; }
+.wit-pick { display: grid; place-items: center; padding: 4px; border-radius: 14px; border: 2px solid transparent; background: var(--wit-bg-2); cursor: pointer; }
+.wit-pick.is-on { border-color: var(--wit-accent-2); background: var(--wit-panel-2); }
+.wit-color-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.wit-swatch { width: 38px; height: 38px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.15); }
+.wit-swatch.is-on { border-color: var(--wit-fg); transform: scale(1.08); }
+.wit-swatch:disabled { opacity: 0.25; cursor: not-allowed; }
+
+/* lobby */
+.wit-invite-card { border-color: var(--wit-line-strong); }
+.wit-invite-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.wit-qr-wrap { background: #fff; padding: 6px; border-radius: 12px; line-height: 0; }
+.wit-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 8px; }
+.wit-chip { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 14px; background: var(--wit-bg-2); border: 1px solid var(--wit-line); box-shadow: inset 4px 0 0 var(--pc); color: var(--wit-fg); font: inherit; text-align: left; min-width: 0; }
+.wit-chip.is-button { cursor: pointer; }
+.wit-chip-av { position: relative; flex: none; line-height: 0; }
+.wit-dot { position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--wit-panel); }
+.wit-dot.is-on { background: var(--wit-good); }
+.wit-dot.is-off { background: #888; }
+.wit-chip-text { display: flex; flex-direction: column; min-width: 0; }
+.wit-chip-name { font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wit-chip-extra { font-size: 0.8rem; color: var(--wit-muted); }
+.wit-you { background: var(--wit-accent-2); color: var(--wit-spot-ink); padding: 0 6px; border-radius: 6px; font-weight: 900; font-size: 0.72rem; }
+.wit-host-tag { margin-left: 4px; }
+.wit-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.wit-seg button { min-height: 42px; padding: 6px 12px; border-radius: 12px; border: 2px solid var(--wit-line); background: var(--wit-bg-2); color: var(--wit-fg); font: inherit; font-weight: 800; font-size: 0.93rem; cursor: pointer; }
+.wit-seg button.is-on { border-color: var(--wit-accent-2); background: var(--wit-panel-2); box-shadow: inset 0 -3px 0 var(--wit-accent-2); }
+.wit-summary { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.wit-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.wit-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--wit-bg-2); overflow-wrap: anywhere; }
+.wit-note { background: var(--wit-panel-2); border: 1px dashed var(--wit-line-strong); border-radius: 14px; padding: 10px 14px; font-weight: 700; }
+.wit-sticky { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; z-index: 5; }
+.wit-table { width: 100%; border-collapse: collapse; }
+.wit-table td, .wit-table th { padding: 8px 6px; border-bottom: 1px solid var(--wit-line); text-align: left; vertical-align: middle; }
+.wit-table td:last-child, .wit-table th:last-child { text-align: right; white-space: nowrap; font-weight: 900; }
+.wit-table-wrap { overflow-x: auto; }
+.wit-final-table tr.is-me td { background: var(--wit-panel-2); }
+.wit-inline-player { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; }
+
+/* banners */
+.wit-banner, .wit-error { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; font-weight: 800; }
+.wit-banner { background: var(--wit-panel-2); border: 1px solid var(--wit-line-strong); }
+.wit-error { background: rgba(255, 107, 107, 0.16); border: 1px solid var(--wit-bad); cursor: pointer; }
+
+/* host bar */
+.wit-hostbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px; border-radius: 16px; background: var(--wit-panel); border: 1px solid var(--wit-line); }
+.wit-hostbar-tag { display: inline-flex; align-items: center; gap: 4px; font-weight: 900; font-size: 0.85rem; color: var(--wit-accent-2); padding: 0 6px; }
+.wit-hb-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 4px 10px; border-radius: 10px; border: 1px solid var(--wit-line); background: var(--wit-bg-2); color: var(--wit-fg); font: inherit; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
+
+/* header with the clock */
+.wit-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.wit-head-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.wit-round-tag { display: inline-flex; align-items: center; gap: 8px; font-weight: 900; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.wit-round-tag b { background: var(--wit-spot); color: var(--wit-spot-ink); padding: 1px 8px; border-radius: 8px; }
+.wit-timer { position: relative; display: grid; place-items: center; flex: none; }
+.wit-timer svg { position: absolute; inset: 0; }
+.wit-timer span { position: relative; font-weight: 900; font-size: 1.2rem; }
+.wit-timer-track { fill: var(--wit-panel); stroke: var(--wit-line); stroke-width: 6; }
+.wit-timer-fill { fill: none; stroke: var(--wit-spot); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.25s linear; }
+.wit-timer.is-urgent .wit-timer-fill { stroke: var(--wit-accent); }
+.wit-timer.is-urgent span { color: var(--wit-accent); animation: wit-pulse 0.5s ease infinite alternate; }
+.wit-timer-none { border-radius: 50%; border: 3px solid var(--wit-line); background: var(--wit-panel); }
+@keyframes wit-pulse { to { transform: scale(1.15); } }
+
+/* intro */
+.wit-intro { position: relative; min-height: 55vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; overflow: hidden; border-radius: 24px; padding: 30px 18px; background: radial-gradient(60% 60% at 50% 40%, rgba(255, 209, 102, 0.28), transparent 70%), var(--wit-panel); }
+.wit-curtain { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, #8e1028 0 22px, #6a0b1e 22px 44px); animation: wit-curtain 1.1s cubic-bezier(0.6, 0, 0.3, 1) 0.2s both; transform-origin: top; }
+@keyframes wit-curtain { from { transform: scaleY(1); } to { transform: scaleY(0); } }
+.wit-intro-kicker { position: relative; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: var(--wit-muted); }
+.wit-intro-mult { position: relative; font-family: "Luckiest Guy", system-ui, sans-serif; font-weight: 400 !important; font-size: clamp(2.6rem, 14vw, 4rem) !important; color: var(--wit-spot); text-shadow: 0 4px 0 var(--wit-accent); animation: wit-pop 0.5s ease 0.9s both; }
+.wit-intro p { position: relative; max-width: 34ch; }
+
+/* answering */
+.wit-prompt { font-weight: 900; font-size: clamp(1.3rem, 5.5vw, 1.7rem); line-height: 1.25; overflow-wrap: anywhere; }
+.wit-prompt-small { font-weight: 800; font-size: 1.02rem; overflow-wrap: anywhere; }
+.wit-prompt-card { border: 2px solid var(--wit-line-strong); }
+.wit-prompt-mini.is-done { border-color: var(--wit-good); }
+.wit-prompt-mini.is-done .wit-label { color: var(--wit-good); }
+.wit-my-answer { font-weight: 900; font-size: 1.1rem; overflow-wrap: anywhere; min-width: 0; flex: 1; }
+.wit-typing { flex-direction: column; align-items: flex-start; gap: 8px; }
+.wit-faces { display: inline-flex; flex-wrap: wrap; gap: 2px; align-items: center; }
+.wit-face { line-height: 0; animation: wit-pop 0.35s ease both; animation-delay: calc(var(--i) * 0.05s); }
+.wit-face-more { font-weight: 900; font-size: 0.85rem; color: var(--wit-muted); margin-left: 4px; }
+
+/* the stage: prompt and the answers */
+.wit-prompt-stage { text-align: center; padding: 18px 14px; border-radius: 20px; background: radial-gradient(80% 120% at 50% 0%, rgba(255, 209, 102, 0.22), transparent 70%), var(--wit-panel); border: 1px solid var(--wit-line-strong); }
+.wit-versus { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 620px) { .wit-versus:not(.is-many) { grid-template-columns: 1fr 1fr; } }
+.wit-versus.is-many { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.wit-versus li { position: relative; animation: wit-pop 0.45s ease both; animation-delay: var(--d); min-width: 0; }
+.wit-vs { position: absolute; left: 50%; top: -18px; transform: translateX(-50%); z-index: 2; font-family: "Luckiest Guy", system-ui, sans-serif; font-size: 1.3rem; background: var(--wit-accent); color: #fff; padding: 2px 10px 0; border-radius: 10px; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3); }
+@media (min-width: 620px) { .wit-versus:not(.is-many) .wit-vs { left: -6px; top: 50%; transform: translate(-50%, -50%); } }
+.wit-answer {
+  position: relative; width: 100%; min-height: 110px; display: flex; flex-direction: column; justify-content: center; gap: 10px;
+  padding: 18px 16px; border-radius: 20px; border: 3px solid var(--wit-line); background: var(--wit-bg-2); color: var(--wit-fg);
+  font: inherit; text-align: center; cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+button.wit-answer:hover:not(:disabled) { border-color: var(--wit-accent-2); }
+button.wit-answer:active:not(:disabled) { transform: scale(0.98); }
+.wit-answer:disabled { cursor: default; }
+.wit-answer.is-picked { border-color: var(--wit-spot); background: var(--wit-panel-2); box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.25), 0 0 28px rgba(255, 209, 102, 0.2); }
+.wit-answer.is-mine { opacity: 0.8; border-style: dashed; }
+.wit-answer-text { font-weight: 900; font-size: clamp(1.2rem, 5vw, 1.45rem); line-height: 1.25; overflow-wrap: anywhere; }
+.wit-answer-text.is-blank { font-style: italic; font-weight: 600; color: var(--wit-muted); }
+.wit-answer-tag { align-self: center; font-size: 0.75rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 8px; border-radius: 8px; background: var(--wit-panel-2); color: var(--wit-muted); }
+.wit-answer-tag.is-pick { background: var(--wit-spot); color: var(--wit-spot-ink); }
+.wit-answer.is-result { cursor: default; text-align: left; box-shadow: inset 0 5px 0 var(--pc); }
+.wit-answer.is-winner { border-color: var(--wit-spot); background: var(--wit-panel-2); }
+.wit-bar { height: 10px; border-radius: 99px; background: var(--wit-panel); overflow: hidden; }
+.wit-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--wit-accent), var(--wit-spot)); border-radius: 99px; width: 0; animation: wit-grow 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s both; }
+@keyframes wit-grow { from { width: 0; } }
+.wit-author { display: flex; align-items: center; justify-content: space-between; gap: 8px; animation: wit-pop 0.45s ease 1.6s both; }
+.wit-author .wit-chip { background: transparent; border: 0; box-shadow: none; padding: 0; }
+.wit-points { font-family: "Luckiest Guy", system-ui, sans-serif; font-size: 1.5rem; color: var(--wit-spot); white-space: nowrap; }
+@media (prefers-color-scheme: light) { .wit-points { color: var(--wit-accent); } }
+.wit-points.is-zero { color: var(--wit-muted); }
+.wit-stamp { position: absolute; top: -12px; right: 12px; font-family: "Luckiest Guy", system-ui, sans-serif; font-size: 1rem; letter-spacing: 0.06em; background: var(--wit-spot); color: var(--wit-spot-ink); padding: 3px 10px 1px; border-radius: 8px; transform: rotate(4deg); animation: wit-stamp 0.4s ease 1.8s both; }
+@keyframes wit-stamp { from { opacity: 0; transform: rotate(4deg) scale(2); } to { opacity: 1; transform: rotate(4deg) scale(1); } }
+.wit-banner-big { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; padding: 14px; border-radius: 18px; background: var(--wit-accent); color: #fff; animation: wit-pop 0.5s ease 2s both; }
+.wit-banner-big b { font-family: "Luckiest Guy", system-ui, sans-serif; font-weight: 400; font-size: 1.8rem; letter-spacing: 0.03em; }
+
+/* scores */
+.wit-board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.wit-board li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 16px; background: var(--wit-panel); border: 1px solid var(--wit-line); box-shadow: inset 5px 0 0 var(--pc); animation: wit-pop 0.4s ease both; animation-delay: var(--d); }
+.wit-board li.is-me { border-color: var(--wit-line-strong); }
+.wit-rank { font-family: "Luckiest Guy", system-ui, sans-serif; font-size: 1.3rem; width: 26px; text-align: center; color: var(--wit-muted); }
+.wit-board li:first-child .wit-rank { color: var(--wit-spot); }
+.wit-board-name { flex: 1; min-width: 0; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wit-delta { font-weight: 900; color: var(--wit-good); font-size: 0.9rem; }
+.wit-board-score { font-size: 1.15rem; }
+
+/* final */
+.wit-winner { border-color: var(--wit-line-strong); background: radial-gradient(70% 90% at 50% 0%, rgba(255, 209, 102, 0.28), transparent 70%), var(--wit-panel); }
+.wit-winner-avs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; animation: wit-pop 0.6s ease both; }
+.wit-winner h1 { color: var(--wit-spot); }
+@media (prefers-color-scheme: light) { .wit-winner h1 { color: var(--wit-accent); } }
+.wit-best { border: 2px dashed var(--wit-line-strong); }
+.wit-best-text { font-weight: 900; font-size: 1.4rem; overflow-wrap: anywhere; }
+.wit-awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+.wit-award { box-shadow: inset 0 5px 0 var(--pc), var(--wit-shadow); gap: 4px; }
+.wit-award-icon { font-size: 1.8rem; }
+.wit-confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 30; }
+.wit-confetti i { position: absolute; top: -20px; border-radius: 2px; animation: wit-fall linear both; }
+@keyframes wit-fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+/* footer and sheets */
+.wit-foot { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; align-items: center; color: var(--wit-muted); font-size: 0.88rem; padding-top: 8px; border-top: 1px solid var(--wit-line); }
+.wit-conn { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; }
+.wit-conn.is-on { color: var(--wit-good); }
+.wit-conn.is-off { color: var(--wit-bad); }
+.wit-sheet-back { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: flex; align-items: flex-end; justify-content: center; z-index: 40; }
+.wit-sheet { width: 100%; max-width: 560px; max-height: 85vh; overflow: auto; background: var(--wit-panel); color: var(--wit-fg); border-radius: 22px 22px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; font-family: "Nunito", system-ui, sans-serif; }
+.wit-sheet-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.wit-sheet-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wit *, .wit *::before, .wit *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition: none !important; }
+  .wit-curtain { display: none; }
+}

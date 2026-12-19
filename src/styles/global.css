@@ -47,6 +47,7 @@
   --bowlfox: #ff3fa4;
   --puttfox: #48e07a;
   --impostor: #ff7a3d;
+  --witfox: #ffd166;
   --cribfox: #ffe08a;
   --flyfox: #4c8dff;
   --climbfox: #e0552a;
@@ -562,6 +563,17 @@ select {
       145deg,
       #ff7a3d,
       #151024
+    );
+}
+
+.app-icon--witfox {
+  color: #ffd166;
+
+  background:
+    linear-gradient(
+      145deg,
+      #d62845,
+      #180a10
     );
 }
 

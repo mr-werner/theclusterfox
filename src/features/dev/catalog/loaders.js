@@ -356,3 +356,16 @@ export async function impostor() {
   }));
   return { groups: groupBy(items, i => i.group, k => catName.get(k) ?? k) };
 }
+
+export async function witfox() {
+  const { PROMPTS = [], TOPICS = [] } = await import("../../wit/data/prompts.js");
+  const topicName = new Map(TOPICS.map(t => [t.id, t.name]));
+  const items = PROMPTS.map(p => ({
+    id: p.id,
+    title: p.text,
+    meta: [p.id, p.minAge >= 13 ? "grown-ups (13+)" : "all ages", p.active ? null : "retired"].filter(Boolean).join(" · "),
+    tags: [p.topic, p.minAge >= 13 ? "grown-ups" : "family"],
+    group: p.topic,
+  }));
+  return { groups: groupBy(items, i => i.group, k => topicName.get(k) ?? k) };
+}

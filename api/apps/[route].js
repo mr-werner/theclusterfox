@@ -13,6 +13,7 @@
 //   /api/apps/bowl                BowlFox: bowling with friends, with chat (GET to watch, POST to bowl)
 //   /api/apps/putt                PuttFox: mini golf with friends, with chat (GET to watch, POST to putt)
 //   /api/apps/impostor            The Impostor Answer: party game rooms (GET to watch, POST to play)
+//   /api/apps/wit                 WitFox: head-to-head answer rooms (GET to watch, POST to play)
 //   /api/apps/crib      (POST)    CribFox: pairs a baby monitor phone with a viewer
 //   /api/apps/overpass  (POST)    OpenStreetMap data for every app, when the
 //                                 browser can't reach Overpass itself
@@ -27,8 +28,9 @@ import hoop from "./_hoop.js";
 import bowl from "./_bowl.js";
 import putt from "./_putt.js";
 import impostor from "./_impostor.js";
+import wit from "./_wit.js";
 
-const ROUTES = { books, book, standard, "book-text": bookText, "food-search": foodSearch, overpass, fishbowl, crib, cup, hoop, bowl, putt, impostor };
+const ROUTES = { books, book, standard, "book-text": bookText, "food-search": foodSearch, overpass, fishbowl, crib, cup, hoop, bowl, putt, impostor, wit };
 
 export const config = { maxDuration: 30 };
 
@@ -41,7 +43,7 @@ export default async function handler(req, res) {
     console.error(`/api/apps/${req.query.route}:`, error);
     if (req.query.route === "crib") return res.status(502).json({ error: "The server hiccuped. Trying again…" });
     if (req.query.route === "cup" || req.query.route === "hoop" || req.query.route === "bowl" || req.query.route === "putt") return res.status(502).json({ error: "The game server hiccuped. Try again in a moment." });
-    if (req.query.route === "fishbowl" || req.query.route === "impostor") return res.status(502).json({ error: "The game server hiccuped. Try again in a moment." });
+    if (req.query.route === "fishbowl" || req.query.route === "impostor" || req.query.route === "wit") return res.status(502).json({ error: "The game server hiccuped. Try again in a moment." });
     return res.status(502).json({ error: "The book source didn't answer. Try again in a moment." });
   }
 }

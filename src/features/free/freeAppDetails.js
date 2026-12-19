@@ -609,6 +609,11 @@ export const freeAppDetails = {
   "Latvijas Radio": { note: "Live public radio and podcasts, available worldwide." },
   "Latvian National Digital Library": { note: "Free public collections from the National Library of Latvia." },
   "Tēzaurs.lv": { note: "Free dictionary from the University of Latvia's AI lab." },
+  "RTL Play": { limits: ["ads", "region"], note: "Free with ads; some shows only play in Luxembourg." },
+  "Radio 100,7": { note: "Live public radio and podcasts, available worldwide." },
+  "eluxemburgensia": { note: "Free public collections from the National Library of Luxembourg." },
+  "Heydoo": { note: "Free public materials from Luxembourg's Ministry of Education." },
+  "LOD": { note: "Free official dictionary from the Zenter fir d'Lëtzebuerger Sprooch." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1058,4 +1063,9 @@ export const freeAppCountries = {
   "Latvijas Radio": "Latvia",
   "Latvian National Digital Library": "Latvia",
   "Tēzaurs.lv": "Latvia",
+  "RTL Play": "Luxembourg",
+  "Radio 100,7": "Luxembourg",
+  "eluxemburgensia": "Luxembourg",
+  "Heydoo": "Luxembourg",
+  "LOD": "Luxembourg",
 };

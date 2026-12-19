@@ -3,7 +3,7 @@ import Basketball from "../components/icons/Basketball.js";
 import BowlingPin from "../components/icons/BowlingPin.js";
 import GolfFlag from "../components/icons/GolfFlag.js";
 import Stretch from "../components/icons/Stretch.js";
-import { Activity, Ambulance, Baby, BookOpen, CalendarRange, CarFront, ChefHat, ChevronsUp, CloudSun, CupSoda, Cog, DraftingCompass, Droplets, Dumbbell, Fish, Flame, Flashlight, Languages, Flower2, GraduationCap, Guitar, Luggage, Medal, MonitorPlay, Mountain, MountainSnow, PersonStanding, Piano, Plane, ShoppingBasket, Sigma, Sprout, Trophy, Wind, Wrench, Zap } from "lucide-react";
+import { Activity, Ambulance, Baby, BookOpen, CalendarRange, CarFront, ChefHat, ChevronsUp, CloudSun, CupSoda, Cog, DraftingCompass, Droplets, Dumbbell, Fish, Flame, Flashlight, Languages, Flower2, GraduationCap, Guitar, Luggage, Medal, MonitorPlay, Mountain, MountainSnow, PersonStanding, Piano, Plane, ShoppingBasket, Sigma, Sprout, Trophy, VenetianMask, Wind, Wrench, Zap } from "lucide-react";
 
 // The home screen groups apps into these, in this order. TaskFox is the hub
 // above them all. An app without a category (or with one not listed here)
@@ -86,6 +86,16 @@ export const apps = [
     path: "/fishbowl",
     icon: Fish,
     accent: "fishbowl",
+  },
+  {
+    id: "impostor",
+    category: "fun",
+    name: "Impostor",
+    subtitle: "The Impostor Answer",
+    description: "Party game • Spot the odd answer • Phones",
+    path: "/impostor",
+    icon: VenetianMask,
+    accent: "impostor",
   },
   {
     id: "cupfox",

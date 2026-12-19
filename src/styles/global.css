@@ -46,6 +46,7 @@
   --hoopfox: #8f6bff;
   --bowlfox: #ff3fa4;
   --puttfox: #48e07a;
+  --impostor: #ff7a3d;
   --cribfox: #ffe08a;
   --flyfox: #4c8dff;
   --climbfox: #e0552a;
@@ -550,6 +551,17 @@ select {
       145deg,
       #48e07a,
       #0b2016
+    );
+}
+
+.app-icon--impostor {
+  color: #ffc933;
+
+  background:
+    linear-gradient(
+      145deg,
+      #ff7a3d,
+      #151024
     );
 }
 

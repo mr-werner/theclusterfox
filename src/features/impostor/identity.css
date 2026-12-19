@@ -1,0 +1,32 @@
+/* The Impostor Answer identity: a mystery party at night. Inky plum case
+   files, fox-orange and amber clue highlights, rubber "CASE CLOSED" stamps,
+   a marquee display face and a friendly rounded body face. Follows the
+   phone's light or dark setting. */
+@import url("https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;500;600;700;800&family=Special+Elite&display=swap");
+
+.appbar[data-app="impostor"] {
+  --ab-bg: rgba(21, 16, 36, 0.92);
+  --ab-fg: #f6f0ff;
+  --ab-muted: rgba(246, 240, 255, 0.62);
+  --ab-line: rgba(255, 122, 61, 0.22);
+  --ab-accent: #ff7a3d;
+  --ab-accent-ink: #1d0d03;
+  --ab-font: "Outfit", system-ui, sans-serif;
+  --ab-name-size: 1.1rem;
+  --ab-name-weight: 800;
+  --ab-name-spacing: 0.01em;
+  --ab-radius: 12px;
+  --ab-menu-bg: #221a38;
+}
+
+@media (prefers-color-scheme: light) {
+  .appbar[data-app="impostor"] {
+    --ab-bg: rgba(255, 248, 240, 0.94);
+    --ab-fg: #241a33;
+    --ab-muted: rgba(36, 26, 51, 0.6);
+    --ab-line: rgba(214, 90, 30, 0.22);
+    --ab-accent: #e8611f;
+    --ab-accent-ink: #ffffff;
+    --ab-menu-bg: #fff8f0;
+  }
+}

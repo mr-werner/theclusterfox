@@ -478,6 +478,7 @@ const categories = [
       { name: "RTS Planeta", alt: "Netflix", url: "https://www.rtsplaneta.rs/", mark: "RP", color: "#c6363c", description: "Serbia's public broadcaster RTS, with series, films, archive programs and live channels." },
       { name: "TNU", alt: "Netflix", url: "https://www.tnu.com.uy/", mark: "TN", color: "#0038a8", description: "Televisión Nacional Uruguay, the public TV channel, with live TV and programs online." },
       { name: "LSM Replay", alt: "Netflix", url: "https://replay.lsm.lv/", mark: "LS", color: "#9e3039", description: "Latvia's public media platform, with free shows, films, documentaries and live LTV channels." },
+      { name: "RTL Play", alt: "Netflix", url: "https://play.rtl.lu/", mark: "RT", color: "#e2001a", description: "RTL Lëtzebuerg's free streaming service, with Luxembourgish shows, news and live TV." },
     ],
   },
   {
@@ -599,6 +600,7 @@ const categories = [
       { name: "RTS Radio", alt: "Spotify", url: "https://www.rts.rs/page/radio/sr.html", mark: "RR", color: "#c6363c", description: "Serbia's public radio stations, including Radio Beograd 1, 2 and 202, live and on demand." },
       { name: "Radio Uruguay", alt: "Spotify", url: "https://radiouruguay.uy/", mark: "RU", color: "#0038a8", description: "Uruguay's public radio stations, streaming live news, culture and music." },
       { name: "Latvijas Radio", alt: "Spotify", url: "https://replay.lsm.lv/lv/radio", mark: "LR", color: "#9e3039", description: "Latvia's public radio stations and podcasts, live and on demand." },
+      { name: "Radio 100,7", alt: "Spotify", url: "https://www.100komma7.lu/", mark: "10", color: "#00a1de", description: "Luxembourg's public radio station, with live culture, news and classical music plus podcasts." },
     ],
   },
   {
@@ -655,6 +657,7 @@ const categories = [
       { name: "Digitalna NBS", alt: "Scribd", url: "https://digitalna.nb.rs/", mark: "NB", color: "#0c4076", description: "The National Library of Serbia's digital library, with free old books, manuscripts and newspapers." },
       { name: "Biblioteca País", alt: "Kindle Unlimited", url: "https://bibliotecapais.ceibal.edu.uy/", mark: "BP", color: "#00a3e0", description: "Plan Ceibal's free digital library of e-books for readers in Uruguay." },
       { name: "Latvian National Digital Library", alt: "Scribd", url: "https://gramatas.lndb.lv/", mark: "LN", color: "#5d4037", description: "Free digitized Latvian books, from early prints to modern works, from the National Library of Latvia." },
+      { name: "eluxemburgensia", alt: "Scribd", url: "https://eluxemburgensia.lu/", mark: "eL", color: "#00a1de", description: "The National Library of Luxembourg's free archive of digitized newspapers, magazines and books." },
     ],
   },
   {
@@ -891,6 +894,7 @@ const categories = [
       { name: "Ucha.se", alt: "paid tutoring", url: "https://ucha.se/", mark: "Us", color: "#2e7d32", description: "Bulgaria's largest video lesson library for school subjects, from a Bulgarian company." },
       { name: "Ceibal", alt: "paid tutoring", url: "https://www.ceibal.edu.uy/", mark: "Ce", color: "#00a3e0", description: "Uruguay's national digital education programme, with free learning platforms and English courses." },
       { name: "Uruguay Educa", alt: "paid tutoring", url: "https://uruguayeduca.anep.edu.uy/", mark: "UE", color: "#0038a8", description: "Uruguay's free public education portal, with lessons and resources for students and teachers." },
+      { name: "Heydoo", alt: "paid tutoring", url: "https://www.heydoo.lu/", mark: "He", color: "#ef3340", description: "Luxembourg's free public portal of lessons and learning materials for every school level." },
     ],
   },
   {
@@ -944,6 +948,7 @@ const categories = [
       { name: "Slovník JÚĽŠ", alt: "paid dictionaries", url: "https://slovnik.juls.savba.sk/", mark: "SJ", color: "#0b4ea2", description: "The Slovak Academy's free search across the main Slovak dictionaries and spelling rules." },
       { name: "Rechnik na balgarskiya ezik", alt: "paid dictionaries", url: "https://ibl.bas.bg/rbe/", mark: "RB", color: "#00966e", description: "The Bulgarian Academy of Sciences' free online dictionary of the Bulgarian language." },
       { name: "Tēzaurs.lv", alt: "paid dictionaries", url: "https://tezaurs.lv/", mark: "Tē", color: "#9e3039", description: "The largest free dictionary of the Latvian language, from the University of Latvia." },
+      { name: "LOD", alt: "paid dictionaries", url: "https://lod.lu/", mark: "LO", color: "#00a1de", description: "The official free Luxembourgish dictionary, with translations into German, French, English and Portuguese." },
     ],
   },
 ];

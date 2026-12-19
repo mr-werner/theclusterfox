@@ -341,3 +341,18 @@ export async function readyfox() {
   });
   return { groups: groupBy(items, i => i.group, k => branchName.get(k) ?? cap(k)) };
 }
+
+export async function impostor() {
+  const { QUESTIONS = [], CATEGORIES = [] } = await import("../../impostor/data/questions.js");
+  const catName = new Map(CATEGORIES.map(c => [c.id, c.name]));
+  const age = { 7: "kids 7+", 10: "family", 13: "teens 13+", 18: "adults 18+" };
+  const items = QUESTIONS.map(q => ({
+    id: q.id,
+    title: q.majority,
+    meta: [q.id, cap(q.difficulty), age[q.minAge] ?? `${q.minAge}+`, q.active ? null : "retired"].filter(Boolean).join(" · "),
+    text: `Impostor: ${q.impostor}`,
+    tags: [q.category, q.difficulty],
+    group: q.category,
+  }));
+  return { groups: groupBy(items, i => i.group, k => catName.get(k) ?? k) };
+}

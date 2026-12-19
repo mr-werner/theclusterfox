@@ -14,6 +14,7 @@ export const CATALOGS = [
   { appId: "leapfox", what: "Every jump drill and the sports and events it plans for", load: loaders.leapfox },
   { appId: "limberfox", what: "Every mobility move, problem area and self-check", load: loaders.limberfox },
   { appId: "deutschfox", what: "Every path unit with its questions, every noun by gender, the sound shifts, the root verb families and prefixes, word-order sentences, reading texts, gender endings, conversations by place and the media library", load: loaders.deutschfox },
+  { appId: "impostor", what: "Every question pair, by topic, with its difficulty and age", load: loaders.impostor },
   { appId: "readyfox", what: "Every job, its fitness test minimums and the official sources", load: loaders.readyfox },
 ];
 

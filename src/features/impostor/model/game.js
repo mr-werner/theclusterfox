@@ -232,8 +232,9 @@ function startRound(s, now, rand) {
     pair: { id: pair.id, majority: pair.majority, impostor: pair.impostor, category: pair.category, difficulty: pair.difficulty === "custom" ? level : pair.difficulty },
     order: shuffle(ids, rand),
     answers: {},
-    peek: null,
+    peek: null, // No Question mode: true once the impostor's own clock has started
     peekEndsAt: null,
+    arrived: [], // who answered, in the order their first answer came in
     readyToVote: [],
     votes: {},
     result: null,
@@ -255,11 +256,23 @@ function toAnswer(s, now) {
   s.endsAt = s.settings.answerSec ? now + secs(s.settings.answerSec) : null;
 }
 
-/** No Question mode: the impostor peeks at a few answers, then gets a short clock. */
-function startPeek(s, now, rand) {
+/**
+ * No Question mode: what the impostor sees. The first few answers from the
+ * others, in the order they came in, shown live as each one arrives.
+ */
+export function peekAnswers(s) {
   const r = s.round;
-  const given = r.players.filter((id) => !isImpostor(s, id) && r.answers[id]).map((id) => r.answers[id]);
-  r.peek = shuffle(given, rand).slice(0, TIMING.peekCount);
+  const order = r.arrived ?? r.players.filter((id) => r.answers[id]);
+  return order
+    .filter((id) => r.players.includes(id) && !isImpostor(s, id) && r.answers[id])
+    .slice(0, TIMING.peekCount)
+    .map((id) => r.answers[id]);
+}
+
+/** No Question mode: everyone else is done (or out of time), so the impostor gets a short clock of their own. */
+function startPeek(s, now) {
+  const r = s.round;
+  r.peek = true;
   r.peekEndsAt = s.settings.answerSec ? Math.max(now + TIMING.impostorPeekSec * 1000, s.endsAt ?? 0) : null;
   s.endsAt = r.peekEndsAt;
 }
@@ -273,8 +286,9 @@ const peekMode = (s) => s.round?.recipe.gets === "answers";
 function answeringDone(s, now, rand, clockRanOut) {
   const r = s.round;
   if (peekMode(s) && !r.peek) {
+    if (r.players.every((id) => r.answers[id])) return true;
     const crewDone = r.players.filter((id) => !isImpostor(s, id)).every((id) => r.answers[id]);
-    if (crewDone || clockRanOut) startPeek(s, now, rand);
+    if (crewDone || clockRanOut) startPeek(s, now);
     return false;
   }
   return clockRanOut || r.players.every((id) => r.answers[id]);
@@ -552,10 +566,12 @@ export function act(state, playerId, action, { now, rand = Math.random } = {}) {
     case "answer": {
       if (s.phase !== "answer") fail("Answering time is over.");
       if (!inRound(s, playerId)) fail("You'll join in next round.");
-      if (peekMode(s) && isImpostor(s, playerId) && !r.peek) fail("Wait a moment: you'll see some answers first.");
+      if (peekMode(s) && isImpostor(s, playerId) && !r.peek && !peekAnswers(s).length) fail("Wait a moment: you'll see the first answer soon.");
       const text = cleanAnswer(action.text);
       if (!text) fail("Type an answer first.");
       r.answers[playerId] = text;
+      r.arrived ??= [];
+      if (!r.arrived.includes(playerId)) r.arrived.push(playerId);
       if (answeringDone(s, now, rand, false)) toDiscuss(s, now);
       return s;
     }
@@ -583,7 +599,7 @@ export function act(state, playerId, action, { now, rand = Math.random } = {}) {
       needHost();
       if (!["deal", "answer", "discuss", "vote"].includes(s.phase)) fail("Nothing to skip right now.");
       if (s.phase === "answer" && peekMode(s) && !r.peek) {
-        startPeek(s, now, rand);
+        startPeek(s, now);
         return s;
       }
       s.paused = null;
@@ -768,7 +784,8 @@ export function view(s, playerId, now) {
         round.gets = r.recipe.knows && imp ? r.recipe.gets : null;
         round.myAnswer = r.answers[playerId] ?? "";
         if (imp && r.recipe.gets === "answers") {
-          round.peek = r.peek;
+          round.peek = peekAnswers(s);
+          round.peekOpen = Boolean(r.peek);
           round.peekEndsAt = r.peekEndsAt;
         }
       }

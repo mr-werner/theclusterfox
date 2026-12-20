@@ -69,7 +69,8 @@ export function Answer({ game, room }) {
   }, [editing]);
 
   if (!r.playing) return <Watching />;
-  const waitingToPeek = r.gets === "answers" && !r.peek;
+    const peeking = r.gets === "answers";
+  const waitingToPeek = peeking && !r.peekOpen && !r.peek?.length;
   const submit = async (e) => {
     e?.preventDefault();
     if (!text.trim()) return;
@@ -78,7 +79,7 @@ export function Answer({ game, room }) {
       setEditing(false);
     }
   };
-  const total = r.peek && r.peekEndsAt ? TIMING.impostorPeekSec : room.settings.answerSec;
+  const total = r.peekOpen && r.peekEndsAt ? TIMING.impostorPeekSec : room.settings.answerSec;
 
   return (
     <div className="imp-stack imp-enter">
@@ -91,7 +92,7 @@ export function Answer({ game, room }) {
           <span className="imp-stamp">Impostor</span>
           <p>
             {r.gets === "answers"
-              ? "You get no question. You'll see a few answers from the others, then make up one that blends in."
+              ? "You get no question. The first few answers from the others pop up here the moment they're sent. Make up one that blends in."
               : "You don't know everyone else's question. Here's a related one as a hint. Answer so you blend in."}
           </p>
         </div>
@@ -109,24 +110,29 @@ export function Answer({ game, room }) {
           <span className="imp-label">
             <Eye size={14} /> Listening in…
           </span>
-          <p className="imp-question">Waiting for the others to answer</p>
-          <p className="imp-muted">
-            {r.submitted} of {room.round.players - 1} answered
-          </p>
+          <p className="imp-question">Waiting for the first answer…</p>
+          <p className="imp-muted">The first {TIMING.peekCount} answers show up here the moment they're sent.</p>
         </div>
-      ) : r.peek ? (
+      ) : peeking ? (
         <div className="imp-question-card is-mystery">
           <span className="imp-label">
-            <Eye size={14} /> Some of their answers
+            <Eye size={14} /> {r.peek.length >= TIMING.peekCount || r.peekOpen ? "Their answers" : "Answers coming in…"}
           </span>
           {r.peek.length ? (
             <ul className="imp-peek">
               {r.peek.map((a, i) => (
-                <li key={i}>“{a}”</li>
+                <li key={i} className="imp-peek-new">
+                  “{a}”
+                </li>
               ))}
             </ul>
           ) : (
             <p className="imp-question">Nobody answered. Make something up!</p>
+          )}
+          {!r.peekOpen && r.peek.length < TIMING.peekCount && (
+            <p className="imp-muted">
+              {r.peek.length} of {TIMING.peekCount} shown. More appear as they come in. You can answer any time.
+            </p>
           )}
         </div>
       ) : (

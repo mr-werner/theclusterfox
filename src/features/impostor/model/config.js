@@ -69,7 +69,7 @@ export const MODES = {
   },
   noquestion: {
     name: "No Question",
-    blurb: "The impostor gets no question. They peek at a few answers and make one up.",
+    blurb: "The impostor gets no question. They watch the first few answers come in live and make one up.",
     impostors: 1,
     knows: true,
     gets: "answers",
@@ -101,7 +101,7 @@ export const TIMING = {
   revealMs: 6500, // how long the results reveal animation runs
   graceMs: 1500, // a tap that lands just after the clock hits zero still counts
   impostorPeekSec: 25, // No Question mode: time to answer after peeking
-  peekCount: 3, // No Question mode: how many answers the impostor sees
+  peekCount: 3, // No Question mode: how many answers the impostor sees, live as they arrive
 };
 
 export const PRESENCE = {

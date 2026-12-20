@@ -479,6 +479,8 @@ const categories = [
       { name: "TNU", alt: "Netflix", url: "https://www.tnu.com.uy/", mark: "TN", color: "#0038a8", description: "Televisión Nacional Uruguay, the public TV channel, with live TV and programs online." },
       { name: "LSM Replay", alt: "Netflix", url: "https://replay.lsm.lv/", mark: "LS", color: "#9e3039", description: "Latvia's public media platform, with free shows, films, documentaries and live LTV channels." },
       { name: "RTL Play", alt: "Netflix", url: "https://play.rtl.lu/", mark: "RT", color: "#e2001a", description: "RTL Lëtzebuerg's free streaming service, with Luxembourgish shows, news and live TV." },
+      { name: "RIK TV", alt: "Netflix", url: "https://tv.rik.cy/", mark: "RK", color: "#0b5fa5", description: "The Cyprus Broadcasting Corporation's TV, with live channels, series and archive programs." },
+      { name: "TVMi", alt: "Netflix", url: "https://tvmi.mt/", mark: "TM", color: "#cf142b", description: "Malta's public broadcaster PBS, with live TV and radio, news and programs on demand." },
     ],
   },
   {
@@ -601,6 +603,7 @@ const categories = [
       { name: "Radio Uruguay", alt: "Spotify", url: "https://radiouruguay.uy/", mark: "RU", color: "#0038a8", description: "Uruguay's public radio stations, streaming live news, culture and music." },
       { name: "Latvijas Radio", alt: "Spotify", url: "https://replay.lsm.lv/lv/radio", mark: "LR", color: "#9e3039", description: "Latvia's public radio stations and podcasts, live and on demand." },
       { name: "Radio 100,7", alt: "Spotify", url: "https://www.100komma7.lu/", mark: "10", color: "#00a1de", description: "Luxembourg's public radio station, with live culture, news and classical music plus podcasts." },
+      { name: "RIK Radio", alt: "Spotify", url: "https://radio.rik.cy/", mark: "RR", color: "#0b5fa5", description: "Cyprus's public radio stations, streaming live news, music and culture." },
     ],
   },
   {

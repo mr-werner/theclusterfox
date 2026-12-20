@@ -614,6 +614,9 @@ export const freeAppDetails = {
   "eluxemburgensia": { note: "Free public collections from the National Library of Luxembourg." },
   "Heydoo": { note: "Free public materials from Luxembourg's Ministry of Education." },
   "LOD": { note: "Free official dictionary from the Zenter fir d'Lëtzebuerger Sprooch." },
+  "RIK TV": { limits: ["region"], note: "Free public TV; some programs only play in Cyprus." },
+  "TVMi": { limits: ["region"], note: "Free public TV and radio; some programs only play in Malta." },
+  "RIK Radio": { note: "Live public radio, available worldwide." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1068,4 +1071,7 @@ export const freeAppCountries = {
   "eluxemburgensia": "Luxembourg",
   "Heydoo": "Luxembourg",
   "LOD": "Luxembourg",
+  "RIK TV": "Cyprus",
+  "RIK Radio": "Cyprus",
+  "TVMi": "Malta",
 };

@@ -92,7 +92,7 @@ export function Answer({ game, room }) {
           <span className="imp-stamp">Impostor</span>
           <p>
             {r.gets === "answers"
-              ? "You get no question. The first few answers from the others pop up here the moment they're sent. Make up one that blends in."
+              ? "You get no question. The first few answers from the others pop up here the moment they're sent. Make up your own that blends in: you can't reuse one you see."
               : "You don't know everyone else's question. Here's a related one as a hint. Answer so you blend in."}
           </p>
         </div>
@@ -156,6 +156,11 @@ export function Answer({ game, room }) {
               aria-label="Your answer"
               onChange={(e) => setText(e.target.value)}
             />
+            {game.error && (
+              <p className="imp-error" role="alert">
+                {game.error}
+              </p>
+            )}
             <button className="imp-btn imp-btn-primary imp-btn-xl" disabled={!text.trim()}>
               <Send size={20} /> {r.myAnswer ? "Update answer" : "Submit"}
             </button>

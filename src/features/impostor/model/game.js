@@ -269,6 +269,18 @@ export function peekAnswers(s) {
     .map((id) => r.answers[id]);
 }
 
+/** Two answers count as the same if they only differ in case, spacing, punctuation or a leading "a", "an" or "the". */
+export const sameAnswer = (a, b) => {
+  const key = (t) =>
+    String(t ?? "")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim()
+      .replace(/^(a|an|the) /, "")
+      .replace(/s$/, "");
+  return key(a) !== "" && key(a) === key(b);
+};
+
 /** No Question mode: everyone else is done (or out of time), so the impostor gets a short clock of their own. */
 function startPeek(s, now) {
   const r = s.round;
@@ -569,6 +581,10 @@ export function act(state, playerId, action, { now, rand = Math.random } = {}) {
       if (peekMode(s) && isImpostor(s, playerId) && !r.peek && !peekAnswers(s).length) fail("Wait a moment: you'll see the first answer soon.");
       const text = cleanAnswer(action.text);
       if (!text) fail("Type an answer first.");
+      // No Question mode: the impostor can't just copy an answer they were shown.
+      if (peekMode(s) && isImpostor(s, playerId) && peekAnswers(s).some((seen) => sameAnswer(seen, text))) {
+        fail("Someone already said that. Come up with your own answer.");
+      }
       r.answers[playerId] = text;
       r.arrived ??= [];
       if (!r.arrived.includes(playerId)) r.arrived.push(playerId);

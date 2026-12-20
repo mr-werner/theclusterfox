@@ -30,6 +30,8 @@ export default function ImpostorPage() {
   }, []);
 
   const inRoom = session && room;
+  // While you're typing an answer, its form shows the error right under it.
+  const answerFormShowsError = room?.phase === "answer" && room.round?.playing && !room.round?.myAnswer;
   const removed = inRoom && !room.me;
   const phaseKey = room ? `${room.game}-${room.phase}-${room.round?.n ?? 0}` : "start";
 
@@ -42,7 +44,7 @@ export default function ImpostorPage() {
             <WifiOff size={16} /> Connection lost. Reconnecting…
           </p>
         )}
-        {error && (
+        {error && !answerFormShowsError && (
           <p className="imp-error" role="alert" onClick={() => setError(null)}>
             {error}
           </p>

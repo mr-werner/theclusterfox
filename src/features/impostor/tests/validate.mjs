@@ -254,7 +254,11 @@ function playRound(s, voteFor) {
   const v = view(s, imp, now).round;
   assert.deepEqual(v.peek, ["first", "second", "third"], "only the first three, in the order they came");
   assert.equal(v.peekOpen, true);
-  s = act(s, imp, { type: "answer", text: "my bluff" }, { now, rand });
+  // No copying what they were shown, even with different case or a "the".
+  for (const copy of ["first", "The First!", "  SECOND ", "thirds"]) {
+    assert.throws(() => act(s, imp, { type: "answer", text: copy }, { now, rand }), /already said/, copy);
+  }
+  s = act(s, imp, { type: "answer", text: "fourth" }, { now, rand }); // not one they were shown
   assert.equal(s.phase, "discuss");
 }
 {

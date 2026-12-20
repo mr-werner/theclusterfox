@@ -234,6 +234,49 @@ function playRound(s, voteFor) {
   assert.equal(view(s, pid(0), now).round.impostorQuestion, null);
 }
 
+// No Question mode, live: the impostor sees the first answers the moment
+// they arrive, in order, never more than three, and can answer any time.
+{
+  let s = room(5, { mode: "noquestion" });
+  s = act(s, pid(0), { type: "start" }, { now, rand });
+  now += TIMING.dealMs + 10;
+  tick(s, now, rand);
+  const imp = s.round.impostors[0];
+  const crew = s.round.players.filter((x) => x !== imp);
+  assert.deepEqual(view(s, imp, now).round.peek, []);
+  assert.throws(() => act(s, imp, { type: "answer", text: "too soon" }, { now, rand }), /first answer/);
+  s = act(s, crew[2], { type: "answer", text: "first" }, { now, rand });
+  assert.deepEqual(view(s, imp, now).round.peek, ["first"]);
+  s = act(s, crew[0], { type: "answer", text: "second" }, { now, rand });
+  s = act(s, crew[3], { type: "answer", text: "third" }, { now, rand });
+  s = act(s, crew[1], { type: "answer", text: "fourth" }, { now, rand });
+  assert.equal(s.phase, "answer", "still waiting on the impostor");
+  const v = view(s, imp, now).round;
+  assert.deepEqual(v.peek, ["first", "second", "third"], "only the first three, in the order they came");
+  assert.equal(v.peekOpen, true);
+  // No copying what they were shown, even with different case or a "the".
+  for (const copy of ["first", "The First!", "  SECOND ", "thirds"]) {
+    assert.throws(() => act(s, imp, { type: "answer", text: copy }, { now, rand }), /already said/, copy);
+  }
+  s = act(s, imp, { type: "answer", text: "fourth" }, { now, rand }); // not one they were shown
+  assert.equal(s.phase, "discuss");
+}
+{
+  // The impostor answers early; the round moves on once the rest are in.
+  let s = room(4, { mode: "noquestion" });
+  s = act(s, pid(0), { type: "start" }, { now, rand });
+  now += TIMING.dealMs + 10;
+  tick(s, now, rand);
+  const imp = s.round.impostors[0];
+  const crew = s.round.players.filter((x) => x !== imp);
+  s = act(s, crew[0], { type: "answer", text: "first" }, { now, rand });
+  s = act(s, imp, { type: "answer", text: "early bluff" }, { now, rand });
+  s = act(s, crew[1], { type: "answer", text: "second" }, { now, rand });
+  assert.equal(s.phase, "answer");
+  s = act(s, crew[2], { type: "answer", text: "third" }, { now, rand });
+  assert.equal(s.phase, "discuss");
+}
+
 // Custom questions only.
 {
   let s = room(3);

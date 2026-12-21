@@ -617,6 +617,9 @@ export const freeAppDetails = {
   "RIK TV": { limits: ["region"], note: "Free public TV; some programs only play in Cyprus." },
   "TVMi": { limits: ["region"], note: "Free public TV and radio; some programs only play in Malta." },
   "RIK Radio": { note: "Live public radio, available worldwide." },
+  "Armenia 1TV": { note: "Free public TV livestreams and programs." },
+  "Public Radio of Armenia": { note: "Live public radio, available worldwide." },
+  "Arar": { note: "Free public collections from the Fundamental Scientific Library of Armenia." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1074,4 +1077,7 @@ export const freeAppCountries = {
   "RIK TV": "Cyprus",
   "RIK Radio": "Cyprus",
   "TVMi": "Malta",
+  "Armenia 1TV": "Armenia",
+  "Public Radio of Armenia": "Armenia",
+  "Arar": "Armenia",
 };

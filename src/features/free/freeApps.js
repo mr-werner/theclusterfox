@@ -481,6 +481,7 @@ const categories = [
       { name: "RTL Play", alt: "Netflix", url: "https://play.rtl.lu/", mark: "RT", color: "#e2001a", description: "RTL Lëtzebuerg's free streaming service, with Luxembourgish shows, news and live TV." },
       { name: "RIK TV", alt: "Netflix", url: "https://tv.rik.cy/", mark: "RK", color: "#0b5fa5", description: "The Cyprus Broadcasting Corporation's TV, with live channels, series and archive programs." },
       { name: "TVMi", alt: "Netflix", url: "https://tvmi.mt/", mark: "TM", color: "#cf142b", description: "Malta's public broadcaster PBS, with live TV and radio, news and programs on demand." },
+      { name: "Armenia 1TV", alt: "Netflix", url: "https://www.1tv.am/", mark: "1T", color: "#d90012", description: "The Public Television of Armenia, with live TV, news and programs online." },
     ],
   },
   {
@@ -604,6 +605,7 @@ const categories = [
       { name: "Latvijas Radio", alt: "Spotify", url: "https://replay.lsm.lv/lv/radio", mark: "LR", color: "#9e3039", description: "Latvia's public radio stations and podcasts, live and on demand." },
       { name: "Radio 100,7", alt: "Spotify", url: "https://www.100komma7.lu/", mark: "10", color: "#00a1de", description: "Luxembourg's public radio station, with live culture, news and classical music plus podcasts." },
       { name: "RIK Radio", alt: "Spotify", url: "https://radio.rik.cy/", mark: "RR", color: "#0b5fa5", description: "Cyprus's public radio stations, streaming live news, music and culture." },
+      { name: "Public Radio of Armenia", alt: "Spotify", url: "https://www.armradio.am/", mark: "PR", color: "#0033a0", description: "Armenia's public radio, streaming live news, music and culture." },
     ],
   },
   {
@@ -661,6 +663,7 @@ const categories = [
       { name: "Biblioteca País", alt: "Kindle Unlimited", url: "https://bibliotecapais.ceibal.edu.uy/", mark: "BP", color: "#00a3e0", description: "Plan Ceibal's free digital library of e-books for readers in Uruguay." },
       { name: "Latvian National Digital Library", alt: "Scribd", url: "https://gramatas.lndb.lv/", mark: "LN", color: "#5d4037", description: "Free digitized Latvian books, from early prints to modern works, from the National Library of Latvia." },
       { name: "eluxemburgensia", alt: "Scribd", url: "https://eluxemburgensia.lu/", mark: "eL", color: "#00a1de", description: "The National Library of Luxembourg's free archive of digitized newspapers, magazines and books." },
+      { name: "Arar", alt: "Scribd", url: "https://arar.sci.am/", mark: "Ar", color: "#f2a800", description: "Armenia's free digital library of old books, periodicals and manuscripts, from the Academy of Sciences' library." },
     ],
   },
   {

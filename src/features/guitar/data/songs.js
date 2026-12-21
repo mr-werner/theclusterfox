@@ -295,6 +295,52 @@ export const SONGS = [
       "B4/1 B4/0.5 C5/0.5 B4/0.5 A4/0.5 | G4/1 E4/1 D4/0.5 D4/0.5 | E4/1 A4/1 F#4/1 | G4/2 D4/1 | " +
       "G4/1 G4/1 G4/1 | F#4/2 F#4/1 | G4/1 F#4/1 E4/1 | D4/2 A4/1 | B4/1 A4/1 G4/1 | D5/1 D4/1 D4/0.5 D4/0.5 | E4/1 A4/1 F#4/1 | G4/3",
   },
+  // Added 2026-12-21
+  {
+    id: "row-your-boat",
+    title: "Row, Row, Row Your Boat",
+    by: "Traditional American (tune 1881)",
+    sig: "6/8",
+    bpm: 84,
+    key: "C",
+    level: 1,
+    added: "2026-12-21",
+    chords: "C | C | C | C | C | C | G7 | C",
+    melody:
+      "C4/1.5 C4/1.5 | C4/1 D4/0.5 E4/1.5 | E4/1 D4/0.5 E4/1 F4/0.5 | G4/3 | " +
+      "C5/0.5 C5/0.5 C5/0.5 G4/0.5 G4/0.5 G4/0.5 | E4/0.5 E4/0.5 E4/0.5 C4/0.5 C4/0.5 C4/0.5 | G4/1 F4/0.5 E4/1 D4/0.5 | C4/3",
+  },
+  {
+    id: "clementine",
+    title: "Oh My Darling, Clementine",
+    by: "Percy Montrose (1884)",
+    sig: "3/4",
+    bpm: 100,
+    key: "C",
+    level: 1,
+    added: "2026-12-21",
+    pickup: 1,
+    chords: "C | C | C | G7 | G7 | C | G7 | C",
+    melody:
+      "C4/0.5 C4/0.5 | C4/1.5 G3/0.5 E4/0.5 E4/0.5 | E4/1.5 C4/0.5 C4/0.5 E4/0.5 | G4/1.5 G4/0.5 F4/0.5 E4/0.5 | D4/2 D4/0.5 E4/0.5 | " +
+      "F4/1.5 F4/0.5 E4/0.5 D4/0.5 | E4/1.5 C4/0.5 C4/0.5 E4/0.5 | D4/1.5 G3/0.5 B3/0.5 D4/0.5 | C4/3",
+  },
+  {
+    id: "good-king-wenceslas",
+    title: "Good King Wenceslas",
+    by: "Traditional (tune from Piae Cantiones, 1582)",
+    sig: "4/4",
+    bpm: 104,
+    key: "G",
+    level: 2,
+    added: "2026-12-21",
+    chords: "G | G | C D | G | G | G | C D | G | G D | G | C D | G | D | G D | G D | G C | G",
+    melody:
+      "G4/1 G4/1 G4/1 A4/1 | G4/1 G4/1 D4/2 | E4/1 D4/1 E4/1 F#4/1 | G4/2 G4/2 | " +
+      "G4/1 G4/1 G4/1 A4/1 | G4/1 G4/1 D4/2 | E4/1 D4/1 E4/1 F#4/1 | G4/2 G4/2 | " +
+      "D5/1 C5/1 B4/1 A4/1 | B4/1 A4/1 G4/2 | E4/1 D4/1 E4/1 F#4/1 | G4/2 G4/2 | " +
+      "D4/1 D4/1 E4/1 F#4/1 | G4/1 G4/1 A4/2 | D5/1 C5/1 B4/1 A4/1 | G4/2 C5/2 | G4/4",
+  },
 ];
 
 /** Scales and warm-ups: lead practice that isn't a song. */

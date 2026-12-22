@@ -482,6 +482,7 @@ const categories = [
       { name: "RIK TV", alt: "Netflix", url: "https://tv.rik.cy/", mark: "RK", color: "#0b5fa5", description: "The Cyprus Broadcasting Corporation's TV, with live channels, series and archive programs." },
       { name: "TVMi", alt: "Netflix", url: "https://tvmi.mt/", mark: "TM", color: "#cf142b", description: "Malta's public broadcaster PBS, with live TV and radio, news and programs on demand." },
       { name: "Armenia 1TV", alt: "Netflix", url: "https://www.1tv.am/", mark: "1T", color: "#d90012", description: "The Public Television of Armenia, with live TV, news and programs online." },
+      { name: "Qazaqstan TV", alt: "Netflix", url: "https://qazaqstan.tv/", mark: "QZ", color: "#00afca", description: "Kazakhstan's national public TV channel, with live TV, series and programs in Kazakh." },
     ],
   },
   {
@@ -606,6 +607,7 @@ const categories = [
       { name: "Radio 100,7", alt: "Spotify", url: "https://www.100komma7.lu/", mark: "10", color: "#00a1de", description: "Luxembourg's public radio station, with live culture, news and classical music plus podcasts." },
       { name: "RIK Radio", alt: "Spotify", url: "https://radio.rik.cy/", mark: "RR", color: "#0b5fa5", description: "Cyprus's public radio stations, streaming live news, music and culture." },
       { name: "Public Radio of Armenia", alt: "Spotify", url: "https://www.armradio.am/", mark: "PR", color: "#0033a0", description: "Armenia's public radio, streaming live news, music and culture." },
+      { name: "Qazaq Radiosy", alt: "Spotify", url: "https://www.qazradio.fm/", mark: "QR", color: "#00afca", description: "Kazakhstan's public radio, streaming live news, music and culture in Kazakh and Russian." },
     ],
   },
   {
@@ -695,6 +697,7 @@ const categories = [
       { name: "Yape", alt: "bank transfers with fees", url: "https://www.yape.com.pe/", mark: "YA", color: "#742284", description: "Peru's most popular payment app, for free instant transfers to friends and shops." },
       { name: "Easypaisa", alt: "bank transfers with fees", url: "https://easypaisa.com.pk/", mark: "EP", color: "#3cb54a", description: "Pakistan's popular mobile wallet for free money transfers, bill payments and shopping." },
       { name: "bKash", alt: "bank transfers with fees", url: "https://www.bkash.com/", mark: "bK", color: "#e2136e", description: "Bangladesh's most widely used mobile wallet for sending money, paying bills and shopping." },
+      { name: "Kaspi.kz", alt: "bank transfers with fees", url: "https://kaspi.kz/", mark: "Ka", color: "#f14635", description: "Kazakhstan's everyday super app for free transfers, payments and shopping." },
     ],
   },
   {
@@ -901,6 +904,7 @@ const categories = [
       { name: "Ceibal", alt: "paid tutoring", url: "https://www.ceibal.edu.uy/", mark: "Ce", color: "#00a3e0", description: "Uruguay's national digital education programme, with free learning platforms and English courses." },
       { name: "Uruguay Educa", alt: "paid tutoring", url: "https://uruguayeduca.anep.edu.uy/", mark: "UE", color: "#0038a8", description: "Uruguay's free public education portal, with lessons and resources for students and teachers." },
       { name: "Heydoo", alt: "paid tutoring", url: "https://www.heydoo.lu/", mark: "He", color: "#ef3340", description: "Luxembourg's free public portal of lessons and learning materials for every school level." },
+      { name: "BilimLand", alt: "paid tutoring", url: "https://bilimland.kz/", mark: "BL", color: "#00afca", description: "Kazakhstan's online school with video lessons and interactive exercises in Kazakh and Russian." },
     ],
   },
   {
@@ -955,6 +959,7 @@ const categories = [
       { name: "Rechnik na balgarskiya ezik", alt: "paid dictionaries", url: "https://ibl.bas.bg/rbe/", mark: "RB", color: "#00966e", description: "The Bulgarian Academy of Sciences' free online dictionary of the Bulgarian language." },
       { name: "Tēzaurs.lv", alt: "paid dictionaries", url: "https://tezaurs.lv/", mark: "Tē", color: "#9e3039", description: "The largest free dictionary of the Latvian language, from the University of Latvia." },
       { name: "LOD", alt: "paid dictionaries", url: "https://lod.lu/", mark: "LO", color: "#00a1de", description: "The official free Luxembourgish dictionary, with translations into German, French, English and Portuguese." },
+      { name: "Sozdik.kz", alt: "paid dictionaries", url: "https://sozdik.kz/", mark: "Sz", color: "#00afca", description: "A free Kazakh–Russian dictionary and translator made in Kazakhstan." },
     ],
   },
 ];

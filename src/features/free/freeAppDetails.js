@@ -620,6 +620,11 @@ export const freeAppDetails = {
   "Armenia 1TV": { note: "Free public TV livestreams and programs." },
   "Public Radio of Armenia": { note: "Live public radio, available worldwide." },
   "Arar": { note: "Free public collections from the Fundamental Scientific Library of Armenia." },
+  "Qazaqstan TV": { note: "Free public TV livestreams and programs." },
+  "Qazaq Radiosy": { note: "Live public radio, available worldwide." },
+  "Kaspi.kz": { limits: ["region"], note: "Free for people with a Kazakh phone number and Kaspi account." },
+  "BilimLand": { limits: ["freeTier"], note: "Many lessons are free; some content needs a school or paid account." },
+  "Sozdik.kz": { limits: ["ads"], note: "Free with ads." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1080,4 +1085,9 @@ export const freeAppCountries = {
   "Armenia 1TV": "Armenia",
   "Public Radio of Armenia": "Armenia",
   "Arar": "Armenia",
+  "Qazaqstan TV": "Kazakhstan",
+  "Qazaq Radiosy": "Kazakhstan",
+  "Kaspi.kz": "Kazakhstan",
+  "BilimLand": "Kazakhstan",
+  "Sozdik.kz": "Kazakhstan",
 };

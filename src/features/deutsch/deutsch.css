@@ -1747,3 +1747,17 @@
   .df-table.df-verb-table thead th { font-size: 0.66rem; letter-spacing: 0.02em; }
   .df-verb-list { grid-template-columns: 1fr; }
 }
+
+/* A word couldn't be read aloud: say why, above everything, until dismissed. */
+.df-speech-notice {
+  position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 60; width: min(560px, calc(100vw - 24px));
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px; border-radius: 14px;
+  background: var(--df-surface); color: var(--df-text);
+  border: 1px solid var(--df-gold); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  font-size: 0.9rem; line-height: 1.45;
+}
+.df-speech-notice > svg { color: var(--df-gold); flex: none; margin-top: 2px; }
+.df-speech-notice p { margin: 0; flex: 1; }
+.df-speech-notice button { flex: none; font-weight: 600; }

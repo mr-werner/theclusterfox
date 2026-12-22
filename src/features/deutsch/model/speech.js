@@ -1,4 +1,12 @@
 // Reads German aloud with the browser's own voices (no audio files).
+//
+// Phones are fussy about this, Android Chrome most of all:
+// - The voice list arrives late, so we pick the voice again once it does.
+// - A German voice can be listed but not installed. It then fails or stays
+//   silent, so we try once more with the plain "de-DE" language and let the
+//   phone choose, and if that is silent too we say so on screen.
+// - Calling cancel() right before speak() can swallow the new sentence, so
+//   we only cancel when something is actually playing, and wait after it.
 
 let cachedVoice;
 
@@ -6,20 +14,53 @@ function germanVoice() {
   if (cachedVoice !== undefined) return cachedVoice;
   const voices = window.speechSynthesis?.getVoices?.() ?? [];
   if (!voices.length) return null;
-  cachedVoice = voices.find(v => v.lang === "de-DE" && /google|natural|premium|enhanced/i.test(v.name))
-    ?? voices.find(v => v.lang === "de-DE")
-    ?? voices.find(v => v.lang?.startsWith("de"))
+  // Android has used "de_DE" as well as "de-DE".
+  const lang = v => (v.lang ?? "").replace("_", "-").toLowerCase();
+  const german = voices.filter(v => lang(v).startsWith("de"));
+  const local = german.filter(v => v.localService);
+  cachedVoice = local.find(v => lang(v) === "de-de" && /google|natural|premium|enhanced/i.test(v.name))
+    ?? german.find(v => lang(v) === "de-de" && /google|natural|premium|enhanced/i.test(v.name))
+    ?? local.find(v => lang(v) === "de-de")
+    ?? german.find(v => lang(v) === "de-de")
+    ?? german[0]
     ?? null;
   return cachedVoice;
 }
 
+if (typeof window !== "undefined" && window.speechSynthesis) {
+  // Pick again once the list arrives or changes (Chrome loads it late).
+  const refresh = () => {
+    cachedVoice = undefined;
+  };
+  if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener("voiceschanged", refresh);
+  else window.speechSynthesis.onvoiceschanged = refresh;
+  window.speechSynthesis.getVoices?.();
+}
+
 export const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
 
-function utterance(text, rate) {
+// ── trouble reporting ────────────────────────────────────────────────
+// When nothing could be played, listeners hear why ("none": no speech in
+// this browser, "silent": the phone's voice didn't start). A sentence that
+// plays clears it again.
+const troubleListeners = new Set();
+let trouble = null;
+function setTrouble(t) {
+  if (t === trouble) return;
+  trouble = t;
+  troubleListeners.forEach(f => f(t));
+}
+export const speechTrouble = () => trouble;
+export function onSpeechTrouble(f) {
+  troubleListeners.add(f);
+  return () => troubleListeners.delete(f);
+}
+
+function utterance(text, rate, withVoice = true) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "de-DE";
   u.rate = rate;
-  const v = germanVoice();
+  const v = withVoice ? germanVoice() : null;
   if (v) u.voice = v;
   return u;
 }
@@ -28,28 +69,70 @@ function utterance(text, rate) {
 // garbage-collecting it mid-sentence, which loses its end event.
 let current = null;
 
+// How long a sentence may take to start before we call it stuck. The
+// last try waits longer: a voice fetched over the network can be slow.
+const START_WAIT = 1500;
+const LAST_WAIT = 3500;
+
 /**
  * Stops whatever is playing and plays u. Chrome sometimes drops an
  * utterance queued in the same tick as cancel(), so after stopping
  * something we wait a moment. With nothing playing we speak right away,
  * which keeps the tap's "user gesture" that iPhones need to allow sound.
+ *
+ * If u errors or hasn't started after a moment, it is played once more
+ * without a chosen voice (retry() makes that copy). The copy's own
+ * handlers come from retry, so the caller's onend/onerror still work.
  */
-function play(u) {
+function play(u, retry, wait = START_WAIT) {
   const synth = window.speechSynthesis;
   const busy = synth.speaking || synth.pending;
   current = u;
-  synth.cancel();
+  let started = false;
+  let gaveUp = false;
+  const fail = () => {
+    if (started || gaveUp || current !== u) return;
+    gaveUp = true;
+    clearTimeout(watch);
+    const again = retry?.();
+    if (again) {
+      synth.cancel();
+      setTimeout(() => current === u && play(again, null, LAST_WAIT), 80);
+    } else {
+      setTrouble("silent");
+      u.onfailed?.();
+    }
+  };
+  const watch = setTimeout(fail, wait + (busy ? 80 : 0));
+  u.addEventListener("start", () => {
+    started = true;
+    clearTimeout(watch);
+    setTrouble(null);
+  });
+  u.addEventListener("error", e => {
+    if (e?.error === "interrupted" || e?.error === "canceled") {
+      clearTimeout(watch);
+      return;
+    }
+    fail();
+  });
+  if (busy) synth.cancel();
   if (synth.paused) synth.resume();
   if (busy) setTimeout(() => current === u && synth.speak(u), 80);
   else synth.speak(u);
 }
 
 export function speak(text, rate = 0.95) {
-  if (!canSpeak() || !text) return;
+  if (!text) return;
+  if (!canSpeak()) {
+    setTrouble("none");
+    return;
+  }
   try {
-    play(utterance(text, rate));
+    const u = utterance(text, rate);
+    play(u, () => (u.voice ? utterance(text, rate, false) : null));
   } catch {
-    // No voice available: stay quiet.
+    setTrouble("none");
   }
 }
 
@@ -60,28 +143,35 @@ export function speak(text, rate = 0.95) {
  */
 export function speakThen(text, onEnd, rate = 0.95) {
   if (!canSpeak() || !text) {
+    if (text) setTrouble("none");
     const t = setTimeout(() => onEnd?.(), 400);
     return () => clearTimeout(t);
   }
   let stopped = false;
-  let u = null;
-  try {
-    u = utterance(text, rate);
+  let first = null;
+  let playing = null;
+  const mine = u => current === u || current === first;
+  const wire = u => {
+    playing = u;
     u.onend = () => {
-      if (!stopped && current === u) onEnd?.();
+      if (!stopped && mine(u)) onEnd?.();
     };
-    u.onerror = e => {
-      if (stopped || current !== u || e?.error === "interrupted" || e?.error === "canceled") return;
-      onEnd?.();
+    // Errors are handled by play(): it retries, then calls onfailed.
+    u.onfailed = () => {
+      if (!stopped) setTimeout(() => onEnd?.(), 400);
     };
-    play(u);
+    return u;
+  };
+  try {
+    first = wire(utterance(text, rate));
+    play(first, () => (first.voice ? wire(utterance(text, rate, false)) : null));
   } catch {
     const t = setTimeout(() => onEnd?.(), 400);
     return () => clearTimeout(t);
   }
   return () => {
     stopped = true;
-    if (current === u) {
+    if (current === first || current === playing) {
       current = null;
       window.speechSynthesis?.cancel();
     }

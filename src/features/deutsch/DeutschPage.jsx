@@ -8,7 +8,7 @@ import { withNext } from "../../lib/redirect";
 import { useDeutschData } from "./state/useDeutschData";
 import { unitsById, LEVELS } from "./data/path";
 import { currentLevel, levelProgress } from "./model/progress";
-import { toIsoDay } from "./model/speech";
+import { onSpeechTrouble, speechTrouble, toIsoDay } from "./model/speech";
 import { streak } from "./state/deutschStore";
 import TodayTab from "./components/TodayTab";
 import PathTab from "./components/PathTab";
@@ -68,6 +68,41 @@ function SyncNote({ status, signedIn }) {
     <p className="df-sync" aria-live="polite">
       {icon} {text}
     </p>
+  );
+}
+
+function phoneKind() {
+  const ua = typeof navigator === "undefined" ? "" : navigator.userAgent;
+  if (/android/i.test(ua)) return "android";
+  if (/iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return "ios";
+  return "other";
+}
+
+const VOICE_HELP = {
+  android: "On Android, open Settings, search for \"Text-to-speech\", pick Google as the engine, and under its settings install the German voice data. Media volume (not ringer volume) needs to be up too.",
+  ios: "On iPhone, flip the ring/silent switch off, then check Settings › Accessibility › Spoken Content › Voices › German.",
+  other: "Check your computer's sound, and that a German voice is installed in its speech settings. Chrome, Edge and Safari read German aloud.",
+};
+
+/** Shows up when a word couldn't be read aloud, with how to fix it. */
+function SpeechNotice() {
+  const [trouble, setTrouble] = useState(speechTrouble);
+  const [hidden, setHidden] = useState(null);
+  useEffect(() => onSpeechTrouble(setTrouble), []);
+  if (!trouble || hidden === trouble) return null;
+  const kind = phoneKind();
+  const lead = trouble === "none" ? "This browser can't read German aloud." : "Your device's German voice didn't play.";
+  const fix = trouble === "none" && kind === "android" ? "Open DeutschFuchs in Chrome." : VOICE_HELP[kind];
+  return (
+    <div className="df-speech-notice" role="status">
+      <VolumeX size={18} aria-hidden="true" />
+      <p>
+        <b>{lead}</b> {fix}
+      </p>
+      <button type="button" className="df-link" onClick={() => setHidden(trouble)}>
+        OK
+      </button>
+    </div>
   );
 }
 
@@ -229,6 +264,8 @@ export default function DeutschPage() {
         {tab === "sounds" && <SoundsTab data={data} store={store} today={today} onPractice={practice} />}
         {tab === "fehler" && <MissedTab store={store} today={today} onTool={openTool} onUnit={openUnit} onTheme={id => openTheme({ theme: id, view: "karten" })} />}
         {tab === "audio" && <AudioTab data={data} today={today} markTrack={store.markTrack} goToTrack={store.goToTrack} />}
+
+        <SpeechNotice />
 
         <p className="df-credit">
           Audio: <a href="https://www.languagetransfer.org/courses#german" target="_blank" rel="noreferrer">Language Transfer</a>, played from its official channels. Lessons, word list and drills are DeutschFuchs's own. Pronunciation uses your device's German voice.

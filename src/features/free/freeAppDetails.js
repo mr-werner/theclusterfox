@@ -625,6 +625,9 @@ export const freeAppDetails = {
   "Kaspi.kz": { limits: ["region"], note: "Free for people with a Kazakh phone number and Kaspi account." },
   "BilimLand": { limits: ["freeTier"], note: "Many lessons are free; some content needs a school or paid account." },
   "Sozdik.kz": { limits: ["ads"], note: "Free with ads." },
+  "JRTV": { note: "Free public TV and radio livestreams and programs." },
+  "Edraak": { note: "Free courses from a non-profit foundation; some certificates cost extra." },
+  "Darsak": { note: "Free public platform from Jordan's Ministry of Education." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1090,4 +1093,7 @@ export const freeAppCountries = {
   "Kaspi.kz": "Kazakhstan",
   "BilimLand": "Kazakhstan",
   "Sozdik.kz": "Kazakhstan",
+  "JRTV": "Jordan",
+  "Edraak": "Jordan",
+  "Darsak": "Jordan",
 };

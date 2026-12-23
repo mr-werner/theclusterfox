@@ -483,6 +483,7 @@ const categories = [
       { name: "TVMi", alt: "Netflix", url: "https://tvmi.mt/", mark: "TM", color: "#cf142b", description: "Malta's public broadcaster PBS, with live TV and radio, news and programs on demand." },
       { name: "Armenia 1TV", alt: "Netflix", url: "https://www.1tv.am/", mark: "1T", color: "#d90012", description: "The Public Television of Armenia, with live TV, news and programs online." },
       { name: "Qazaqstan TV", alt: "Netflix", url: "https://qazaqstan.tv/", mark: "QZ", color: "#00afca", description: "Kazakhstan's national public TV channel, with live TV, series and programs in Kazakh." },
+      { name: "JRTV", alt: "Netflix", url: "https://jrtv.gov.jo/", mark: "JR", color: "#007a3d", description: "Jordan Radio and Television, the public broadcaster, with live TV, radio and programs online." },
     ],
   },
   {
@@ -905,6 +906,8 @@ const categories = [
       { name: "Uruguay Educa", alt: "paid tutoring", url: "https://uruguayeduca.anep.edu.uy/", mark: "UE", color: "#0038a8", description: "Uruguay's free public education portal, with lessons and resources for students and teachers." },
       { name: "Heydoo", alt: "paid tutoring", url: "https://www.heydoo.lu/", mark: "He", color: "#ef3340", description: "Luxembourg's free public portal of lessons and learning materials for every school level." },
       { name: "BilimLand", alt: "paid tutoring", url: "https://bilimland.kz/", mark: "BL", color: "#00afca", description: "Kazakhstan's online school with video lessons and interactive exercises in Kazakh and Russian." },
+      { name: "Edraak", alt: "Coursera", url: "https://www.edraak.org/", mark: "Ed", color: "#2b2c7c", description: "Free Arabic online courses and school lessons from Jordan's Queen Rania Foundation." },
+      { name: "Darsak", alt: "paid tutoring", url: "https://darsak.gov.jo/", mark: "Da", color: "#007a3d", description: "Jordan's free national platform of video lessons for every school grade." },
     ],
   },
   {

@@ -628,6 +628,9 @@ export const freeAppDetails = {
   "JRTV": { note: "Free public TV and radio livestreams and programs." },
   "Edraak": { note: "Free courses from a non-profit foundation; some certificates cost extra." },
   "Darsak": { note: "Free public platform from Jordan's Ministry of Education." },
+  "Ecuador TV": { note: "Free public TV livestreams and programs." },
+  "Radio Pública de Ecuador": { note: "Live public radio, available worldwide." },
+  "Deuna": { limits: ["region"], note: "Free for people with an Ecuadorian phone number and bank account." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1096,4 +1099,7 @@ export const freeAppCountries = {
   "JRTV": "Jordan",
   "Edraak": "Jordan",
   "Darsak": "Jordan",
+  "Ecuador TV": "Ecuador",
+  "Radio Pública de Ecuador": "Ecuador",
+  "Deuna": "Ecuador",
 };

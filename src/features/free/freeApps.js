@@ -484,6 +484,7 @@ const categories = [
       { name: "Armenia 1TV", alt: "Netflix", url: "https://www.1tv.am/", mark: "1T", color: "#d90012", description: "The Public Television of Armenia, with live TV, news and programs online." },
       { name: "Qazaqstan TV", alt: "Netflix", url: "https://qazaqstan.tv/", mark: "QZ", color: "#00afca", description: "Kazakhstan's national public TV channel, with live TV, series and programs in Kazakh." },
       { name: "JRTV", alt: "Netflix", url: "https://jrtv.gov.jo/", mark: "JR", color: "#007a3d", description: "Jordan Radio and Television, the public broadcaster, with live TV, radio and programs online." },
+      { name: "Ecuador TV", alt: "Netflix", url: "https://www.ecuadortv.ec/", mark: "EC", color: "#034ea2", description: "Ecuador's public TV channel, with live TV, news and cultural programs online." },
     ],
   },
   {
@@ -609,6 +610,7 @@ const categories = [
       { name: "RIK Radio", alt: "Spotify", url: "https://radio.rik.cy/", mark: "RR", color: "#0b5fa5", description: "Cyprus's public radio stations, streaming live news, music and culture." },
       { name: "Public Radio of Armenia", alt: "Spotify", url: "https://www.armradio.am/", mark: "PR", color: "#0033a0", description: "Armenia's public radio, streaming live news, music and culture." },
       { name: "Qazaq Radiosy", alt: "Spotify", url: "https://www.qazradio.fm/", mark: "QR", color: "#00afca", description: "Kazakhstan's public radio, streaming live news, music and culture in Kazakh and Russian." },
+      { name: "Radio Pública de Ecuador", alt: "Spotify", url: "https://www.radiopublica.ec/", mark: "RP", color: "#034ea2", description: "Ecuador's public radio, streaming live news, music and culture." },
     ],
   },
   {
@@ -699,6 +701,7 @@ const categories = [
       { name: "Easypaisa", alt: "bank transfers with fees", url: "https://easypaisa.com.pk/", mark: "EP", color: "#3cb54a", description: "Pakistan's popular mobile wallet for free money transfers, bill payments and shopping." },
       { name: "bKash", alt: "bank transfers with fees", url: "https://www.bkash.com/", mark: "bK", color: "#e2136e", description: "Bangladesh's most widely used mobile wallet for sending money, paying bills and shopping." },
       { name: "Kaspi.kz", alt: "bank transfers with fees", url: "https://kaspi.kz/", mark: "Ka", color: "#f14635", description: "Kazakhstan's everyday super app for free transfers, payments and shopping." },
+      { name: "Deuna", alt: "bank transfers with fees", url: "https://www.deuna.ec/", mark: "De", color: "#5f2eea", description: "Ecuador's popular payment app for free QR payments and transfers between people." },
     ],
   },
   {

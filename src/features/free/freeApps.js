@@ -485,6 +485,7 @@ const categories = [
       { name: "Qazaqstan TV", alt: "Netflix", url: "https://qazaqstan.tv/", mark: "QZ", color: "#00afca", description: "Kazakhstan's national public TV channel, with live TV, series and programs in Kazakh." },
       { name: "JRTV", alt: "Netflix", url: "https://jrtv.gov.jo/", mark: "JR", color: "#007a3d", description: "Jordan Radio and Television, the public broadcaster, with live TV, radio and programs online." },
       { name: "Ecuador TV", alt: "Netflix", url: "https://www.ecuadortv.ec/", mark: "EC", color: "#034ea2", description: "Ecuador's public TV channel, with live TV, news and cultural programs online." },
+      { name: "Costa Rica Medios", alt: "Netflix", url: "https://costaricamedios.cr/", mark: "CR", color: "#002b7f", description: "Costa Rica's public broadcaster SINART, with Trece TV, Radio Nacional and programs on demand." },
     ],
   },
   {
@@ -611,6 +612,7 @@ const categories = [
       { name: "Public Radio of Armenia", alt: "Spotify", url: "https://www.armradio.am/", mark: "PR", color: "#0033a0", description: "Armenia's public radio, streaming live news, music and culture." },
       { name: "Qazaq Radiosy", alt: "Spotify", url: "https://www.qazradio.fm/", mark: "QR", color: "#00afca", description: "Kazakhstan's public radio, streaming live news, music and culture in Kazakh and Russian." },
       { name: "Radio Pública de Ecuador", alt: "Spotify", url: "https://www.radiopublica.ec/", mark: "RP", color: "#034ea2", description: "Ecuador's public radio, streaming live news, music and culture." },
+      { name: "Radio Nacional de Costa Rica", alt: "Spotify", url: "https://costaricamedios.cr/", mark: "RN", color: "#ce1126", description: "Costa Rica's public radio, streaming live news, music and culture from SINART." },
     ],
   },
   {
@@ -669,6 +671,7 @@ const categories = [
       { name: "Latvian National Digital Library", alt: "Scribd", url: "https://gramatas.lndb.lv/", mark: "LN", color: "#5d4037", description: "Free digitized Latvian books, from early prints to modern works, from the National Library of Latvia." },
       { name: "eluxemburgensia", alt: "Scribd", url: "https://eluxemburgensia.lu/", mark: "eL", color: "#00a1de", description: "The National Library of Luxembourg's free archive of digitized newspapers, magazines and books." },
       { name: "Arar", alt: "Scribd", url: "https://arar.sci.am/", mark: "Ar", color: "#f2a800", description: "Armenia's free digital library of old books, periodicals and manuscripts, from the Academy of Sciences' library." },
+      { name: "SINABI", alt: "Scribd", url: "https://www.sinabi.go.cr/", mark: "SI", color: "#002b7f", description: "Costa Rica's national library system, with free digitized books, newspapers and historic collections." },
     ],
   },
   {

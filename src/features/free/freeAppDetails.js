@@ -631,6 +631,9 @@ export const freeAppDetails = {
   "Ecuador TV": { note: "Free public TV livestreams and programs." },
   "Radio Pública de Ecuador": { note: "Live public radio, available worldwide." },
   "Deuna": { limits: ["region"], note: "Free for people with an Ecuadorian phone number and bank account." },
+  "Costa Rica Medios": { note: "Free public TV and radio livestreams and programs." },
+  "Radio Nacional de Costa Rica": { note: "Live public radio, available worldwide." },
+  "SINABI": { note: "Free public collections from Costa Rica's national library system." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1102,4 +1105,7 @@ export const freeAppCountries = {
   "Ecuador TV": "Ecuador",
   "Radio Pública de Ecuador": "Ecuador",
   "Deuna": "Ecuador",
+  "Costa Rica Medios": "Costa Rica",
+  "Radio Nacional de Costa Rica": "Costa Rica",
+  "SINABI": "Costa Rica",
 };

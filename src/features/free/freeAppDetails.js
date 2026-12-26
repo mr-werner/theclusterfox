@@ -634,6 +634,9 @@ export const freeAppDetails = {
   "Costa Rica Medios": { note: "Free public TV and radio livestreams and programs." },
   "Radio Nacional de Costa Rica": { note: "Live public radio, available worldwide." },
   "SINABI": { note: "Free public collections from Costa Rica's national library system." },
+  "Télévision Tunisienne": { note: "Free public TV livestreams and programs." },
+  "Radio Tunisienne": { note: "Live public radio, available worldwide." },
+  "Bibliothèque nationale de Tunisie": { note: "Free public collections from the National Library of Tunisia." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1108,4 +1111,7 @@ export const freeAppCountries = {
   "Costa Rica Medios": "Costa Rica",
   "Radio Nacional de Costa Rica": "Costa Rica",
   "SINABI": "Costa Rica",
+  "Télévision Tunisienne": "Tunisia",
+  "Radio Tunisienne": "Tunisia",
+  "Bibliothèque nationale de Tunisie": "Tunisia",
 };

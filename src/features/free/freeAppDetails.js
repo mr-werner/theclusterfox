@@ -637,6 +637,9 @@ export const freeAppDetails = {
   "Télévision Tunisienne": { note: "Free public TV livestreams and programs." },
   "Radio Tunisienne": { note: "Live public radio, available worldwide." },
   "Bibliothèque nationale de Tunisie": { note: "Free public collections from the National Library of Tunisia." },
+  "CERTV": { note: "Free public TV and radio livestreams and programs." },
+  "Biblioteca Nacional Pedro Henríquez Ureña": { note: "Free public collections from the Dominican Republic's National Library." },
+  "Educando": { note: "Free public portal from the Dominican Ministry of Education." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1114,4 +1117,7 @@ export const freeAppCountries = {
   "Télévision Tunisienne": "Tunisia",
   "Radio Tunisienne": "Tunisia",
   "Bibliothèque nationale de Tunisie": "Tunisia",
+  "CERTV": "Dominican Republic",
+  "Biblioteca Nacional Pedro Henríquez Ureña": "Dominican Republic",
+  "Educando": "Dominican Republic",
 };

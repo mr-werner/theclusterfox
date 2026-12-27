@@ -487,6 +487,7 @@ const categories = [
       { name: "Ecuador TV", alt: "Netflix", url: "https://www.ecuadortv.ec/", mark: "EC", color: "#034ea2", description: "Ecuador's public TV channel, with live TV, news and cultural programs online." },
       { name: "Costa Rica Medios", alt: "Netflix", url: "https://costaricamedios.cr/", mark: "CR", color: "#002b7f", description: "Costa Rica's public broadcaster SINART, with Trece TV, Radio Nacional and programs on demand." },
       { name: "Télévision Tunisienne", alt: "Netflix", url: "https://www.tunisiatv.tn/", mark: "TT", color: "#e70013", description: "Tunisia's public broadcaster, with live Watania channels, series and programs online." },
+      { name: "CERTV", alt: "Netflix", url: "https://certv.gob.do/", mark: "CE", color: "#002d62", description: "The Dominican Republic's public broadcaster, with live TV, radio and programs online." },
     ],
   },
   {
@@ -675,6 +676,7 @@ const categories = [
       { name: "Arar", alt: "Scribd", url: "https://arar.sci.am/", mark: "Ar", color: "#f2a800", description: "Armenia's free digital library of old books, periodicals and manuscripts, from the Academy of Sciences' library." },
       { name: "SINABI", alt: "Scribd", url: "https://www.sinabi.go.cr/", mark: "SI", color: "#002b7f", description: "Costa Rica's national library system, with free digitized books, newspapers and historic collections." },
       { name: "Bibliothèque nationale de Tunisie", alt: "Scribd", url: "https://www.bnt.nat.tn/", mark: "BN", color: "#7b2d26", description: "Tunisia's National Library, with a free catalogue and digitized manuscripts and periodicals." },
+      { name: "Biblioteca Nacional Pedro Henríquez Ureña", alt: "Scribd", url: "https://bnphu.gob.do/", mark: "BN", color: "#ce1126", description: "The Dominican Republic's National Library, with free digitized books, newspapers and historic collections." },
     ],
   },
   {
@@ -917,6 +919,7 @@ const categories = [
       { name: "BilimLand", alt: "paid tutoring", url: "https://bilimland.kz/", mark: "BL", color: "#00afca", description: "Kazakhstan's online school with video lessons and interactive exercises in Kazakh and Russian." },
       { name: "Edraak", alt: "Coursera", url: "https://www.edraak.org/", mark: "Ed", color: "#2b2c7c", description: "Free Arabic online courses and school lessons from Jordan's Queen Rania Foundation." },
       { name: "Darsak", alt: "paid tutoring", url: "https://darsak.gov.jo/", mark: "Da", color: "#007a3d", description: "Jordan's free national platform of video lessons for every school grade." },
+      { name: "Educando", alt: "paid tutoring", url: "https://www.educando.edu.do/", mark: "Ed", color: "#002d62", description: "The Dominican Republic's free public education portal, with lessons and resources for students and teachers." },
     ],
   },
   {

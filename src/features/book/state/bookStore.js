@@ -34,7 +34,7 @@ export function defaultPrefs() {
 export function emptyData() {
   return {
     version: 1,
-    books: {}, // key -> { id, title, authors, shelf, added, opened, pos: { b }, progress, finished }
+    books: {}, // key -> { id, title, authors, shelf, added, opened, pos: { b }, progress, finished, rating }
     marks: {}, // markId -> { id, book, kind: "hl" | "bm", a: [block, offset], z: [block, offset], text, note, color, at, edited }
     sessions: [], // { id, day, book, secs, from, to }
     prefs: defaultPrefs(),
@@ -77,8 +77,12 @@ function cleanBook(key, b) {
     progress: frac(b.progress),
     finished: isIso(b.finished) ? b.finished : null,
     ...(typeof b.lang === "string" && /^[a-z]{2,3}$/.test(b.lang) ? { lang: b.lang } : {}),
+    ...(isRating(b.rating) ? { rating: b.rating } : {}),
   };
 }
+
+/** Your stars for a book: a whole number from 1 to 5. */
+export const isRating = v => Number.isInteger(v) && v >= 1 && v <= 5;
 
 function cleanPoint(p) {
   return Array.isArray(p) && p.length === 2 ? [int(p[0], 1e6), int(p[1], 1e6)] : null;
@@ -171,6 +175,22 @@ export function shelveBook(data, book, shelf, now = new Date().toISOString()) {
     finished: shelf === "done" ? prev?.finished ?? now : prev?.finished ?? null,
   });
   return { ...data, books: { ...data.books, [key]: next } };
+}
+
+/**
+ * Give a book 1 to 5 stars, or 0 to clear them. A book you rate that isn't on
+ * your shelves yet goes on Finished, since you've read it.
+ */
+export function rateBook(data, book, stars, now = new Date().toISOString()) {
+  const key = bookKey(book.id);
+  const prev = data.books[key];
+  if (!prev && !isRating(stars)) return data;
+  const base = prev ?? { ...bookSummary(book), added: now, progress: 0, shelf: "done", finished: now };
+  const next = { ...base };
+  if (isRating(stars)) next.rating = stars;
+  else delete next.rating;
+  if ((prev?.rating ?? 0) === (next.rating ?? 0) && prev) return data;
+  return { ...data, books: { ...data.books, [key]: cleanBook(key, next) } };
 }
 
 /** Take a book off your shelves, with its notes. */

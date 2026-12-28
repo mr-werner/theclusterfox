@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAccountSync } from "../../../lib/useAccountSync";
-import { deleteMark, emptyData, loadData, logReading, normalizeData, openBook, putMark, removeBook, saveData, savePlace, shelveBook, STORAGE_KEY } from "./bookStore";
+import { deleteMark, emptyData, loadData, logReading, normalizeData, openBook, putMark, rateBook, removeBook, saveData, savePlace, shelveBook, STORAGE_KEY } from "./bookStore";
 
 export function useBookData() {
   const [data, setData] = useState(loadData);
@@ -29,6 +29,7 @@ export function useBookData() {
 
   const actions = {
     shelve: useCallback((book, shelf) => change(d => shelveBook(d, book, shelf)), [change]),
+    rate: useCallback((book, stars) => change(d => rateBook(d, book, stars)), [change]),
     remove: useCallback(key => change(d => removeBook(d, key)), [change]),
     open: useCallback(book => change(d => openBook(d, book)), [change]),
     place: useCallback((key, b, progress) => change(d => savePlace(d, key, b, progress)), [change]),

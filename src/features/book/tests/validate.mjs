@@ -4,7 +4,8 @@ import { readFileSync, readdirSync } from "node:fs";
 
 import { compactBook, coverUrls, downloadLinks, GENRES, genresOf, parseBookId, personName, SUMMARY_SHARDS } from "../../../services/books/catalog.js";
 import { decodeEntities, parseHtml, parseText, splitParts } from "../../../services/books/parseBook.js";
-import { deleteMark, emptyData, logReading, marksFor, minutesOn, normalizeData, openBook, putMark, removeBook, savePlace, shelveBook, streak } from "../state/bookStore.js";
+import { deleteMark, emptyData, logReading, marksFor, minutesOn, normalizeData, openBook, putMark, rateBook, removeBook, savePlace, shelveBook, streak } from "../state/bookStore.js";
+import { blocksSample, CUTS, estimateLevel, isLevel, LEVEL_IDS, levelOfScore, prose, readingStats, stripGutenberg } from "../../../services/books/levels.js";
 import { blockAtProgress, headingLabel, keyWord, marksInBlock, marksMarkdown, namedSections, progressAt, runs, sectionAt, textOfRange } from "../model/text.js";
 import { launchTargets, planItems } from "../model/planLink.js";
 import { deck, decks } from "../model/studyLink.js";
@@ -288,6 +289,62 @@ test("books by language", () => {
   const d = normalizeData(JSON.parse(JSON.stringify(openBook(emptyData(), { id: 2229, title: "Faust", authors: ["Goethe"], lang: "de" }))));
   assert.equal(d.books["2229"].lang, "de");
   assert.equal(normalizeData({ books: { 5: { title: "x", lang: "<b>" } } }).books["5"]?.lang, undefined);
+});
+
+// ── Star ratings ──────────────────────────────────────────────────────
+test("star ratings are kept, cleared and checked", () => {
+  const book = { id: 2229, title: "Faust", authors: ["Goethe"], lang: "de" };
+  let d = rateBook(emptyData(), book, 4, "2026-01-01T00:00:00.000Z");
+  assert.equal(d.books["2229"].rating, 4);
+  assert.equal(d.books["2229"].shelf, "done", "rating an unshelved book puts it on Finished");
+  d = shelveBook(d, book, "reading");
+  d = openBook(d, book);
+  assert.equal(d.books["2229"].rating, 4, "shelving and opening keep the stars");
+  d = rateBook(d, book, 0);
+  assert.equal(d.books["2229"].rating, undefined);
+  assert(d.books["2229"], "clearing the stars keeps the book");
+  assert.equal(rateBook(emptyData(), book, 0).books["2229"], undefined, "clearing stars on an unsaved book adds nothing");
+  for (const bad of [0, 6, 2.5, "5", -1]) assert.equal(normalizeData({ books: { 5: { title: "x", rating: bad } } }).books["5"].rating, undefined, String(bad));
+  assert.equal(normalizeData({ books: { 5: { title: "x", rating: 5 } } }).books["5"].rating, 5);
+});
+
+// ── Reading levels ────────────────────────────────────────────────────
+test("reading levels: stats, cut-offs and samples", () => {
+  assert.deepEqual(LEVEL_IDS, ["A1", "A2", "B1", "B2", "C1", "C2"]);
+  assert(isLevel("B2") && !isLevel("D1"));
+  assert.equal(levelOfScore(CUTS[0] - 1), "A1");
+  assert.equal(levelOfScore(CUTS[2]), "B2");
+  assert.equal(levelOfScore(999), "C2");
+  assert.equal(levelOfScore(Number.NaN), null);
+  const wrapped = "header\n*** START OF THE PROJECT GUTENBERG EBOOK X ***\nDer Text.\n*** END OF THE PROJECT GUTENBERG EBOOK X ***\nlicence";
+  assert.equal(stripGutenberg(wrapped).trim(), "Der Text.");
+  assert.equal(prose("KAPITEL EINS.\n\nDas ist ein ganz normaler Satz mit Worten.").length, 1, "headings are dropped");
+  const s = readingStats("Ich heiße Lena. Ich wohne in Berlin und trinke gern Kaffee am Morgen.", new Set(["ich", "in", "und"]));
+  assert.equal(s.sentences, 2);
+  assert.equal(s.words, 13);
+  assert(s.rare > 0.5 && s.rare < 1);
+  const simple = Array.from({ length: 80 }, () => "Der Hund ist klein. Er spielt im Garten. Die Katze schläft.").join("\n\n");
+  const hard = Array.from({ length: 40 }, () => "Die Unterscheidung zwischen transzendentaler Erkenntnisvermögensbetrachtung und empirischer Wahrnehmungstheorie, welche schon frühere Philosophen beschäftigte, erfordert hinsichtlich ihrer methodologischen Voraussetzungen außerordentliche Aufmerksamkeit.").join("\n\n");
+  assert.equal(estimateLevel(simple).level, "A1");
+  assert.equal(estimateLevel(hard).level, "C2");
+  assert.equal(estimateLevel("Zu kurz."), null);
+  const blocks = Array.from({ length: 100 }, (_, i) => ({ t: i % 10 ? "p" : "h", x: `Absatz ${i} hat ein paar Worte.`, ...(i === 50 ? { v: true } : {}) }));
+  const sample = blocksSample(blocks, { words: 20 });
+  assert(sample.includes("Absatz 15") && !sample.includes("Absatz 50") && !sample.includes("Absatz 3 "));
+});
+
+test("the shipped German levels are sound", () => {
+  const file = JSON.parse(readFileSync(new URL("../../../../public/books/levels-de.json", import.meta.url)));
+  const common = JSON.parse(readFileSync(new URL("../../../../public/books/de-common.json", import.meta.url)));
+  assert(file.books.length > 300, "plenty of German books");
+  assert(common.length >= 2000 && common.includes("und"));
+  assert.equal(new Set(file.books.map(b => b.id)).size, file.books.length, "ids unique");
+  for (const b of file.books) {
+    assert(isLevel(b.lvl), `${b.id} level`);
+    assert(Number.isFinite(b.score) && levelOfScore(b.score) === b.lvl, `${b.id} score matches level`);
+    assert(b.title && b.authors.length, `${b.id} details`);
+  }
+  assert(file.books.some(b => b.learner), "some learner readers");
 });
 
 console.log(`\nBookFox: ${passed} checks passed`);

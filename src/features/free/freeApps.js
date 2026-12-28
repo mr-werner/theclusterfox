@@ -488,6 +488,7 @@ const categories = [
       { name: "Costa Rica Medios", alt: "Netflix", url: "https://costaricamedios.cr/", mark: "CR", color: "#002b7f", description: "Costa Rica's public broadcaster SINART, with Trece TV, Radio Nacional and programs on demand." },
       { name: "Télévision Tunisienne", alt: "Netflix", url: "https://www.tunisiatv.tn/", mark: "TT", color: "#e70013", description: "Tunisia's public broadcaster, with live Watania channels, series and programs online." },
       { name: "CERTV", alt: "Netflix", url: "https://certv.gob.do/", mark: "CE", color: "#002d62", description: "The Dominican Republic's public broadcaster, with live TV, radio and programs online." },
+      { name: "QMC", alt: "Netflix", url: "https://www.qmc.qa/", mark: "QM", color: "#8a1538", description: "Qatar Media Corporation, the public broadcaster, with Qatar TV and Qatar Radio live and on demand." },
     ],
   },
   {
@@ -677,6 +678,8 @@ const categories = [
       { name: "SINABI", alt: "Scribd", url: "https://www.sinabi.go.cr/", mark: "SI", color: "#002b7f", description: "Costa Rica's national library system, with free digitized books, newspapers and historic collections." },
       { name: "Bibliothèque nationale de Tunisie", alt: "Scribd", url: "https://www.bnt.nat.tn/", mark: "BN", color: "#7b2d26", description: "Tunisia's National Library, with a free catalogue and digitized manuscripts and periodicals." },
       { name: "Biblioteca Nacional Pedro Henríquez Ureña", alt: "Scribd", url: "https://bnphu.gob.do/", mark: "BN", color: "#ce1126", description: "The Dominican Republic's National Library, with free digitized books, newspapers and historic collections." },
+      { name: "Qatar Digital Library", alt: "Scribd", url: "https://www.qdl.qa/", mark: "QD", color: "#8a1538", description: "Free digitized manuscripts, maps, photos and archives on the history of the Gulf and Arab world." },
+      { name: "Qatar National Library", alt: "Kindle Unlimited", url: "https://www.qnl.qa/", mark: "QN", color: "#5b2a86", description: "Qatar's National Library, with free e-books, audiobooks and databases for members." },
     ],
   },
   {

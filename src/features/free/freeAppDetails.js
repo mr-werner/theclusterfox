@@ -643,6 +643,9 @@ export const freeAppDetails = {
   "QMC": { note: "Free public TV and radio livestreams and programs." },
   "Qatar Digital Library": { note: "Free public collections from Qatar National Library and the British Library." },
   "Qatar National Library": { limits: ["libraryCard"], note: "E-books and databases are free with a Qatar National Library membership." },
+  "Paraguay TV": { note: "Free public TV livestreams and programs." },
+  "Radio Nacional del Paraguay": { note: "Live public radio, available worldwide." },
+  "Biblioteca Nacional del Paraguay": { note: "Free public collections from Paraguay's National Library." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1126,4 +1129,7 @@ export const freeAppCountries = {
   "QMC": "Qatar",
   "Qatar Digital Library": "Qatar",
   "Qatar National Library": "Qatar",
+  "Paraguay TV": "Paraguay",
+  "Radio Nacional del Paraguay": "Paraguay",
+  "Biblioteca Nacional del Paraguay": "Paraguay",
 };

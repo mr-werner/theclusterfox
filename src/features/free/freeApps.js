@@ -489,6 +489,7 @@ const categories = [
       { name: "Télévision Tunisienne", alt: "Netflix", url: "https://www.tunisiatv.tn/", mark: "TT", color: "#e70013", description: "Tunisia's public broadcaster, with live Watania channels, series and programs online." },
       { name: "CERTV", alt: "Netflix", url: "https://certv.gob.do/", mark: "CE", color: "#002d62", description: "The Dominican Republic's public broadcaster, with live TV, radio and programs online." },
       { name: "QMC", alt: "Netflix", url: "https://www.qmc.qa/", mark: "QM", color: "#8a1538", description: "Qatar Media Corporation, the public broadcaster, with Qatar TV and Qatar Radio live and on demand." },
+      { name: "Paraguay TV", alt: "Netflix", url: "https://www.paraguaytv.gov.py/", mark: "PY", color: "#d52b1e", description: "Paraguay's public TV channel, with live TV, news and cultural programs online." },
     ],
   },
   {
@@ -617,6 +618,7 @@ const categories = [
       { name: "Radio Pública de Ecuador", alt: "Spotify", url: "https://www.radiopublica.ec/", mark: "RP", color: "#034ea2", description: "Ecuador's public radio, streaming live news, music and culture." },
       { name: "Radio Nacional de Costa Rica", alt: "Spotify", url: "https://costaricamedios.cr/", mark: "RN", color: "#ce1126", description: "Costa Rica's public radio, streaming live news, music and culture from SINART." },
       { name: "Radio Tunisienne", alt: "Spotify", url: "https://www.radiotunisienne.tn/", mark: "RT", color: "#e70013", description: "Tunisia's public radio stations, streaming live news, music and culture." },
+      { name: "Radio Nacional del Paraguay", alt: "Spotify", url: "https://www.radionacional.gov.py/", mark: "RN", color: "#0038a8", description: "Paraguay's public radio, streaming live news, music and programs in Spanish and Guaraní." },
     ],
   },
   {
@@ -680,6 +682,7 @@ const categories = [
       { name: "Biblioteca Nacional Pedro Henríquez Ureña", alt: "Scribd", url: "https://bnphu.gob.do/", mark: "BN", color: "#ce1126", description: "The Dominican Republic's National Library, with free digitized books, newspapers and historic collections." },
       { name: "Qatar Digital Library", alt: "Scribd", url: "https://www.qdl.qa/", mark: "QD", color: "#8a1538", description: "Free digitized manuscripts, maps, photos and archives on the history of the Gulf and Arab world." },
       { name: "Qatar National Library", alt: "Kindle Unlimited", url: "https://www.qnl.qa/", mark: "QN", color: "#5b2a86", description: "Qatar's National Library, with free e-books, audiobooks and databases for members." },
+      { name: "Biblioteca Nacional del Paraguay", alt: "Scribd", url: "https://www.bibliotecanacional.gov.py/", mark: "BN", color: "#7b2d26", description: "Paraguay's National Library, with free digitized books, newspapers and historic collections." },
     ],
   },
   {

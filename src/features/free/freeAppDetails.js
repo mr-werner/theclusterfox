@@ -646,6 +646,8 @@ export const freeAppDetails = {
   "Paraguay TV": { note: "Free public TV livestreams and programs." },
   "Radio Nacional del Paraguay": { note: "Live public radio, available worldwide." },
   "Biblioteca Nacional del Paraguay": { note: "Free public collections from Paraguay's National Library." },
+  "Bolivia TV": { note: "Free public TV livestreams and programs." },
+  "Radio Patria Nueva": { note: "Live public radio, available worldwide." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1132,4 +1134,6 @@ export const freeAppCountries = {
   "Paraguay TV": "Paraguay",
   "Radio Nacional del Paraguay": "Paraguay",
   "Biblioteca Nacional del Paraguay": "Paraguay",
+  "Bolivia TV": "Bolivia",
+  "Radio Patria Nueva": "Bolivia",
 };

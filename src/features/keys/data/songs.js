@@ -84,6 +84,19 @@ const joyL =
 const largoR = "E4/1.5 G4/.5 G4/2 | E4/1.5 D4/.5 C4/2 | D4/1 E4 G4 E4 | D4/4 | E4/1.5 G4/.5 G4/2 | E4/1.5 D4/.5 C4/2 | D4/1 E4 D4/1.5 C4/.5 | C4/4 |";
 const largoL = "[C3 G3]/4 | [C3 G3]/4 | [C3 G3]/2 [G2 D3]/2 | [G2 D3]/4 | [C3 G3]/4 | [A2 E3]/2 [F2 C3]/2 | [G2 D3]/4 | [C3 G3]/4 |";
 
+// Added 2026-12-21
+const gkwVerse = "G4/1 G4 G4 A4 | G4 G4 D4/2 | E4/1 D4 E4 F#4 | G4/2 G4 |";
+const gkwVerseL = "[G2 D3]/4 | [G2 D3]/4 | [C3 G3]/2 [D3 A3] | [G2 D3]/4 |";
+
+const moonTrip = (a, b, c) => `${a}/.5 ${b} ${c}`;
+const moonlightR = [
+  repeat(moonTrip("G#3", "C#4", "E4"), 4),
+  repeat(moonTrip("G#3", "C#4", "E4"), 4),
+  `${repeat(moonTrip("A3", "C#4", "E4"), 2)} ${repeat(moonTrip("A3", "D4", "F#4"), 2)}`,
+  `${moonTrip("G#3", "B#3", "F#4")} ${moonTrip("G#3", "C#4", "E4")} ${moonTrip("G#3", "C#4", "D#4")} ${moonTrip("F#3", "B#3", "D#4")}`,
+  `${repeat(moonTrip("G#3", "C#4", "E4"), 2)} [G#3 C#4 E4]/3`,
+].join(" | ");
+
 export const NEW_SONGS = [
   makeSong({
     id: "silent-night",
@@ -219,6 +232,56 @@ export const NEW_SONGS = [
     about: "The slow English horn tune from Symphony No. 9 (1893), played twice: once with a plain left hand, then with chords that move.",
     right: `${largoR} ${largoR}`,
     left: `${largoL.replace("[A2 E3]/2 [F2 C3]/2", "[C3 G3]/4")} ${largoL}`,
+  }),
+  // Added 2026-12-21
+  makeSong({
+    id: "good-king-wenceslas",
+    title: "Good King Wenceslas",
+    composer: "Traditional (Piae Cantiones, 1582)",
+    tags: ["start", "folk"],
+    level: 1,
+    bpm: 100,
+    key: 1,
+    added: "2026-12-21",
+    about: "A spring carol from 1582 that became a Christmas song in 1853. The right hand mostly steps between neighbouring notes.",
+    right:
+      `${gkwVerse} ${gkwVerse} ` +
+      "D5/1 C5 B4 A4 | B4 A4 G4/2 | E4/1 D4 E4 F#4 | G4/2 G4 | D4/1 D4 E4 F#4 | G4 G4 A4/2 | D5/1 C5 B4 A4 | G4/2 C5 | G4/4 |",
+    left:
+      `${gkwVerseL} ${gkwVerseL} ` +
+      "[G2 D3]/2 [D3 A3] | [G2 D3]/4 | [C3 G3]/2 [D3 A3] | [G2 D3]/4 | [D3 A3]/4 | [G2 D3]/2 [D3 A3] | [G2 D3]/2 [D3 A3] | [E2 B2]/2 [C3 G3] | [G2 D3 G3]/4 |",
+  }),
+  makeSong({
+    id: "sakura",
+    title: "Sakura Sakura",
+    composer: "Traditional Japanese",
+    tags: ["folk"],
+    level: 2,
+    bpm: 72,
+    added: "2026-12-21",
+    about: "A Japanese folk song about cherry blossoms, first printed for koto in 1888. It uses only five notes, which gives it its sound.",
+    right:
+      "A4/1 A4 B4/2 | A4/1 A4 B4/2 | A4/1 B4 C5 B4 | A4/1 B4/.5 A4 F4/2 | E4/1 C4 E4 F4 | E4/1 E4/.5 C4 B3/2 | " +
+      "A4/1 B4 C5 B4 | A4/1 B4/.5 A4 F4/2 | E4/1 C4 E4 F4 | E4/1 E4/.5 C4 B3/2 | " +
+      "A4/1 A4 B4/2 | A4/1 A4 B4/2 | E4/1 F4 B4/.5 A4 F4/1 | E4/4 |",
+    left:
+      "[A2 E3]/4 | [A2 E3]/4 | [A2 E3]/4 | [D3 A3]/4 | [A2 E3]/4 | [E2 B2]/4 | " +
+      "[A2 E3]/4 | [D3 A3]/4 | [A2 E3]/4 | [E2 B2]/4 | " +
+      "[A2 E3]/4 | [A2 E3]/4 | [E2 B2]/4 | [E2 B2]/4 |",
+  }),
+  makeSong({
+    id: "moonlight-sonata",
+    title: "Moonlight Sonata (opening)",
+    composer: "Ludwig van Beethoven",
+    tags: ["classical"],
+    level: 3,
+    bpm: 54,
+    timeSig: [12, 8],
+    key: 4,
+    added: "2026-12-21",
+    about: "The first bars of the Piano Sonata No. 14 (1801): slow rolling triplets over deep octaves in the left hand, before the tune comes in.",
+    right: `${moonlightR} |`,
+    left: "[C#2 C#3]/6 | [B1 B2]/6 | [A1 A2]/3 [F#1 F#2]/3 | [G#1 G#2]/6 | [C#2 C#3]/6 |",
   }),
 ];
 

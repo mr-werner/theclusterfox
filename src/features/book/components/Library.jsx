@@ -9,6 +9,7 @@ import { BookTile } from "./Store";
 export default function Library({ data, onOpen, onRead, onBrowse }) {
   const [onDevice, setOnDevice] = useState({});
   const [busy, setBusy] = useState(null);
+  const [order, setOrder] = useState("recent");
   const refresh = () => cachedKeys().then(setOnDevice);
   useEffect(() => {
     refresh();
@@ -43,15 +44,31 @@ export default function Library({ data, onOpen, onRead, onBrowse }) {
   }
 
   const recent = ([, a], [, b]) => (b.opened ?? b.added ?? "").localeCompare(a.opened ?? a.added ?? "");
+  const ORDERS = {
+    recent,
+    rating: (p, q) => (q[1].rating ?? 0) - (p[1].rating ?? 0) || recent(p, q),
+    title: ([, a], [, b]) => a.title.localeCompare(b.title),
+  };
+  const rated = entries.some(([, b]) => b.rating);
   return (
     <section className="bx-page">
       <header className="bx-page-head">
         <p className="bx-kicker">My books</p>
         <h1>Your shelves</h1>
-        <p>Your place, highlights and notes follow you to every device you sign in on. Books kept on this device open without a connection.</p>
+        <p>Your place, highlights, notes and star ratings follow you to every device you sign in on. Books kept on this device open without a connection.</p>
+        <div className="bx-page-tools">
+          <label className="bx-sort">
+            Sort
+            <select value={order} onChange={e => setOrder(e.target.value)}>
+              <option value="recent">Recently read</option>
+              {rated && <option value="rating">Your stars, highest first</option>}
+              <option value="title">Title A–Z</option>
+            </select>
+          </label>
+        </div>
       </header>
       {SHELVES.map(s => {
-        const list = entries.filter(([, b]) => b.shelf === s.id).sort(recent);
+        const list = entries.filter(([, b]) => b.shelf === s.id).sort(ORDERS[order] ?? recent);
         if (!list.length) return null;
         return (
           <section key={s.id} className="bx-lib-shelf">
@@ -63,7 +80,7 @@ export default function Library({ data, onOpen, onRead, onBrowse }) {
                 const local = onDevice[key];
                 return (
                   <div key={key} className="bx-lib-item">
-                    <BookTile book={b} onOpen={() => (s.id === "want" ? onOpen(b) : onRead(key, b))} progress={b.progress} badge={s.id === "done" ? "Finished" : null} />
+                    <BookTile book={b} onOpen={() => (s.id === "want" ? onOpen(b) : onRead(key, b))} progress={b.progress} badge={s.id === "done" ? "Finished" : null} stars={b.rating} />
                     <button
                       type="button"
                       className={`bx-keep${local ? " is-on" : ""}`}

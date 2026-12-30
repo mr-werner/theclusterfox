@@ -8,6 +8,7 @@ import { useBookData } from "./state/useBookData";
 import { bookDetails, rememberBook } from "./state/library";
 import { GenrePage, LanguagePage, SearchResults, StoreFront } from "./components/Store";
 import { isLang } from "./model/languages";
+import { isLevel } from "../../services/books/levels.js";
 import BookDetail from "./components/BookDetail";
 import Library from "./components/Library";
 import Notes from "./components/Notes";
@@ -141,7 +142,7 @@ export default function BookPage() {
           ) : q ? (
             <SearchResults q={q} data={data} onOpen={openBook} />
           ) : lang ? (
-            <LanguagePage lang={lang} data={data} onOpen={openBook} onLang={code => push({ lang: code })} />
+            <LanguagePage lang={lang} level={isLevel(params.get("level")) ? params.get("level") : null} data={data} onOpen={openBook} onLang={(code, level) => push({ lang: code, ...(level ? { level } : {}) })} />
           ) : genre ? (
             <GenrePage genre={genre} data={data} onOpen={openBook} onSearch={words => push({ q: words })} />
           ) : tab === "library" ? (
@@ -149,7 +150,7 @@ export default function BookPage() {
           ) : tab === "notes" ? (
             <Notes data={data} onJump={(key, b, book) => readBook(key, book, b)} onBrowse={() => switchTab("store")} />
           ) : (
-            <StoreFront data={data} onOpen={openBook} onRead={readBook} onGenre={id => push({ genre: id })} onLang={code => push({ lang: code })} />
+            <StoreFront data={data} onOpen={openBook} onRead={readBook} onGenre={id => push({ genre: id })} onLang={(code, level) => push({ lang: code, ...(level ? { level } : {}) })} />
           )}
         </div>
       )}

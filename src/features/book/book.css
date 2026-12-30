@@ -1939,3 +1939,150 @@
   margin: 0 12px 0 0;
   align-self: center;
 }
+
+/* ── Star ratings and reading levels ───────────────────────────────── */
+.bx-stars-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 18px;
+}
+.bx-stars-label {
+  color: var(--bx-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.bx-stars {
+  display: inline-flex;
+}
+.bx-stars button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--bx-line-strong);
+  cursor: pointer;
+}
+.bx-stars button:focus-visible {
+  outline: 2px solid var(--bx-gilt);
+}
+.bx-stars button.is-on {
+  color: var(--bx-gilt);
+}
+.bx-stars button.is-on svg {
+  fill: currentColor;
+}
+.bx-stars-word {
+  color: var(--bx-muted);
+  font-size: 0.9rem;
+}
+.bx-stars-shown {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--bx-line-strong);
+}
+.bx-stars-shown .is-on {
+  color: var(--bx-gilt);
+  fill: currentColor;
+}
+
+/* CEFR colours: green for the A levels, blue for B, purple for C. */
+.bx-tile-level,
+.bx-level-tag {
+  --lv: #7fbf7a;
+  color: #14110f;
+  background: var(--lv);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.is-a2 {
+  --lv: #a8d16b;
+}
+.is-b1 {
+  --lv: #6fb6e0;
+}
+.is-b2 {
+  --lv: #8a9ff0;
+}
+.is-c1 {
+  --lv: #c39af0;
+}
+.is-c2 {
+  --lv: #e59ad0;
+}
+.bx-tile-level {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+.bx-tile .bx-tile-badge {
+  max-width: calc(100% - 44px);
+}
+.bx-level-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 12px;
+  color: var(--bx-muted);
+  font-size: 0.92rem;
+}
+.bx-level-line strong {
+  color: var(--bx-text);
+}
+.bx-level-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+.bx-level-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 16px;
+  color: var(--bx-muted);
+}
+.bx-level-strip > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bx-level-strip .bx-chips {
+  margin-top: 0;
+}
+.bx-chips.is-levels button {
+  min-width: 52px;
+  font-weight: 700;
+}
+.bx-level-note {
+  max-width: 70ch;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--bx-line);
+  border-radius: 10px;
+  background: var(--bx-surface);
+}
+.bx-level-note p {
+  margin: 0 0 8px;
+}
+.bx-level-note p:last-child {
+  margin-bottom: 0;
+}
+.bx-level-note a {
+  color: var(--bx-gilt-2);
+}
+.bx-page-tools:has(> .is-levels) > .bx-chips.is-langs {
+  flex-basis: 100%;
+}

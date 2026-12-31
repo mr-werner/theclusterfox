@@ -491,6 +491,7 @@ const categories = [
       { name: "QMC", alt: "Netflix", url: "https://www.qmc.qa/", mark: "QM", color: "#8a1538", description: "Qatar Media Corporation, the public broadcaster, with Qatar TV and Qatar Radio live and on demand." },
       { name: "Paraguay TV", alt: "Netflix", url: "https://www.paraguaytv.gov.py/", mark: "PY", color: "#d52b1e", description: "Paraguay's public TV channel, with live TV, news and cultural programs online." },
       { name: "Bolivia TV", alt: "Netflix", url: "https://www.boliviatv.bo/", mark: "BO", color: "#007934", description: "Bolivia's public TV channel, with live TV, news and cultural programs online." },
+      { name: "SERTV", alt: "Netflix", url: "https://sertv.gob.pa/", mark: "SE", color: "#0b3d91", description: "Panama's public broadcaster, with live TV, news, culture and educational programs." },
     ],
   },
   {
@@ -685,6 +686,7 @@ const categories = [
       { name: "Qatar Digital Library", alt: "Scribd", url: "https://www.qdl.qa/", mark: "QD", color: "#8a1538", description: "Free digitized manuscripts, maps, photos and archives on the history of the Gulf and Arab world." },
       { name: "Qatar National Library", alt: "Kindle Unlimited", url: "https://www.qnl.qa/", mark: "QN", color: "#5b2a86", description: "Qatar's National Library, with free e-books, audiobooks and databases for members." },
       { name: "Biblioteca Nacional del Paraguay", alt: "Scribd", url: "https://www.bibliotecanacional.gov.py/", mark: "BN", color: "#7b2d26", description: "Paraguay's National Library, with free digitized books, newspapers and historic collections." },
+      { name: "Biblioteca Nacional de Panamá", alt: "Kindle Unlimited", url: "https://www.binal.ac.pa/", mark: "BN", color: "#8b1d2c", description: "Panama's national library, with digitized books, newspapers and historical collections online." },
     ],
   },
   {
@@ -718,6 +720,7 @@ const categories = [
       { name: "bKash", alt: "bank transfers with fees", url: "https://www.bkash.com/", mark: "bK", color: "#e2136e", description: "Bangladesh's most widely used mobile wallet for sending money, paying bills and shopping." },
       { name: "Kaspi.kz", alt: "bank transfers with fees", url: "https://kaspi.kz/", mark: "Ka", color: "#f14635", description: "Kazakhstan's everyday super app for free transfers, payments and shopping." },
       { name: "Deuna", alt: "bank transfers with fees", url: "https://www.deuna.ec/", mark: "De", color: "#5f2eea", description: "Ecuador's popular payment app for free QR payments and transfers between people." },
+      { name: "Yappy", alt: "bank transfers with fees", url: "https://www.yappy.com.pa/", mark: "YA", color: "#f37021", description: "Panama's popular phone-number payment app from Banco General, for free instant transfers between people." },
     ],
   },
   {

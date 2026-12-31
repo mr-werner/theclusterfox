@@ -648,6 +648,9 @@ export const freeAppDetails = {
   "Biblioteca Nacional del Paraguay": { note: "Free public collections from Paraguay's National Library." },
   "Bolivia TV": { note: "Free public TV livestreams and programs." },
   "Radio Patria Nueva": { note: "Live public radio, available worldwide." },
+  "SERTV": { note: "Free public TV livestreams and programs." },
+  "Biblioteca Nacional de Panamá": { note: "Free digital collections, no account needed to browse." },
+  "Yappy": { note: "Free person-to-person payments in Panama.", limits: ["region"] },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1136,4 +1139,7 @@ export const freeAppCountries = {
   "Biblioteca Nacional del Paraguay": "Paraguay",
   "Bolivia TV": "Bolivia",
   "Radio Patria Nueva": "Bolivia",
+  "SERTV": "Panama",
+  "Biblioteca Nacional de Panamá": "Panama",
+  "Yappy": "Panama",
 };

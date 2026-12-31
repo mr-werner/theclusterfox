@@ -283,6 +283,55 @@ export const NEW_SONGS = [
     right: `${moonlightR} |`,
     left: "[C#2 C#3]/6 | [B1 B2]/6 | [A1 A2]/3 [F#1 F#2]/3 | [G#1 G#2]/6 | [C#2 C#3]/6 |",
   }),
+  // Added 2026-12-31
+  makeSong({
+    id: "frere-jacques",
+    title: "Frère Jacques",
+    composer: "Traditional French",
+    tags: ["start", "folk"],
+    level: 1,
+    bpm: 100,
+    added: "2026-12-31",
+    about: "A French round from the 1700s. Every line is played twice, and the left hand stays on C almost the whole way.",
+    right:
+      "C4/1 D4 E4 C4 | C4 D4 E4 C4 | E4 F4 G4/2 | E4/1 F4 G4/2 | " +
+      "G4/.5 A4 G4 F4 E4/1 C4 | G4/.5 A4 G4 F4 E4/1 C4 | C4/1 G3 C4/2 | C4/1 G3 C4/2 |",
+    left: "[C3 G3]/4 | [C3 G3]/4 | [C3 G3]/4 | [C3 G3]/4 | [C3 G3]/4 | [C3 G3]/4 | C3/2 G2 | C3/4 |",
+  }),
+  makeSong({
+    id: "auld-lang-syne",
+    title: "Auld Lang Syne",
+    composer: "Traditional Scots (words Robert Burns)",
+    tags: ["folk"],
+    level: 2,
+    bpm: 80,
+    key: 1,
+    pickup: 1,
+    added: "2026-12-31",
+    about: "The New Year's song, with Burns's words from 1788. The left hand plays a low note and then the rest of the chord in every bar.",
+    right:
+      "D4/1 | G4/1.5 G4/.5 G4/1 B4 | A4/1.5 G4/.5 A4/1 B4/.5 A4 | G4/1.5 G4/.5 B4/1 D5 | E5/3 E5/1 | " +
+      "D5/1.5 B4/.5 B4/1 G4 | A4/1.5 G4/.5 A4/1 B4/.5 A4 | G4/1.5 E4/.5 E4/1 D4 | G4/3",
+    left:
+      "r/1 | G2/2 [B2 D3] | D3/2 [F#3 A3] | G2/2 [B2 D3] | C3/2 [E3 G3] | " +
+      "G2/2 [B2 D3] | D3/2 [F#3 A3] | [E2 B2]/2 [D3 A3] | [G2 D3 G3]/3",
+  }),
+  makeSong({
+    id: "saints",
+    title: "When the Saints Go Marching In",
+    composer: "Traditional spiritual",
+    tags: ["folk"],
+    level: 1,
+    bpm: 108,
+    added: "2026-12-31",
+    about: "An American spiritual that became a New Orleans jazz standard. The right hand rests on each first beat while the left hand holds the chord.",
+    right:
+      "r/1 C4 E4 F4 | G4/4 | r/1 C4 E4 F4 | G4/4 | r/1 C4 E4 F4 | G4/2 E4 | C4 E4 | D4/4 | " +
+      "r/1 E4 E4 D4 | C4/3 C4/1 | E4/2 G4 | G4/1 F4/3 | r/1 E4 F4 G4 | E4/2 C4 | D4 D4 | C4/4 |",
+    left:
+      "[C3 G3]/4 | [C3 G3]/4 | [C3 G3]/4 | [C3 G3]/4 | [C3 G3]/4 | [C3 G3]/4 | [G2 D3]/4 | [G2 D3]/4 | " +
+      "[C3 G3]/4 | [C3 Bb3]/4 | [F2 C3]/4 | [F2 C3]/4 | [C3 G3]/4 | [G2 D3]/4 | [C3 G3]/2 [G2 D3] | [C3 G3 C4]/4 |",
+  }),
 ];
 
 export const SONGS = [

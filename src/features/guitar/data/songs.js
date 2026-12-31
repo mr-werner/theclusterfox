@@ -341,6 +341,56 @@ export const SONGS = [
       "D5/1 C5/1 B4/1 A4/1 | B4/1 A4/1 G4/2 | E4/1 D4/1 E4/1 F#4/1 | G4/2 G4/2 | " +
       "D4/1 D4/1 E4/1 F#4/1 | G4/1 G4/1 A4/2 | D5/1 C5/1 B4/1 A4/1 | G4/2 C5/2 | G4/4",
   },
+  // Added 2026-12-31
+  {
+    id: "jingle-bells",
+    title: "Jingle Bells",
+    by: "James Lord Pierpont (1857)",
+    sig: "4/4",
+    bpm: 112,
+    key: "C",
+    level: 1,
+    added: "2026-12-31",
+    chords: "C | C | C | C | F | C | D7 | G7 | C | C | C | C | F | C | G7 | C",
+    melody:
+      "E4/1 E4/1 E4/2 | E4/1 E4/1 E4/2 | E4/1 G4/1 C4/1.5 D4/0.5 | E4/4 | " +
+      "F4/1 F4/1 F4/1.5 F4/0.5 | F4/1 E4/1 E4/1 E4/0.5 E4/0.5 | E4/1 D4/1 D4/1 E4/1 | D4/2 G4/2 | " +
+      "E4/1 E4/1 E4/2 | E4/1 E4/1 E4/2 | E4/1 G4/1 C4/1.5 D4/0.5 | E4/4 | " +
+      "F4/1 F4/1 F4/1 F4/1 | F4/1 E4/1 E4/1 E4/0.5 E4/0.5 | G4/1 G4/1 F4/1 D4/1 | C4/4",
+  },
+  {
+    id: "brahms-lullaby",
+    title: "Brahms' Lullaby (Wiegenlied)",
+    by: "Johannes Brahms (1868)",
+    sig: "3/4",
+    bpm: 84,
+    key: "C",
+    level: 2,
+    added: "2026-12-31",
+    pickup: 1,
+    chords: "C | C | G7 | G7 | G7 | G7 | G | C | F | C | F G | C | F | C | G7 | C",
+    melody:
+      "E4/0.5 E4/0.5 | G4/2 E4/0.5 E4/0.5 | G4/2 E4/0.5 G4/0.5 | C5/1 B4/1.5 A4/0.5 | A4/1 G4/1 D4/0.5 E4/0.5 | " +
+      "F4/1 D4/1 D4/0.5 E4/0.5 | F4/2 D4/0.5 F4/0.5 | B4/0.5 A4/0.5 G4/1 B4/1 | C5/2 C4/0.5 C4/0.5 | " +
+      "C5/2 A4/0.5 F4/0.5 | G4/2 E4/0.5 C4/0.5 | F4/1 G4/1 A4/1 | G4/2 C4/0.5 C4/0.5 | " +
+      "C5/2 A4/0.5 F4/0.5 | G4/2 E4/0.5 C4/0.5 | F4/1 E4/1 D4/1 | C4/2 r/1",
+  },
+  {
+    id: "minuet-in-g",
+    title: "Minuet in G",
+    by: "Christian Petzold (c. 1725)",
+    sig: "3/4",
+    bpm: 96,
+    key: "G",
+    level: 3,
+    added: "2026-12-31",
+    chords: "G | G | C | G | C | G | D | D | G | G | C | G | C | G | D | G",
+    melody:
+      "D5/1 G4/0.5 A4/0.5 B4/0.5 C5/0.5 | D5/1 G4/1 G4/1 | E5/1 C5/0.5 D5/0.5 E5/0.5 F#5/0.5 | G5/1 G4/1 G4/1 | " +
+      "C5/1 D5/0.5 C5/0.5 B4/0.5 A4/0.5 | B4/1 C5/0.5 B4/0.5 A4/0.5 G4/0.5 | F#4/1 G4/0.5 A4/0.5 B4/0.5 G4/0.5 | A4/3 | " +
+      "D5/1 G4/0.5 A4/0.5 B4/0.5 C5/0.5 | D5/1 G4/1 G4/1 | E5/1 C5/0.5 D5/0.5 E5/0.5 F#5/0.5 | G5/1 G4/1 G4/1 | " +
+      "C5/1 D5/0.5 C5/0.5 B4/0.5 A4/0.5 | B4/1 C5/0.5 B4/0.5 A4/0.5 G4/0.5 | A4/1 B4/0.5 A4/0.5 G4/0.5 F#4/0.5 | G4/3",
+  },
 ];
 
 /** Scales and warm-ups: lead practice that isn't a song. */

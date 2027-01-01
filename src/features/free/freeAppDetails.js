@@ -651,6 +651,7 @@ export const freeAppDetails = {
   "SERTV": { note: "Free public TV livestreams and programs." },
   "Biblioteca Nacional de Panamá": { note: "Free digital collections, no account needed to browse." },
   "Yappy": { note: "Free person-to-person payments in Panama.", limits: ["region"] },
+  "Radio TGW": { note: "Live public radio, available worldwide." },
 };
 
 // Country where the company behind each commercial service is based.
@@ -1142,4 +1143,5 @@ export const freeAppCountries = {
   "SERTV": "Panama",
   "Biblioteca Nacional de Panamá": "Panama",
   "Yappy": "Panama",
+  "Radio TGW": "Guatemala",
 };

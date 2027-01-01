@@ -622,6 +622,7 @@ const categories = [
       { name: "Radio Tunisienne", alt: "Spotify", url: "https://www.radiotunisienne.tn/", mark: "RT", color: "#e70013", description: "Tunisia's public radio stations, streaming live news, music and culture." },
       { name: "Radio Nacional del Paraguay", alt: "Spotify", url: "https://www.radionacional.gov.py/", mark: "RN", color: "#0038a8", description: "Paraguay's public radio, streaming live news, music and programs in Spanish and Guaraní." },
       { name: "Radio Patria Nueva", alt: "Spotify", url: "https://www.patria.bo/", mark: "PN", color: "#d52b1e", description: "Bolivia's public radio, streaming live news, music and programs across the country." },
+      { name: "Radio TGW", alt: "Spotify", url: "https://radiotgw.gob.gt/", mark: "TG", color: "#1f4e9c", description: "Guatemala's public radio, \"La Voz de Guatemala\", streaming live news, music and culture." },
     ],
   },
   {
